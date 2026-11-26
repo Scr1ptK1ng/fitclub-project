@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">FitClub ЛЗ13 PM AI-ассистентінің архитектурасы</title>
+  <desc id="arch-desc">GitHub REST API-ден детерминистік Python есептеуі, дербес деректер сүзгісі, локалды ашық LLM сервері және адам верификациясы арқылы статус-есеп жасау тізбегі.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 14; }
+      .dark { fill: #0c1c2c; stroke: #1e3a52; stroke-width: 1.5; rx: 14; }
+      .gate { fill: #ecfdf5; stroke: #0f9d83; stroke-width: 1.8; rx: 14; }
+      .human { fill: #fffbeb; stroke: #d97706; stroke-width: 1.8; rx: 14; }
+      .tag { font: 700 10px 'Segoe UI', Arial, sans-serif; fill: #0f9d83; letter-spacing: 1px; }
+      .tag-light { font: 700 10px 'Segoe UI', Arial, sans-serif; fill: #76dbc6; letter-spacing: 1px; }
+      .title { font: 800 14px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+      .title-light { font: 800 14px 'Segoe UI', Arial, sans-serif; fill: #ffffff; }
+      .txt { font: 500 11.5px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+      .txt-light { font: 500 11.5px 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; }
+      .arrow { stroke: #0f9d83; stroke-width: 2.2; fill: none; marker-end: url(#arrowhead); }
+      .hdr { font: 800 18px 'Segoe UI', Arial, sans-serif; fill: #0c1c2c; }
+      .sub { font: 500 12px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+    </style>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0f9d83" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1120" height="340" rx="16" />
+  <text x="32" y="38" class="hdr">FitClub ЛЗ13 — «Скрипт санды есептейді, локалды модель мәтінді жазады» архитектурасы</text>
+  <text x="32" y="58" class="sub">Кестелік триггер: GitHub Actions (жұма 10:00 UTC) + дербес деректер сүзгісі (Z1300000094) + міндетті адам верификациясы</text>
+
+  <!-- Step 1 -->
+  <rect class="card" x="28" y="92" width="180" height="170" />
+  <text x="44" y="118" class="tag">1. ДЕРЕККӨЗ</text>
+  <text x="44" y="142" class="title">GitHub REST API</text>
+  <text x="44" y="166" class="txt">• Issues (36 дана)</text>
+  <text x="44" y="186" class="txt">• Events &amp; Labels</text>
+  <text x="44" y="206" class="txt">• Milestones &amp; Commits</text>
+  <text x="44" y="236" class="txt">GH_TOKEN (read-only)</text>
+
+  <path class="arrow" d="M208 177 L240 177" />
+
+  <!-- Step 2 -->
+  <rect class="dark" x="242" y="92" width="210" height="170" />
+  <text x="258" y="118" class="tag-light">2. ДЕТЕРМИНИЗМ</text>
+  <text x="258" y="142" class="title-light">Python Есептегіш</text>
+  <text x="258" y="166" class="txt-light">• Throughput / Cycle Time</text>
+  <text x="258" y="186" class="txt-light">• p85 &amp; WIP шыңы</text>
+  <text x="258" y="206" class="txt-light">• Age &gt;3 күн &amp; Drift</text>
+  <text x="258" y="236" class="txt-light">Шығыс: *-facts.json (0% қате)</text>
+
+  <path class="arrow" d="M452 177 L484 177" />
+
+  <!-- Step 3 -->
+  <rect class="gate" x="486" y="92" width="180" height="170" />
+  <text x="502" y="118" class="tag">3. ҚАУІПСІЗДІК</text>
+  <text x="502" y="142" class="title">PII / Құпия Сүзгі</text>
+  <text x="502" y="166" class="txt">• Телефон (+7 / 8)</text>
+  <text x="502" y="186" class="txt">• Email және ЖСН</text>
+  <text x="502" y="206" class="txt">• API / PAT токендер</text>
+  <text x="502" y="236" class="txt">Шектеу: P1/P2 чат жоқ</text>
+
+  <path class="arrow" d="M666 177 L698 177" />
+
+  <!-- Step 4 -->
+  <rect class="card" x="700" y="92" width="188" height="170" />
+  <text x="716" y="118" class="tag">4. ЖЕРГІЛІКТІ LLM</text>
+  <text x="716" y="142" class="title">Ашық Модель (0 ₸)</text>
+  <text x="716" y="166" class="txt">• llama.cpp (qwen2.5:1.5b)</text>
+  <text x="716" y="186" class="txt">• Ollama (CI: qwen2.5:3b)</text>
+  <text x="716" y="206" class="txt">• Дерек сыртқа шықпайды</text>
+  <text x="716" y="236" class="txt">• Опция: Cloud Free API</text>
+
+  <path class="arrow" d="M888 177 L920 177" />
+
+  <!-- Step 5 -->
+  <rect class="human" x="922" y="92" width="170" height="170" />
+  <text x="938" y="118" class="tag" style="fill:#b45309">5. БАҚЫЛАУ</text>
+  <text x="938" y="142" class="title">Адам Верификациясы</text>
+  <text x="938" y="166" class="txt">• Әділбек: фактіні</text>
+  <text x="938" y="184" class="txt">  жаппай тексеру</text>
+  <text x="938" y="206" class="txt">• Айдос: түзету</text>
+  <text x="938" y="236" class="txt">• Ануар: демеушіге беру</text>
+
+  <text x="32" y="308" class="sub">Шығыс артефактілер: docs/pm-ai/reports/*.md · docs/pm-ai/pm-radar.html · Flask /pm-radar · GitHub Step Summary</text>
+</svg>

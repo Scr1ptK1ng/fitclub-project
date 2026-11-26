@@ -1,13 +1,118 @@
 {% extends "base.html" %}
 {% block title %}Төлем тіркеу · FitClub{% endblock %}
+{% block page_name %}Төлем тіркеу{% endblock %}
 {% block content %}
-<h1>{{ membership.client.full_name }} — төлем тіркеу</h1>
-<form method="post" class="card">
-  <label>Сома, ₸<input name="amount" type="number" min="0.01" step="0.01" value="{{ values.amount }}" required></label>
-  <label>Күй<select name="status"><option value="paid">Төленді</option><option value="pending">Күтілуде</option><option value="cancelled">Болдырылмады</option></select></label>
-  <label>Сыртқы сілтеме<input name="external_reference" value="{{ values.external_reference }}" required></label>
-  <label>Request ID<input name="request_id" value="{{ values.request_id }}" required></label>
-  <p>Карта нөмірі, CVV және басқа карта деректері жиналмайды.</p>
-  <button type="submit">Сақтау</button>
-</form>
+<div class="page-heading">
+  <div>
+    <a class="back-link" href="{{ url_for('web.client_detail', client_id=membership.client.id) }}">← {{ membership.client.full_name }} профиліне қайту</a>
+    <span class="eyebrow">ҚАРЖЫ ОПЕРАЦИЯСЫ</span>
+    <h1>{{ membership.client.full_name }} — төлем тіркеу</h1>
+    <p>Абонемент кезеңі: {{ membership.starts_on }} — {{ membership.ends_on }} ({{ 'Лимитсіз' if membership.unlimited else 'Лимитті' }}).</p>
+  </div>
+</div>
+
+<div class="form-workspace">
+  <form method="post" action="{{ url_for('web.new_payment', membership_id=membership.id) }}" class="form-card" aria-labelledby="payment-form-title">
+    <h2 id="payment-form-title" class="visually-hidden">Төлем тіркеу формасы</h2>
+
+    <div class="form-section">
+      <div class="field">
+        <label for="amount">Сома, ₸ <span class="req-mark" aria-hidden="true">*</span></label>
+        <span id="amount-hint" class="hint">Оң сан енгізіңіз немесе төмендегі тариф пресетін таңдаңыз.</span>
+        <input id="amount"
+               name="amount"
+               type="number"
+               min="0.01"
+               step="0.01"
+               inputmode="decimal"
+               value="{{ values.amount }}"
+               aria-describedby="amount-hint"
+               data-error="amount-err"
+               placeholder="20000"
+               required>
+        <div id="amount-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> 0-ден үлкен сома енгізіңіз.</div>
+        <div class="preset-pills" aria-label="Тариф сомалары">
+          <button type="button" class="pill-btn" data-set-amount="18000">18 000 ₸</button>
+          <button type="button" class="pill-btn" data-set-amount="20000">20 000 ₸</button>
+          <button type="button" class="pill-btn" data-set-amount="24000">24 000 ₸ (VIP)</button>
+          <button type="button" class="pill-btn" data-set-amount="55000">55 000 ₸ (Тоқсан)</button>
+        </div>
+      </div>
+
+      <fieldset class="form-fieldset">
+        <legend>Төлем күйі <span class="req-mark" aria-hidden="true">*</span></legend>
+        <div class="choice-grid three-col">
+          <label class="choice-card" for="status-paid">
+            <input type="radio" id="status-paid" name="status" value="paid" {% if values.status == 'paid' or not values.status %}checked{% endif %}>
+            <div><strong>Төленді</strong><small>Расталған түсім</small></div>
+          </label>
+          <label class="choice-card" for="status-pending">
+            <input type="radio" id="status-pending" name="status" value="pending" {% if values.status == 'pending' %}checked{% endif %}>
+            <div><strong>Күтілуде</strong><small>Растау күтілуде</small></div>
+          </label>
+          <label class="choice-card" for="status-cancelled">
+            <input type="radio" id="status-cancelled" name="status" value="cancelled" {% if values.status == 'cancelled' %}checked{% endif %}>
+            <div><strong>Болдырылмады</strong><small>Кері қайтарылған</small></div>
+          </label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="form-section">
+      <div class="field-row">
+        <div class="field">
+          <label for="external_reference">Сыртқы сілтеме (Чек / ID) <span class="req-mark" aria-hidden="true">*</span></label>
+          <span id="ref-hint" class="hint">Касса чегі, Kaspi аударым немесе терминал коды.</span>
+          <input id="external_reference"
+                 name="external_reference"
+                 type="text"
+                 value="{{ values.external_reference }}"
+                 autocorrect="off"
+                 autocapitalize="none"
+                 spellcheck="false"
+                 aria-describedby="ref-hint"
+                 data-error="ref-err"
+                 required>
+          <div id="ref-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Сыртқы сілтемені көрсетіңіз.</div>
+        </div>
+
+        <div class="field">
+          <label for="pay-request-id">Request ID <span class="req-mark" aria-hidden="true">*</span></label>
+          <span id="pay-req-hint" class="hint">Қайталама төлемнен қорғау кілті.</span>
+          <div class="input-action-row">
+            <input id="pay-request-id"
+                   name="request_id"
+                   type="text"
+                   value="{{ values.request_id }}"
+                   autocorrect="off"
+                   autocapitalize="none"
+                   spellcheck="false"
+                   aria-describedby="pay-req-hint"
+                   data-error="pay-req-err"
+                   required>
+            <button type="button" class="pill-btn" data-gen-id="pay-{{ membership.id }}" data-target="#pay-request-id">↻ Жаңа ID</button>
+          </div>
+          <div id="pay-req-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Request ID енгізіңіз.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="secondary-btn" href="{{ url_for('web.client_detail', client_id=membership.client.id) }}">Болдырмау</a>
+      <button type="submit" class="primary" data-pay-submit>Төлемді тіркеу →</button>
+    </div>
+  </form>
+
+  <aside class="context-aside">
+    <div class="context-card dark">
+      <span class="eyebrow">ҚАУІПСІЗДІК ПЕН АУДИТ</span>
+      <h3>PCI-DSS нөлдік карта контуры</h3>
+      <p>Карта нөмірі, CVV және басқа карта деректері жиналмайды.</p>
+      <ul class="context-list">
+        <li>Жүйе тек сома, статус және сыртқы чек сілтемесін тіркейді.</li>
+        <li>Бірегей `request_id` қайталама сұрауда дубль төлем жасауға жол бермейді.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
 {% endblock %}

@@ -1,12 +1,93 @@
 {% extends "base.html" %}
 {% block title %}Абонементті ұзарту · FitClub{% endblock %}
+{% block page_name %}Абонементті ұзарту{% endblock %}
 {% block content %}
-<h1>{{ previous.client.full_name }} — абонементті ұзарту</h1>
-<p>Алдыңғы кезең: {{ previous.starts_on }}–{{ previous.ends_on }}. Ол тарихта сақталады.</p>
-<form method="post" class="card">
-  <label>Жаңа басталу күні<input name="starts_on" type="date" value="{{ values.starts_on }}" required></label>
-  <label>Жаңа аяқталу күні<input name="ends_on" type="date" value="{{ values.ends_on }}" required></label>
-  <label>Request ID<input name="request_id" value="{{ values.request_id }}" required></label>
-  <button type="submit">Ұзарту</button>
-</form>
+<div class="page-heading">
+  <div>
+    <a class="back-link" href="{{ url_for('web.client_detail', client_id=previous.client.id) }}">← {{ previous.client.full_name }} профиліне қайту</a>
+    <span class="eyebrow">КЕЗЕҢДІ ҰЗАРТУ</span>
+    <h1>{{ previous.client.full_name }} — абонементті ұзарту</h1>
+    <p>Алдыңғы кезең ({{ previous.starts_on }} — {{ previous.ends_on }}) тарихта толық сақталады.</p>
+  </div>
+</div>
+
+<div class="form-workspace">
+  <form method="post" action="{{ url_for('web.extend_membership', membership_id=previous.id) }}" class="form-card" aria-labelledby="extend-form-title">
+    <h2 id="extend-form-title" class="visually-hidden">Абонементті ұзарту формасы</h2>
+
+    <div class="form-section">
+      <div class="field-row">
+        <div class="field">
+          <label for="starts_on">Жаңа басталу күні <span class="req-mark" aria-hidden="true">*</span></label>
+          <span id="ext-start-hint" class="hint">{{ min_start }} немесе одан кейінгі күн болуы тиіс.</span>
+          <input id="starts_on"
+                 name="starts_on"
+                 type="date"
+                 value="{{ values.starts_on }}"
+                 aria-describedby="ext-start-hint"
+                 data-error="ext-start-err"
+                 required>
+          <div id="ext-start-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Дұрыс басталу күнін көрсетіңіз.</div>
+        </div>
+
+        <div class="field">
+          <label for="ends_on">Жаңа аяқталу күні <span class="req-mark" aria-hidden="true">*</span></label>
+          <span id="ext-end-hint" class="hint">Жаңа кезеңнің соңғы күні.</span>
+          <input id="ends_on"
+                 name="ends_on"
+                 type="date"
+                 value="{{ values.ends_on }}"
+                 aria-describedby="ext-end-hint"
+                 data-error="ext-end-err"
+                 required>
+          <div id="ext-end-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Дұрыс аяқталу күнін көрсетіңіз.</div>
+        </div>
+      </div>
+
+      <div class="preset-pills" aria-label="Ұзарту мерзімі">
+        <button type="button" class="pill-btn" data-set-days="30">+30 күн</button>
+        <button type="button" class="pill-btn" data-set-days="90">+90 күн</button>
+        <button type="button" class="pill-btn" data-set-days="180">+180 күн</button>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="field">
+        <label for="ext-request-id">Request ID (идемпотенттік кілті) <span class="req-mark" aria-hidden="true">*</span></label>
+        <span id="ext-req-hint" class="hint">Бір сұрау қайта жіберілсе, екінші абонемент жасалмайды.</span>
+        <div class="input-action-row">
+          <input id="ext-request-id"
+                 name="request_id"
+                 type="text"
+                 value="{{ values.request_id }}"
+                 autocorrect="off"
+                 autocapitalize="none"
+                 spellcheck="false"
+                 aria-describedby="ext-req-hint"
+                 data-error="ext-req-err"
+                 required>
+          <button type="button" class="pill-btn" data-gen-id="ext-{{ previous.id }}" data-target="#ext-request-id">↻ Жаңа ID</button>
+        </div>
+        <div id="ext-req-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Request ID толтырыңыз.</div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="secondary-btn" href="{{ url_for('web.client_detail', client_id=previous.client.id) }}">Болдырмау</a>
+      <button type="submit" class="primary">Ұзарту →</button>
+    </div>
+  </form>
+
+  <aside class="context-aside">
+    <div class="context-card dark">
+      <span class="eyebrow">АЛДЫҢҒЫ КЕЗЕҢ</span>
+      <h3>{{ 'Лимитсіз тариф' if previous.unlimited else 'Лимитті · ' + previous.remaining_visits|string + ' келу' }}</h3>
+      <p>Қолданыстағы мерзім: {{ previous.starts_on }} — {{ previous.ends_on }}</p>
+      <ul class="context-list">
+        <li>Ұзарту бұрынғы кезеңді өшірмейді, жаңа тарихи жазба қосады.</li>
+        <li>Желі үзілісінде қайта басудан `request_id` қорғайды.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
 {% endblock %}

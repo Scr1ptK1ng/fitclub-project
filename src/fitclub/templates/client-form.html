@@ -1,10 +1,79 @@
 {% extends "base.html" %}
 {% block title %}Клиент қосу · FitClub{% endblock %}
+{% block page_name %}Жаңа клиент тіркеу{% endblock %}
 {% block content %}
-<h1>Клиентті тіркеу</h1>
-<form method="post" class="card">
-  <label>Аты-жөні<input name="full_name" value="{{ values.full_name }}" required></label>
-  <label>Байланыс<input name="contact" value="{{ values.contact }}" required></label>
-  <button type="submit">Сақтау</button>
-</form>
+<div class="page-heading">
+  <div>
+    <a class="back-link" href="{{ url_for('web.clients') }}">← Клиенттерге қайту</a>
+    <span class="eyebrow">ЖАҢА ПРОФИЛЬ</span>
+    <h1>Клиентті тіркеу</h1>
+    <p>Бірегей байланыс нөмірі немесе email арқылы клиент карточкасын ашу.</p>
+  </div>
+</div>
+
+<div class="form-workspace">
+  <form method="post" action="{{ url_for('web.new_client') }}" class="form-card" aria-labelledby="client-form-title">
+    <h2 id="client-form-title" class="visually-hidden">Клиент тіркеу формасы</h2>
+
+    <div class="form-section">
+      <div class="field">
+        <label for="full_name">Аты-жөні <span class="req-mark" aria-hidden="true">*</span></label>
+        <span id="full-name-hint" class="hint">Толық аты-жөні (қазақша немесе латынша Unicode әріптері рұқсат етіледі).</span>
+        <input id="full_name"
+               name="full_name"
+               type="text"
+               value="{{ values.full_name }}"
+               autocomplete="name"
+               enterkeyhint="next"
+               aria-describedby="full-name-hint"
+               data-error="full-name-err"
+               placeholder="Мысалы: Аян Серік"
+               required>
+        <div id="full-name-err" class="error-msg">
+          <span role="img" aria-label="Қате">❌</span> Клиенттің аты-жөнін енгізіңіз.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="contact">Байланыс (телефон немесе email) <span class="req-mark" aria-hidden="true">*</span></label>
+        <span id="contact-hint" class="hint">Іздеу және қайталама тіркеуден қорғау осы бірегей мән бойынша жүргізіледі.</span>
+        <input id="contact"
+               name="contact"
+               type="text"
+               value="{{ values.contact }}"
+               autocorrect="off"
+               autocapitalize="none"
+               spellcheck="false"
+               enterkeyhint="done"
+               aria-describedby="contact-hint"
+               data-error="contact-err"
+               placeholder="+77010000000 немесе client@fitclub.kz"
+               required>
+        <div id="contact-err" class="error-msg">
+          <span role="img" aria-label="Қате">❌</span> Телефон нөмірін немесе email енгізіңіз.
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="secondary-btn" href="{{ url_for('web.clients') }}">Болдырмау</a>
+      <button type="submit" class="primary">Клиентті сақтау →</button>
+    </div>
+  </form>
+
+  <aside class="context-aside">
+    <div class="context-card dark">
+      <span class="eyebrow">ДЕРЕКТЕР САПАСЫ</span>
+      <h3>Қосарланған тіркеуден қорғау</h3>
+      <ul class="context-list">
+        <li>Байланыс өрісі база деңгейінде бірегей (`uq_client_contact`) тексеріледі.</li>
+        <li>Қайталанатын контакт кезінде дубль ашылмайды және 409 ескертуі беріледі.</li>
+        <li>Сақтаудан кейін бірден абонемент ашу мен төлем тіркеуге өтуге болады.</li>
+      </ul>
+    </div>
+    <div class="compliance-note">
+      ҚР «Дербес деректер туралы» №94-V заңы: тек минималды қажетті өрістер (аты-жөні және байланыс) сақталады.
+    </div>
+  </aside>
+</div>
 {% endblock %}

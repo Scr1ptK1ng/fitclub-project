@@ -1,0 +1,20 @@
+{
+  "period": "week-13",
+  "generated_at": "2026-11-26T12:16:52.512906+00:00",
+  "prompt_version": "v1",
+  "provider": "llama-cpp",
+  "model": "qwen2.5:1.5b",
+  "generation_seconds": 36.583,
+  "token_usage": {
+    "prompt_tokens": 4269,
+    "completion_tokens": 150,
+    "total_tokens": 4419
+  },
+  "privacy_gate": {
+    "enabled": true,
+    "law_reference": "ҚР «Дербес деректер және оларды қорғау туралы» Заңы (Z1300000094)",
+    "inspected_fields": 44,
+    "redactions_applied": 0
+  },
+  "report_markdown": "```json\n{\n  \"status\": {\n    \"name\": \"PM\",\n    \"description\": \"AI-көмекші, GitHub трекерінен жиналған JSON деректері негізінде жоба демеушісі мен командаға арналған апталық статус-есеп\",\n    \"execution_mode\": \"live_repository_snapshot\"\n  },\n  \"metrics\": {\n    \"total_issues_in_scope\": 36,\n    \"closed_count\": 10,\n    \"open_count\": 26\n  },\n  \"stale_items\": [],\n  \"blocked_items\": []\n}\n```"
+}

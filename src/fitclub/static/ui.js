@@ -1,0 +1,331 @@
+/**
+ * FitClub клиенттік прогрессивті жақсарту скрипті.
+ * Inline оқиға өңдегіштерінсіз CSP-үйлесімді форма валидациясы,
+ * ARIA синхронизациясы, сақина-индикатор және жылдам пресеттер.
+ */
+(() => {
+  'use strict';
+
+  const FIELD_SELECTOR = 'input, select, textarea';
+
+  // --- 1. Қате сипаттамасын ARIA арқылы байланыстыру және live-хабарлау ---
+  const linkError = (el, shown) => {
+    const errorId = el.dataset?.error;
+    if (!errorId) return;
+    const ids = (el.getAttribute('aria-describedby') || '')
+      .split(/\s+/)
+      .filter((id) => id && id !== errorId);
+    if (shown) ids.push(errorId);
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+    else el.removeAttribute('aria-describedby');
+  };
+
+  const announcer = document.createElement('div');
+  announcer.setAttribute('aria-live', 'polite');
+  announcer.classList.add('visually-hidden');
+  document.body.append(announcer);
+
+  let announceTimer;
+  let announcedField;
+
+  const spokenText = (node) => {
+    const copy = node.cloneNode(true);
+    copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+    copy
+      .querySelectorAll('[role="img"][aria-label]')
+      .forEach((n) => n.replaceWith(`${n.getAttribute('aria-label')}: `));
+    return copy.textContent.replace(/\s+/g, ' ').trim();
+  };
+
+  const announceError = (el) => {
+    const error = el.dataset?.error ? document.getElementById(el.dataset.error) : null;
+    if (!error) return;
+    const labelNode = el.labels?.[0] || el.closest('label');
+    const label = labelNode ? `${spokenText(labelNode)}: ` : '';
+    clearTimeout(announceTimer);
+    announcer.textContent = '';
+    announcedField = el;
+    announceTimer = setTimeout(() => {
+      announcer.textContent = label + spokenText(error);
+    }, 500);
+  };
+
+  // --- 2. :user-invalid және :has() фоллбэктері ---
+  const dirtyState = new WeakMap();
+  const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+  const supportsHas = CSS.supports('selector(:has(a))');
+
+  const syncSectionErrorFallback = (el) => {
+    if (supportsHas) return;
+    const section = el.closest?.('.form-section');
+    if (!section) return;
+    const hasError = section.querySelector(':is(:user-invalid, .user-invalid-fallback)');
+    section.classList.toggle('has-error-fallback', Boolean(hasError));
+  };
+
+  const flagged = new WeakSet();
+  const announced = new WeakSet();
+
+  const syncAria = (el, announce = false) => {
+    if (!el?.matches?.(FIELD_SELECTOR)) return;
+    const invalid = supportsUserInvalid
+      ? el.matches(':user-invalid')
+      : el.classList.contains('user-invalid-fallback');
+    if (invalid) {
+      if (announce && !announced.has(el)) {
+        announceError(el);
+        announced.add(el);
+      }
+      el.setAttribute('aria-invalid', 'true');
+      linkError(el, true);
+      flagged.add(el);
+    } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+      el.setAttribute('aria-invalid', 'false');
+      linkError(el, false);
+      flagged.delete(el);
+      announced.delete(el);
+      if (announcedField === el) {
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+      }
+    }
+    syncSectionErrorFallback(el);
+  };
+
+  const updateFallbackState = (input, announce = false) => {
+    if (!input.checkValidity) return;
+    const isValid = input.validity.valid;
+    input.classList.toggle('user-invalid-fallback', !isValid);
+    input.classList.toggle('user-valid-fallback', isValid);
+    syncAria(input, announce);
+  };
+
+  document.querySelectorAll(FIELD_SELECTOR).forEach((el) => syncAria(el));
+
+  if (!supportsUserInvalid) {
+    document.addEventListener(
+      'blur',
+      (e) => {
+        const input = e.target;
+        if (!input?.matches?.(FIELD_SELECTOR)) return;
+        const state = dirtyState.get(input) || { hasInteracted: false, hasBlurred: false };
+        state.hasBlurred = true;
+        dirtyState.set(input, state);
+        if (state.hasInteracted) updateFallbackState(input, true);
+      },
+      true
+    );
+    document.addEventListener('input', (e) => {
+      const input = e.target;
+      if (!input?.matches?.(FIELD_SELECTOR)) return;
+      const state = dirtyState.get(input) || { hasInteracted: false, hasBlurred: false };
+      state.hasInteracted = true;
+      dirtyState.set(input, state);
+      if (state.hasBlurred) updateFallbackState(input, false);
+    });
+    document.addEventListener(
+      'change',
+      (e) => {
+        const input = e.target;
+        if (!input?.matches?.(FIELD_SELECTOR)) return;
+        dirtyState.set(input, { hasInteracted: true, hasBlurred: true });
+        updateFallbackState(input, true);
+      },
+      true
+    );
+    document.addEventListener(
+      'invalid',
+      (e) => {
+        const input = e.target;
+        if (!input?.matches?.(FIELD_SELECTOR)) return;
+        dirtyState.set(input, { hasInteracted: true, hasBlurred: true });
+        announced.add(input);
+        updateFallbackState(input, false);
+      },
+      true
+    );
+  } else {
+    document.addEventListener('blur', (e) => syncAria(e.target, true), true);
+    document.addEventListener('input', (e) => {
+      if (e.target?.hasAttribute?.('aria-invalid')) syncAria(e.target);
+    });
+    document.addEventListener('change', (e) => syncAria(e.target, true), true);
+    document.addEventListener(
+      'invalid',
+      (e) => {
+        announced.add(e.target);
+        syncAria(e.target);
+      },
+      true
+    );
+  }
+
+  document.addEventListener(
+    'reset',
+    (e) => {
+      const form = e.target;
+      setTimeout(() => {
+        [...form.elements].forEach((el) => {
+          dirtyState.delete(el);
+          el.classList?.remove('user-invalid-fallback', 'user-valid-fallback');
+          syncAria(el);
+        });
+        form.querySelectorAll('.has-error-fallback').forEach((sec) => sec.classList.remove('has-error-fallback'));
+      });
+    },
+    true
+  );
+
+  // --- 3. <progress class="progress-ring"> attr() фоллбэгі ---
+  if (!CSS.supports('width: attr(value type(<number>))')) {
+    document.querySelectorAll('progress.progress-ring').forEach((progress) => {
+      const applyValue = () => progress.style.setProperty('--value', progress.getAttribute('value') || '0');
+      applyValue();
+      const observer = new MutationObserver(applyValue);
+      observer.observe(progress, { attributes: true, attributeFilter: ['value'] });
+    });
+  }
+
+  // --- 4. Абонемент түрін (Лимитті / Лимитсіз) ауыстыру ---
+  const visitsGroup = document.querySelector('[data-visits-group]');
+  const remainingInput = document.querySelector('#remaining_visits');
+  const syncVisitsVisibility = () => {
+    if (!visitsGroup || !remainingInput) return;
+    const unlimitedChecked = document.querySelector('input[name="kind"][value="unlimited"]:checked');
+    const isUnlimited = Boolean(unlimitedChecked);
+    visitsGroup.hidden = isUnlimited;
+    remainingInput.required = !isUnlimited;
+    remainingInput.disabled = isUnlimited;
+    if (!isUnlimited && !remainingInput.value) {
+      remainingInput.value = '12';
+    }
+  };
+  if (visitsGroup && remainingInput) {
+    syncVisitsVisibility();
+    document.querySelectorAll('input[name="kind"]').forEach((radio) => {
+      radio.addEventListener('change', syncVisitsVisibility);
+    });
+  }
+
+  // --- 5. Күн, келу саны, сома және Request ID жылдам батырмалары ---
+  const addDaysIso = (baseIso, days) => {
+    const parts = (baseIso || '').split('-').map(Number);
+    const base =
+      parts.length === 3 && !parts.some(Number.isNaN)
+        ? new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]))
+        : new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()));
+    base.setUTCDate(base.getUTCDate() + days);
+    return base.toISOString().slice(0, 10);
+  };
+
+  document.querySelectorAll('[data-set-days]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const days = Number(btn.dataset.setDays);
+      const startInput = document.querySelector('#starts_on');
+      const endInput = document.querySelector('#ends_on');
+      if (!endInput || Number.isNaN(days)) return;
+      if (startInput && !startInput.value) {
+        startInput.value = addDaysIso('', 0);
+      }
+      const baseValue = startInput ? startInput.value : '';
+      endInput.value = addDaysIso(baseValue, days);
+      endInput.dispatchEvent(new Event('input', { bubbles: true }));
+      endInput.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+
+  document.querySelectorAll('[data-set-visits]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const limitedRadio = document.querySelector('input[name="kind"][value="limited"]');
+      if (limitedRadio) {
+        limitedRadio.checked = true;
+        syncVisitsVisibility();
+      }
+      if (!remainingInput) return;
+      remainingInput.value = btn.dataset.setVisits || '12';
+      remainingInput.dispatchEvent(new Event('input', { bubbles: true }));
+      remainingInput.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+
+  const paySubmitBtn = document.querySelector('[data-pay-submit]');
+  const updatePayButtonText = (amountVal) => {
+    if (!paySubmitBtn) return;
+    const clean = (amountVal || '').trim();
+    if (clean && Number(clean) > 0) {
+      paySubmitBtn.textContent = `${Number(clean).toLocaleString('kk-KZ')} ₸ төлемді тіркеу →`;
+    } else {
+      paySubmitBtn.textContent = 'Төлемді тіркеу →';
+    }
+  };
+
+  const amountInput = document.querySelector('#amount');
+  if (amountInput && paySubmitBtn) {
+    updatePayButtonText(amountInput.value);
+    amountInput.addEventListener('input', () => updatePayButtonText(amountInput.value));
+  }
+
+  document.querySelectorAll('[data-set-amount]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!amountInput) return;
+      amountInput.value = btn.dataset.setAmount || '';
+      amountInput.dispatchEvent(new Event('input', { bubbles: true }));
+      amountInput.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+
+  document.querySelectorAll('[data-gen-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const prefix = btn.dataset.genId || 'req';
+      const target = document.querySelector(btn.dataset.target || '');
+      if (!target) return;
+      const rand =
+        window.crypto?.getRandomValues
+          ? Array.from(window.crypto.getRandomValues(new Uint8Array(3)))
+              .map((b) => b.toString(16).padStart(2, '0'))
+              .join('')
+          : Math.random().toString(16).slice(2, 8);
+      target.value = `${prefix}-${rand}`;
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+      target.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+
+  // --- 6. Құпиясөзді көрсету/жасыру батырмасы ---
+  document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const scope = btn.dataset.togglePw;
+      const form = btn.closest('form') || document;
+      const inputs =
+        scope === 'all'
+          ? [...form.querySelectorAll('input[name="password"], input[name="confirmation"]')]
+          : [document.getElementById(scope)].filter(Boolean);
+      if (!inputs.length) return;
+      const show = btn.getAttribute('aria-pressed') !== 'true';
+      inputs.forEach((inp) => {
+        inp.type = show ? 'text' : 'password';
+      });
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.textContent = show ? 'Жасыру' : 'Көрсету';
+    });
+  });
+
+  // --- 7. Қос жіберуден (double-post) қорғау ---
+  document.querySelectorAll('form[method="post"]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      if (form.dataset.submitting === 'true') {
+        e.preventDefault();
+        return;
+      }
+      if (form.checkValidity()) {
+        form.dataset.submitting = 'true';
+        const submitBtns = form.querySelectorAll('button[type="submit"], input[type="submit"]');
+        setTimeout(() => {
+          submitBtns.forEach((btn) => {
+            btn.disabled = true;
+          });
+        }, 0);
+      }
+    });
+  });
+})();

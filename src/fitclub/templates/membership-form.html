@@ -1,12 +1,115 @@
 {% extends "base.html" %}
 {% block title %}Абонемент ашу · FitClub{% endblock %}
+{% block page_name %}Абонемент рәсімдеу{% endblock %}
 {% block content %}
-<h1>{{ client.full_name }} — абонемент ашу</h1>
-<form method="post" class="card">
-  <label>Басталу күні<input name="starts_on" type="date" value="{{ values.starts_on }}" required></label>
-  <label>Аяқталу күні<input name="ends_on" type="date" value="{{ values.ends_on }}" required></label>
-  <label>Түрі<select name="kind"><option value="limited" {% if values.kind == 'limited' %}selected{% endif %}>Лимитті</option><option value="unlimited" {% if values.kind == 'unlimited' %}selected{% endif %}>Лимитсіз</option></select></label>
-  <label>Келу саны<input name="remaining_visits" type="number" min="1" value="{{ values.remaining_visits }}"></label>
-  <button type="submit">Сақтау</button>
-</form>
+<div class="page-heading">
+  <div>
+    <a class="back-link" href="{{ url_for('web.client_detail', client_id=client.id) }}">← {{ client.full_name }} профиліне қайту</a>
+    <span class="eyebrow">ЖАҢА АБОНЕМЕНТ</span>
+    <h1>{{ client.full_name }} — абонемент ашу</h1>
+    <p>Клиентке кезең күндерін, тариф түрін және келу лимитін тағайындаңыз.</p>
+  </div>
+</div>
+
+<div class="form-workspace">
+  <form method="post" action="{{ url_for('web.new_membership', client_id=client.id) }}" class="form-card" aria-labelledby="membership-form-title">
+    <h2 id="membership-form-title" class="visually-hidden">Абонемент ашу формасы</h2>
+
+    <div class="form-section">
+      <div class="field-row">
+        <div class="field">
+          <label for="starts_on">Басталу күні <span class="req-mark" aria-hidden="true">*</span></label>
+          <span id="starts-hint" class="hint">Жарамдылық кезеңінің басталуы.</span>
+          <input id="starts_on"
+                 name="starts_on"
+                 type="date"
+                 value="{{ values.starts_on }}"
+                 aria-describedby="starts-hint"
+                 data-error="starts-err"
+                 required>
+          <div id="starts-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Басталу күнін таңдаңыз.</div>
+        </div>
+
+        <div class="field">
+          <label for="ends_on">Аяқталу күні <span class="req-mark" aria-hidden="true">*</span></label>
+          <span id="ends-hint" class="hint">Басталу күнінен ерте болмауы тиіс.</span>
+          <input id="ends_on"
+                 name="ends_on"
+                 type="date"
+                 value="{{ values.ends_on }}"
+                 aria-describedby="ends-hint"
+                 data-error="ends-err"
+                 required>
+          <div id="ends-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Аяқталу күнін тексеріңіз.</div>
+        </div>
+      </div>
+
+      <div class="preset-pills" aria-label="Мерзімді жылдам таңдау">
+        <button type="button" class="pill-btn" data-set-days="30">+30 күн (1 ай)</button>
+        <button type="button" class="pill-btn" data-set-days="90">+90 күн (3 ай)</button>
+        <button type="button" class="pill-btn" data-set-days="180">+180 күн</button>
+        <button type="button" class="pill-btn" data-set-days="365">+365 күн (Жылдық)</button>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <fieldset class="form-fieldset">
+        <legend>Абонемент түрі <span class="req-mark" aria-hidden="true">*</span></legend>
+        <div class="choice-grid">
+          <label class="choice-card" for="kind-limited">
+            <input type="radio" id="kind-limited" name="kind" value="limited" {% if values.kind != 'unlimited' %}checked{% endif %}>
+            <div>
+              <strong>Лимитті абонемент</strong>
+              <small>Белгіленген келу саны бойынша бақыланады.</small>
+            </div>
+          </label>
+          <label class="choice-card" for="kind-unlimited">
+            <input type="radio" id="kind-unlimited" name="kind" value="unlimited" {% if values.kind == 'unlimited' %}checked{% endif %}>
+            <div>
+              <strong>Лимитсіз (VIP)</strong>
+              <small>Мерзім ішінде клубқа шектеусіз кіру.</small>
+            </div>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="field" data-visits-group {% if values.kind == 'unlimited' %}hidden{% endif %}>
+        <label for="remaining_visits">Келу саны <span class="req-mark" aria-hidden="true">*</span></label>
+        <span id="visits-hint" class="hint">Лимитті абонемент үшін 1 немесе одан көп келу саны қажет.</span>
+        <input id="remaining_visits"
+               name="remaining_visits"
+               type="number"
+               min="1"
+               inputmode="numeric"
+               value="{{ values.remaining_visits }}"
+               aria-describedby="visits-hint"
+               data-error="visits-err"
+               {% if values.kind != 'unlimited' %}required{% else %}disabled{% endif %}>
+        <div id="visits-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Кемінде 1 келу санын көрсетіңіз.</div>
+        <div class="preset-pills" aria-label="Келу саны пресеттері">
+          <button type="button" class="pill-btn" data-set-visits="8">8 келу</button>
+          <button type="button" class="pill-btn" data-set-visits="12">12 келу</button>
+          <button type="button" class="pill-btn" data-set-visits="24">24 келу</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="secondary-btn" href="{{ url_for('web.client_detail', client_id=client.id) }}">Болдырмау</a>
+      <button type="submit" class="primary">Абонементті ашу →</button>
+    </div>
+  </form>
+
+  <aside class="context-aside">
+    <div class="context-card dark">
+      <span class="eyebrow">КЛИЕНТ ПРОФИЛІ</span>
+      <h3>{{ client.full_name }}</h3>
+      <p>{{ client.contact }} · ID #{{ '%04d'|format(client.id) }}</p>
+      <ul class="context-list">
+        <li><b>Лимитті:</b> 8, 12 немесе 24 жаттығу сессиясына арналған базалық тариф.</li>
+        <li><b>Лимитсіз VIP:</b> уақыт шектеуінсіз еркін кіру және авто-NULL келу санауышы.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
 {% endblock %}

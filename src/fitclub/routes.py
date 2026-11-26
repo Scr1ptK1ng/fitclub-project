@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from functools import wraps
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from uuid import uuid4
 
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
 from sqlalchemy import func, or_, text
@@ -10,9 +12,25 @@ from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .models import Client, Membership, Payment, User, db
+from .pm_radar import load_pm_radar_context
 
 
 web = Blueprint("web", __name__)
+
+KZ_MONTHS = {
+    1: "ҚАҢТАР",
+    2: "АҚПАН",
+    3: "НАУРЫЗ",
+    4: "СӘУІР",
+    5: "МАМЫР",
+    6: "МАУСЫМ",
+    7: "ШІЛДЕ",
+    8: "ТАМЫЗ",
+    9: "ҚЫРКҮЙЕК",
+    10: "ҚАЗАН",
+    11: "ҚАРАША",
+    12: "ЖЕЛТОҚСАН",
+}
 
 
 @web.get("/health")
@@ -100,20 +118,37 @@ def logout():
 @admin_required
 def dashboard():
     today = date.today()
+    today_label = f"{today.day} {KZ_MONTHS[today.month]} · {today.year}"
     client_count = db.session.scalar(db.select(func.count(Client.id))) or 0
-    active_memberships = db.session.scalar(db.select(func.count(Membership.id)).where(Membership.ends_on >= today)) or 0
+    active_memberships_list = (
+        Membership.query.filter(Membership.ends_on >= today)
+        .order_by(Membership.ends_on.asc())
+        .all()
+    )
+    active_memberships = len(active_memberships_list)
+    expiring_soon = []
+    for item in active_memberships_list:
+        days_left = (item.ends_on - today).days
+        low_visits = (not item.unlimited) and item.remaining_visits is not None and item.remaining_visits <= 3
+        if days_left <= 7 or low_visits:
+            expiring_soon.append({"membership": item, "days_left": days_left, "low_visits": low_visits})
+        if len(expiring_soon) >= 6:
+            break
     paid_total = db.session.scalar(db.select(func.coalesce(func.sum(Payment.amount), 0)).where(Payment.status == "paid")) or 0
     recent_clients = Client.query.order_by(Client.created_at.desc()).limit(5).all()
-    unlimited_memberships = Membership.query.filter(Membership.ends_on >= today, Membership.unlimited.is_(True)).count()
-    limited_memberships = Membership.query.filter(Membership.ends_on >= today, Membership.unlimited.is_(False)).count()
+    unlimited_memberships = sum(1 for item in active_memberships_list if item.unlimited)
+    limited_memberships = active_memberships - unlimited_memberships
     membership_total = unlimited_memberships + limited_memberships
     unlimited_percent = round(unlimited_memberships * 100 / membership_total) if membership_total else 0
     revenue_target = 100000
     revenue_progress = min(round(float(paid_total) * 100 / revenue_target), 100)
     return render_template(
         "dashboard.html",
+        today=today,
+        today_label=today_label,
         client_count=client_count,
         active_memberships=active_memberships,
+        expiring_soon=expiring_soon,
         paid_total=paid_total,
         pending_payments=Payment.query.filter_by(status="pending").count(),
         recent_clients=recent_clients,
@@ -125,27 +160,97 @@ def dashboard():
     )
 
 
+@web.route("/pm-radar")
+@admin_required
+def pm_radar():
+    repo_root = Path(__file__).resolve().parents[2]
+    context = load_pm_radar_context(repo_root)
+    return render_template("pm-radar.html", standalone=False, **context)
+
+
 @web.route("/portal")
 def portal():
     if not session.get("user_id"):
         return redirect(url_for("web.login"))
     if session.get("role") != "client":
         return redirect(url_for("web.dashboard"))
+    today = date.today()
     user = db.session.get(User, session["user_id"])
     client = Client.query.filter_by(contact=user.login).first_or_404()
     memberships = Membership.query.filter_by(client_id=client.id).order_by(Membership.ends_on.desc()).all()
-    return render_template("portal.html", client=client, memberships=memberships)
+    current = memberships[0] if memberships else None
+    days_remaining = max((current.ends_on - today).days, 0) if current and current.ends_on >= today else 0
+    total_days = max((current.ends_on - current.starts_on).days, 1) if current else 30
+    ring_progress = min(max(round(days_remaining * 100 / total_days), 0), 100) if current and current.status == "active" else 0
+    return render_template(
+        "portal.html",
+        client=client,
+        memberships=memberships,
+        today=today,
+        days_remaining=days_remaining,
+        total_days=total_days,
+        ring_progress=ring_progress,
+    )
 
 
 @web.route("/clients")
 @admin_required
 def clients():
+    today = date.today()
     query = request.args.get("q", "").strip()
-    items = Client.query.order_by(Client.created_at.desc()).all()
+    status_filter = request.args.get("status", "all").strip() or "all"
+    all_clients = Client.query.order_by(Client.created_at.desc()).all()
+
+    def _latest_membership(person: Client):
+        return max(person.memberships, key=lambda m: m.ends_on) if person.memberships else None
+
+    def _latest_payment(membership: Membership | None):
+        if not membership or not membership.payments:
+            return None
+        return max(membership.payments, key=lambda p: p.created_at)
+
+    total_count = len(all_clients)
+    active_count = 0
+    pending_count = 0
+    for person in all_clients:
+        latest_m = _latest_membership(person)
+        if latest_m and latest_m.status == "active":
+            active_count += 1
+        latest_p = _latest_payment(latest_m)
+        if latest_p and latest_p.status == "pending":
+            pending_count += 1
+
     if query:
         pattern = f"%{query}%"
         items = Client.query.filter(or_(Client.full_name.ilike(pattern), Client.contact.ilike(pattern))).order_by(Client.full_name).all()
-    return render_template("clients.html", clients=items, query=query)
+    else:
+        items = all_clients
+
+    if status_filter in {"active", "expired", "pending", "none"}:
+        filtered = []
+        for person in items:
+            latest_m = _latest_membership(person)
+            latest_p = _latest_payment(latest_m)
+            if status_filter == "active" and latest_m and latest_m.status == "active":
+                filtered.append(person)
+            elif status_filter == "expired" and latest_m and latest_m.status == "expired":
+                filtered.append(person)
+            elif status_filter == "pending" and latest_p and latest_p.status == "pending":
+                filtered.append(person)
+            elif status_filter == "none" and not latest_m:
+                filtered.append(person)
+        items = filtered
+
+    return render_template(
+        "clients.html",
+        clients=items,
+        query=query,
+        status_filter=status_filter,
+        today=today,
+        total_count=total_count,
+        active_count=active_count,
+        pending_count=pending_count,
+    )
 
 
 @web.route("/clients/<int:client_id>")
@@ -154,7 +259,7 @@ def client_detail(client_id: int):
     client = db.get_or_404(Client, client_id)
     memberships = Membership.query.filter_by(client_id=client.id).order_by(Membership.ends_on.desc()).all()
     payments = Payment.query.join(Membership).filter(Membership.client_id == client.id).order_by(Payment.created_at.desc()).all()
-    return render_template("client-detail.html", client=client, memberships=memberships, payments=payments)
+    return render_template("client-detail.html", client=client, memberships=memberships, payments=payments, today=date.today())
 
 
 @web.route("/clients/new", methods=["GET", "POST"])
@@ -184,13 +289,14 @@ def new_client():
 @admin_required
 def new_membership(client_id: int):
     client = db.get_or_404(Client, client_id)
-    values = {
-        "starts_on": request.form.get("starts_on", ""),
-        "ends_on": request.form.get("ends_on", ""),
-        "kind": request.form.get("kind", "limited"),
-        "remaining_visits": request.form.get("remaining_visits", ""),
-    }
+    today = date.today()
     if request.method == "POST":
+        values = {
+            "starts_on": request.form.get("starts_on", ""),
+            "ends_on": request.form.get("ends_on", ""),
+            "kind": request.form.get("kind", "limited"),
+            "remaining_visits": request.form.get("remaining_visits", ""),
+        }
         try:
             starts_on = date.fromisoformat(values["starts_on"])
             ends_on = date.fromisoformat(values["ends_on"])
@@ -202,24 +308,31 @@ def new_membership(client_id: int):
                 raise ValueError("visit-count")
         except (TypeError, ValueError):
             flash("Күндерді және лимитті абонемент үшін оң келу санын тексеріңіз.", "error")
-            return render_template("membership-form.html", client=client, values=values), 400
+            return render_template("membership-form.html", client=client, values=values, today=today), 400
         db.session.add(Membership(client=client, starts_on=starts_on, ends_on=ends_on, unlimited=unlimited, remaining_visits=remaining))
         db.session.commit()
         flash("Абонемент ашылды.", "success")
         return redirect(url_for("web.clients", q=client.contact))
-    return render_template("membership-form.html", client=client, values=values)
+    values = {
+        "starts_on": today.isoformat(),
+        "ends_on": (today + timedelta(days=30)).isoformat(),
+        "kind": "limited",
+        "remaining_visits": "12",
+    }
+    return render_template("membership-form.html", client=client, values=values, today=today)
 
 
 @web.route("/memberships/<int:membership_id>/extend", methods=["GET", "POST"])
 @admin_required
 def extend_membership(membership_id: int):
     previous = db.get_or_404(Membership, membership_id)
-    values = {
-        "starts_on": request.form.get("starts_on", ""),
-        "ends_on": request.form.get("ends_on", ""),
-        "request_id": request.form.get("request_id", "").strip(),
-    }
+    min_start = previous.ends_on + timedelta(days=1)
     if request.method == "POST":
+        values = {
+            "starts_on": request.form.get("starts_on", ""),
+            "ends_on": request.form.get("ends_on", ""),
+            "request_id": request.form.get("request_id", "").strip(),
+        }
         existing = Membership.query.filter_by(request_id=values["request_id"]).first() if values["request_id"] else None
         if existing:
             flash("Бұл сұрау бұрын өңделген; екінші кезең жасалмады.", "success")
@@ -231,7 +344,7 @@ def extend_membership(membership_id: int):
                 raise ValueError("invalid-extension")
         except (TypeError, ValueError):
             flash("Request ID және алдыңғы кезеңнен кейінгі дұрыс күндер қажет.", "error")
-            return render_template("membership-extend.html", previous=previous, values=values), 400
+            return render_template("membership-extend.html", previous=previous, values=values, min_start=min_start), 400
         db.session.add(Membership(
             client=previous.client,
             starts_on=starts_on,
@@ -243,20 +356,25 @@ def extend_membership(membership_id: int):
         db.session.commit()
         flash("Абонемент ұзартылды; бұрынғы кезең тарихта сақталды.", "success")
         return redirect(url_for("web.clients", q=previous.client.contact))
-    return render_template("membership-extend.html", previous=previous, values=values)
+    values = {
+        "starts_on": min_start.isoformat(),
+        "ends_on": (min_start + timedelta(days=30)).isoformat(),
+        "request_id": f"ext-{previous.id}-{uuid4().hex[:6]}",
+    }
+    return render_template("membership-extend.html", previous=previous, values=values, min_start=min_start)
 
 
 @web.route("/memberships/<int:membership_id>/payments/new", methods=["GET", "POST"])
 @admin_required
 def new_payment(membership_id: int):
     membership = db.get_or_404(Membership, membership_id)
-    values = {
-        "amount": request.form.get("amount", ""),
-        "status": request.form.get("status", "paid"),
-        "external_reference": request.form.get("external_reference", "").strip(),
-        "request_id": request.form.get("request_id", "").strip(),
-    }
     if request.method == "POST":
+        values = {
+            "amount": request.form.get("amount", ""),
+            "status": request.form.get("status", "paid"),
+            "external_reference": request.form.get("external_reference", "").strip(),
+            "request_id": request.form.get("request_id", "").strip(),
+        }
         existing = Payment.query.filter_by(request_id=values["request_id"]).first() if values["request_id"] else None
         if existing:
             flash("Бұл төлем сұрауы бұрын өңделген; қайталама төлем жасалмады.", "success")
@@ -280,4 +398,10 @@ def new_payment(membership_id: int):
         db.session.commit()
         flash("Төлем күйі тіркелді.", "success")
         return redirect(url_for("web.clients", q=membership.client.contact))
+    values = {
+        "amount": "",
+        "status": "paid",
+        "external_reference": f"KASPI-{date.today().strftime('%Y%m%d')}-{membership.id:03d}",
+        "request_id": f"pay-{membership.id}-{uuid4().hex[:6]}",
+    }
     return render_template("payment-form.html", membership=membership, values=values)

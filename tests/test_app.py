@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from werkzeug.security import generate_password_hash
@@ -152,6 +152,58 @@ class FitClubTestCase(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(Payment.query.count(), 1)
             self.assertFalse(hasattr(Payment.query.one(), "card_number"))
+
+    def test_upgraded_pages_and_filters_render_cleanly(self):
+        self.login()
+        today = date.today()
+        with self.app.app_context():
+            person = Client(full_name="Аружан Нұрлан", contact="aruzhan@fitclub.kz")
+            membership = Membership(
+                client=person,
+                starts_on=today - timedelta(days=25),
+                ends_on=today + timedelta(days=5),
+                unlimited=True,
+                request_id="ui-test-m1",
+            )
+            payment = Payment(
+                membership=membership,
+                amount=24000,
+                status="pending",
+                external_reference="KASPI-2026-01",
+                request_id="ui-test-p1",
+            )
+            client_user = User(login="aruzhan@fitclub.kz", password_hash=generate_password_hash("MemberPass123"), role="client")
+            db.session.add_all([person, membership, payment, client_user])
+            db.session.commit()
+            client_id = person.id
+            membership_id = membership.id
+
+        for path, snippet in [
+            ("/dashboard", "Клуб жұмысы."),
+            ("/dashboard", "<progress"),
+            ("/clients/new", "Клиентті тіркеу"),
+            (f"/clients/{client_id}", "Аружан Нұрлан"),
+            (f"/clients/{client_id}/memberships/new", "Абонемент түрі"),
+            (f"/memberships/{membership_id}/extend", "Жаңа ID"),
+            (f"/memberships/{membership_id}/payments/new", "Төлем күйі"),
+            ("/clients?status=active", "Аружан Нұрлан"),
+            ("/clients?status=pending", "Аружан Нұрлан"),
+            ("/clients?status=expired", "Клиент табылмады"),
+            ("/pm-radar", "AI PM Радар"),
+        ]:
+            res = self.client.get(path)
+            self.assertEqual(res.status_code, 200, f"GET {path} failed")
+            self.assertIn(snippet.encode(), res.data, f"Snippet missing on {path}")
+
+        self.client.post("/logout")
+        portal_res = self.client.post(
+            "/login",
+            data={"login": "aruzhan@fitclub.kz", "password": "MemberPass123"},
+            follow_redirects=True,
+        )
+        self.assertEqual(portal_res.status_code, 200)
+        self.assertIn("Лимитсіз абонемент".encode(), portal_res.data)
+        self.assertIn("<progress".encode(), portal_res.data)
 
 
 if __name__ == "__main__":

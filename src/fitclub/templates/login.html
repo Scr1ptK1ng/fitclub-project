@@ -2,7 +2,73 @@
 {% block title %}Кіру · FitClub{% endblock %}
 {% block content %}
 <section class="auth-layout">
-  <div class="auth-visual"><div class="brand light"><span class="brand-mark">FC</span><span>FitClub<small>Operations</small></span></div><div><span class="eyebrow">SMART CLUB OPERATIONS</span><h1>Клубты бір<br>жүйеден басқарыңыз.</h1><p>Клиенттер, абонементтер және төлемдер — жылдам әрі түсінікті.</p></div><div class="visual-stats"><div><b>360°</b><span>клиент көрінісі</span></div><div><b>24/7</b><span>дерекке қолжетімділік</span></div></div></div>
-  <div class="auth-panel"><div class="auth-card"><span class="eyebrow">ҚОШ КЕЛДІҢІЗ</span><h2>Жүйеге кіру</h2><p class="muted">Жұмыс кеңістігіне кіру үшін деректеріңізді енгізіңіз.</p><form method="post"><label>Логин немесе байланыс<input name="login" autocomplete="username" placeholder="admin" required></label><label>Құпиясөз<input name="password" type="password" autocomplete="current-password" placeholder="••••••••" required></label><button type="submit" class="primary wide">Кіру →</button></form><p class="auth-link">Клиентсіз бе? <a href="{{ url_for('web.register') }}">Тіркелу</a></p></div></div>
+  <div class="auth-visual">
+    <div class="brand light">
+      <span class="brand-mark">FC</span>
+      <span>FitClub<small>Операциялық жүйе</small></span>
+    </div>
+    <div>
+      <span class="eyebrow">КЛУБТЫ ЗИЯТКЕРЛІК БАСҚАРУ</span>
+      <h1>Клубты бір<br>жүйеден басқарыңыз.</h1>
+      <p>Клиенттер, абонементтер, төлемдер және AI PM Радар — жылдам, қауіпсіз әрі толық қазақша.</p>
+    </div>
+    <div class="visual-stats">
+      <div><b>360°</b><span>клиент көрінісі</span></div>
+      <div><b>24/7</b><span>дерекке қолжетімділік</span></div>
+    </div>
+  </div>
+
+  <div class="auth-panel">
+    <div class="auth-card">
+      <span class="eyebrow">ҚОШ КЕЛДІҢІЗ</span>
+      <h2>Жүйеге кіру</h2>
+      <p class="muted">Жұмыс кеңістігіне немесе жеке кабинетке кіру үшін деректеріңізді енгізіңіз.</p>
+
+      <form method="post" action="{{ url_for('web.login') }}">
+        <div class="field">
+          <label for="login-input">Логин немесе байланыс</label>
+          <span id="login-hint" class="hint">Әкімші логині немесе тіркелген email / телефон.</span>
+          <input id="login-input"
+                 name="login"
+                 type="text"
+                 autocomplete="username"
+                 autocorrect="off"
+                 autocapitalize="none"
+                 spellcheck="false"
+                 enterkeyhint="next"
+                 aria-describedby="login-hint"
+                 data-error="login-err"
+                 placeholder="admin немесе member@fitclub.kz"
+                 required>
+          <div id="login-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Логин немесе байланысты енгізіңіз.</div>
+        </div>
+
+        <div class="field">
+          <label for="password-input">Құпиясөз</label>
+          <div class="password-wrap">
+            <input id="password-input"
+                   name="password"
+                   type="password"
+                   autocomplete="current-password"
+                   enterkeyhint="done"
+                   data-error="pw-err"
+                   placeholder="••••••••"
+                   required>
+            <button type="button"
+                    class="pw-toggle"
+                    data-toggle-pw="password-input"
+                    aria-pressed="false"
+                    aria-describedby="pw-warn">Көрсету</button>
+          </div>
+          <span id="pw-warn" class="visually-hidden">Ескерту: таңбалар экранда ашық көрінеді.</span>
+          <div id="pw-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Жарамды таңбаларды енгізіңіз.</div>
+        </div>
+
+        <button type="submit" class="primary wide">Кіру →</button>
+      </form>
+
+      <p class="auth-link">Клиентсіз бе? <a href="{{ url_for('web.register') }}">Тіркелу</a></p>
+    </div>
+  </div>
 </section>
 {% endblock %}

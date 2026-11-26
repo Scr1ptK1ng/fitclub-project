@@ -1,0 +1,4876 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FitClub · ЛЗ13 AI PM Радар (Автономды есеп)</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+@property --value {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  --navy: #091726;
+  --navy-2: #12293e;
+  --obsidian: #081725;
+  --teal: #0f9d83;
+  --teal-dark: #087563;
+  --brand-color: #087563;
+  --gold: #c9a86a;
+  --gold-light: #f2e4c7;
+  --paper: #f3f6f9;
+  --line: #dbe4eb;
+  --ink: #132232;
+  --muted: #526373;
+  --white: #ffffff;
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --amber: #b45309;
+  --blue: #2563eb;
+  --violet: #6d4aff;
+  color-scheme: light;
+  accent-color: var(--brand-color);
+  font-family: Manrope, 'Segoe UI', Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+a {
+  color: var(--teal-dark);
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--teal-dark);
+  outline-offset: 2px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.tabular-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Sidebar & Topbar Navigation (Equinox x Linear) --- */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 256px;
+  background: linear-gradient(180deg, #071421 0%, #0d2236 100%);
+  color: #fff;
+  padding: 26px 18px;
+  display: flex;
+  flex-direction: column;
+  border-inline-end: 1px solid #16324a;
+  z-index: 20;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.sidebar .brand {
+  color: #fff;
+  margin: 0 8px 34px;
+}
+
+.brand small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  color: #9bb1c3;
+  font-weight: 600;
+  margin-top: 2px;
+  text-transform: uppercase;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #19b99b, #087563);
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 8px 24px rgba(15, 157, 131, 0.35);
+}
+
+.sidebar nav {
+  display: grid;
+  gap: 6px;
+}
+
+.sidebar nav a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  color: #bdd0df;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.sidebar nav a span {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active,
+.sidebar nav a[aria-current="page"] {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.sidebar nav a.active,
+.sidebar nav a[aria-current="page"] {
+  border-color: rgba(45, 212, 191, 0.28);
+  box-shadow: inset 3px 0 #2dd4bf;
+  font-weight: 700;
+}
+
+.premium-badge {
+  margin: 24px 4px 0;
+  padding: 13px 14px;
+  border: 1px solid rgba(201, 168, 106, 0.32);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(201, 168, 106, 0.14), rgba(255, 255, 255, 0.04));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.premium-badge > span {
+  color: var(--gold);
+  font-size: 17px;
+}
+
+.premium-badge b,
+.premium-badge small {
+  display: block;
+}
+
+.premium-badge b {
+  font-size: 11px;
+  color: #f4e7ca;
+  letter-spacing: 0.3px;
+}
+
+.premium-badge small {
+  font-size: 9px;
+  color: #9cb2c3;
+  margin-top: 2px;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #9cb2c3;
+  font-size: 11px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  margin-inline-end: 7px;
+}
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 36px;
+  background: none;
+  border: 0;
+  color: #d7e2eb;
+  padding: 8px 0 0;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.link-button:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.page-shell {
+  margin-inline-start: 256px;
+  min-height: 100vh;
+}
+
+.topbar {
+  min-block-size: 74px;
+  padding: 12px 34px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.topbar > div:first-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar strong {
+  font-size: 16px;
+  margin-top: 3px;
+  letter-spacing: -0.2px;
+}
+
+.eyebrow {
+  font-size: 9.5px;
+  letter-spacing: 1.6px;
+  font-weight: 800;
+  color: var(--teal-dark);
+  text-transform: uppercase;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.live-pill {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  padding: 6px 10px;
+  border: 1px solid #cce3dd;
+  border-radius: 99px;
+  color: #0b5d4e;
+  background: #effaf7;
+}
+
+.live-pill i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #10b981;
+  border-radius: 50%;
+  margin-inline-end: 6px;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.user-chip > span {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #dcf5ef;
+  color: var(--teal-dark);
+  display: grid;
+  place-items: center;
+}
+
+.user-chip small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.mobile-logout {
+  display: none;
+}
+
+.page-shell main {
+  padding: 30px 34px 48px;
+  max-width: 1480px;
+  margin: auto;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 20px;
+}
+
+.page-heading h1 {
+  font-size: 28px;
+  letter-spacing: -0.9px;
+  margin: 6px 0 5px;
+}
+
+.page-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* --- Buttons & Pills --- */
+.primary,
+.searchbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  background: var(--teal-dark);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 18px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 7px 18px rgba(8, 117, 99, 0.22);
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.primary:hover,
+.searchbar button:hover {
+  background: #065c4e;
+}
+
+.primary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 40px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secondary-btn:hover {
+  background: #f1f5f9;
+  border-color: #9eb0bf;
+}
+
+.wide {
+  width: 100%;
+  padding: 13px;
+}
+
+/* --- Panels, Metrics & Dashboard --- */
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(19, 34, 50, 0.04);
+}
+
+.panel-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 24px 15px;
+  border-bottom: 1px solid #edf1f4;
+}
+
+.panel-title h2 {
+  font-size: 16.5px;
+  margin: 4px 0 0;
+  letter-spacing: -0.3px;
+}
+
+.panel-title > a {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.metric-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  box-shadow: 0 4px 18px rgba(19, 34, 50, 0.04);
+}
+
+.metric-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  flex: none;
+}
+
+.metric-icon.teal {
+  background: #dcf5ef;
+  color: var(--teal-dark);
+}
+
+.metric-icon.blue {
+  background: #e3effd;
+  color: #1d4ed8;
+}
+
+.metric-icon.amber {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.metric-icon.violet {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.metric-card div > span {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.metric-card strong {
+  display: block;
+  font-size: 26px;
+  margin: 5px 0 3px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+}
+
+.metric-card small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.executive-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 270px;
+  border-radius: 20px;
+  padding: 36px 40px;
+  margin-bottom: 26px;
+  background:
+    radial-gradient(circle at 78% 20%, rgba(25, 185, 155, 0.25) 0, transparent 38%),
+    linear-gradient(125deg, #081725 0%, #0f2b3d 55%, #13464f 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  box-shadow: 0 24px 55px rgba(8, 23, 37, 0.18);
+}
+
+.executive-hero::before {
+  content: "";
+  position: absolute;
+  inset: auto -70px -180px auto;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 65px rgba(255, 255, 255, 0.04), 0 0 0 130px rgba(255, 255, 255, 0.02);
+}
+
+.executive-hero > div {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-kicker {
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 800;
+  color: #7ee3cf;
+  text-transform: uppercase;
+}
+
+.executive-hero h1 {
+  font-size: 38px;
+  line-height: 1.08;
+  letter-spacing: -1.6px;
+  margin: 12px 0;
+}
+
+.executive-hero h1 em {
+  font-style: normal;
+  color: var(--gold-light);
+}
+
+.executive-hero p {
+  color: #c5d4df;
+  font-size: 13px;
+  max-width: 480px;
+  line-height: 1.6;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.premium-action,
+.ghost-action {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.premium-action {
+  background: linear-gradient(135deg, #e0c389, #b58d48);
+  color: #101b24;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.ghost-action {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+.ghost-action:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hero-progress {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 310px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+.hero-progress > div:last-child > span,
+.hero-progress b,
+.hero-progress small {
+  display: block;
+}
+
+.hero-progress > div:last-child > span {
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  color: #9ec0c9;
+  font-weight: 700;
+}
+
+.hero-progress b {
+  font-size: 14px;
+  margin: 7px 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-progress small {
+  font-size: 10px;
+  color: #a9bec8;
+}
+
+/* --- Semantic Progress Ring (modern-web-guidance: progress-ring) --- */
+.progress-ring-wrapper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+progress.progress-ring {
+  --size: 94px;
+  --thickness: 10px;
+  --track-color: rgba(255, 255, 255, 0.16);
+  --fill-color: var(--gold);
+  --value: attr(value type(<number>));
+  appearance: none;
+  -webkit-appearance: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: conic-gradient(var(--fill-color) calc(var(--value) * 1%), var(--track-color) 0);
+  background-clip: border-area;
+  border: var(--thickness) solid transparent;
+  background-origin: border-box;
+  transition: --value 0s ease-in-out;
+}
+
+progress.progress-ring.emerald {
+  --fill-color: #2dd4bf;
+}
+
+progress.progress-ring[value="100"] {
+  --fill-color: #10b981;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  progress.progress-ring {
+    transition-duration: 0.4s;
+  }
+}
+
+progress.progress-ring::-webkit-progress-bar {
+  display: none;
+  background: none;
+}
+
+progress.progress-ring::-webkit-progress-value {
+  display: none;
+  background: none;
+}
+
+progress.progress-ring::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+@supports not (background-clip: border-area) {
+  progress.progress-ring {
+    mask-image: radial-gradient(
+      transparent calc(50% - var(--thickness)),
+      #000 calc(50% - var(--thickness) + 0.5px)
+    );
+    border: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  progress.progress-ring {
+    forced-color-adjust: none;
+    --fill-color: CanvasText;
+    --track-color: Canvas;
+  }
+}
+
+.progress-ring-content {
+  position: absolute;
+  font-size: 21px;
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.progress-ring-content small {
+  font-size: 11px;
+}
+
+/* Donut Chart on Dashboard */
+.donut {
+  --progress: var(--unlimited);
+  position: relative;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--teal) calc(var(--unlimited) * 1%), var(--gold) 0);
+}
+
+.donut::before {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.donut span {
+  position: relative;
+  color: var(--ink);
+  font-size: 25px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.donut small {
+  font-size: 11px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 0 0 15px;
+}
+
+.section-heading h2 {
+  margin: 5px 0 0;
+  font-size: 18px;
+}
+
+.period-chip,
+.premium-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  padding: 6px 10px;
+  border-radius: 99px;
+  background: #f4ecdd;
+  color: #725521;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 18px;
+}
+
+.recent-list {
+  padding: 6px 24px 16px;
+}
+
+.recent-list > a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf1f4;
+  color: var(--ink);
+}
+
+.recent-list > a:last-child {
+  border: 0;
+}
+
+.recent-list b,
+.recent-list small {
+  display: block;
+}
+
+.recent-list b {
+  font-size: 13px;
+}
+
+.recent-list small,
+.recent-list time {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.quick-panel > a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 22px;
+  border-bottom: 1px solid #edf1f4;
+  color: var(--ink);
+}
+
+.quick-panel > a:last-child {
+  border: 0;
+}
+
+.quick-panel > a:hover {
+  background: #f8fbfc;
+}
+
+.quick-panel > a > span {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #e3f5f1;
+  color: var(--teal-dark);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+
+.quick-panel b,
+.quick-panel small {
+  display: block;
+}
+
+.quick-panel b {
+  font-size: 13px;
+}
+
+.quick-panel small {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.insight-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.bar-chart {
+  height: 250px;
+  padding: 26px 28px 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 24px;
+}
+
+.bar-chart > div {
+  height: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
+}
+
+.bar-chart i {
+  display: block;
+  width: min(56px, 70%);
+  height: calc(28px + var(--value) * 20px);
+  max-height: 160px;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, #27b99b, #087563);
+  box-shadow: 0 10px 20px rgba(15, 157, 131, 0.16);
+}
+
+.bar-chart > div:nth-child(3) i {
+  background: linear-gradient(180deg, #d9bd82, #a77e3e);
+}
+
+.bar-chart > div:nth-child(4) i {
+  background: linear-gradient(180deg, #9380cc, #634ba6);
+}
+
+.bar-chart span {
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-chart small {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  padding: 34px 22px;
+}
+
+.legend {
+  display: grid;
+  gap: 15px;
+}
+
+.legend > div {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 3px;
+}
+
+.teal-dot {
+  background: var(--teal);
+}
+
+.gold-dot {
+  background: var(--gold);
+}
+
+.legend span,
+.legend small {
+  display: block;
+}
+
+.legend span {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.legend small {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Churn Radar Panel on Dashboard */
+.churn-panel {
+  margin-top: 18px;
+}
+
+.churn-list {
+  padding: 8px 24px 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.churn-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbfcfd;
+}
+
+.churn-row b {
+  display: block;
+  font-size: 13px;
+}
+
+.churn-row small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* --- Search, Filters & Directory Table --- */
+search {
+  display: block;
+}
+
+.searchbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 22px;
+  border-bottom: 1px solid #edf1f4;
+}
+
+.searchbar > span {
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.searchbar input {
+  flex: 1;
+  border: 1px solid #d5dfe7;
+  min-height: 44px;
+  background: #f6f9fb;
+  padding: 10px 14px;
+  border-radius: 9px;
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 22px;
+  border-bottom: 1px solid #edf1f4;
+  background: #fafcfd;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 36px;
+  padding: 7px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.filter-pill:hover {
+  border-color: #9cb0bf;
+  color: var(--ink);
+}
+
+.filter-pill[aria-current="true"] {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  font-size: 10.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 13px 20px;
+  background: #f8fafc;
+}
+
+td {
+  padding: 14px 20px;
+  border-top: 1px solid #edf1f4;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.person b,
+.person small {
+  display: block;
+}
+
+.person small {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #dcebf2, #b9d6e1);
+  color: #1d465a;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex: none;
+}
+
+.avatar.large {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  font-size: 21px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  border: 1px solid transparent;
+}
+
+.badge.active,
+.badge.paid {
+  background: #dcfce7;
+  color: #065f46;
+  border-color: #a7f3d0;
+}
+
+.badge.expired,
+.badge.cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.badge.pending {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.badge.neutral {
+  background: #edf1f4;
+  color: #475569;
+}
+
+.cell-note {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.icon-link:hover {
+  background: #f1f5f9;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 24px;
+  color: var(--muted);
+}
+
+.empty-state b,
+.empty-state span {
+  display: block;
+}
+
+.empty-state b {
+  color: var(--ink);
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+/* --- Client Detail Profile --- */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.profile-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.profile-title h1 {
+  margin: 0;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--teal-dark);
+}
+
+.profile-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 18px rgba(19, 34, 50, 0.04);
+}
+
+.profile-summary > div {
+  background: #fff;
+  padding: 18px 20px;
+}
+
+.profile-summary span,
+.profile-summary b {
+  display: block;
+}
+
+.profile-summary span {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.profile-summary b {
+  font-size: 18px;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-summary .vip-marker {
+  background: linear-gradient(135deg, #0e2436, #163d49);
+  color: #fff;
+}
+
+.profile-summary .vip-marker span {
+  color: #b4c8d1;
+}
+
+.profile-summary .vip-marker b {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--gold-light);
+}
+
+.record-list {
+  padding: 6px 22px 18px;
+}
+
+.record-list > div {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 13px;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid #edf1f4;
+}
+
+.record-list > div:last-child {
+  border: 0;
+}
+
+.record-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #e3f5f1;
+  color: var(--teal-dark);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.record-list b,
+.record-list p {
+  display: block;
+  margin: 0;
+}
+
+.record-list b {
+  font-size: 13px;
+}
+
+.record-list p {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin: 4px 0 7px;
+}
+
+.record-list aside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.record-list time {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* --- Digital Member Pass (Apple Wallet / Equinox Portal) --- */
+.digital-pass {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 30px 32px;
+  margin-bottom: 20px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 82% 20%, rgba(16, 185, 129, 0.25), transparent 42%),
+    linear-gradient(130deg, #071522 0%, #102a3d 55%, #123e46 100%);
+  border: 1px solid #1e3b52;
+  display: grid;
+  grid-template-columns: 1.3fr auto;
+  gap: 24px;
+  align-items: center;
+  box-shadow: 0 22px 48px rgba(8, 23, 37, 0.24);
+}
+
+.digital-pass .eyebrow {
+  color: #7ee3cf;
+}
+
+.digital-pass h2 {
+  font-size: 27px;
+  margin: 8px 0 6px;
+  letter-spacing: -0.7px;
+}
+
+.digital-pass p {
+  color: #c9d8e2;
+  margin: 0 0 14px;
+  font-size: 13.5px;
+}
+
+.pass-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.pass-stat-chip {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  color: #e2edf4;
+}
+
+.pass-stat-chip strong {
+  color: var(--gold-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.pass-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.pass-qr-box {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25);
+}
+
+.pass-qr-box small {
+  display: block;
+  margin-top: 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--ink);
+}
+
+.timeline {
+  padding: 20px 24px;
+}
+
+.timeline > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  position: relative;
+  padding-bottom: 20px;
+}
+
+.timeline > div > span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--teal);
+  margin-top: 4px;
+  box-shadow: 0 0 0 5px #dff5ef;
+}
+
+.timeline > div:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 18px;
+  bottom: 2px;
+  width: 2px;
+  background: #d9e6e4;
+}
+
+.timeline b {
+  font-size: 13px;
+}
+
+.timeline p,
+.timeline small {
+  display: block;
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* --- Flashes --- */
+.flash {
+  padding: 13px 16px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.flash.error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.flash.success {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+/* --- Modern Workspace Forms (modern-web-guidance: forms + validate-input-after-interaction + style-parent-with-has) --- */
+.form-workspace {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.form-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 26px 28px;
+  box-shadow: 0 6px 22px rgba(19, 34, 50, 0.05);
+}
+
+.form-section {
+  border-left: 3px solid transparent;
+  padding-inline-start: 12px;
+  margin-inline-start: -15px;
+  margin-block-end: 20px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.form-section:has(:user-invalid),
+.form-section.has-error-fallback {
+  border-left-color: var(--danger);
+  background: #fffafa;
+  border-radius: 0 10px 10px 0;
+  padding-block: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  margin-block-end: 1.35rem;
+}
+
+.field label,
+.field-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.req-mark {
+  color: var(--danger);
+  font-weight: 800;
+}
+
+.hint {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.input-action-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.input-action-row input {
+  flex: 1;
+}
+
+.input-action-row .pill-btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+.field input,
+.field select,
+.field textarea,
+form.card input,
+form.card select {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-height: 48px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #788896;
+  border-radius: 10px;
+  background: #fbfcfd;
+  color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--teal-dark);
+  box-shadow: 0 0 0 3px rgba(8, 117, 99, 0.16);
+  background: #fff;
+}
+
+/* Never use raw :invalid; defer styling with :user-invalid + fallback class */
+.field :is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--danger);
+  background-color: var(--danger-bg);
+}
+
+.field :is(:user-valid, .user-valid-fallback) {
+  border-color: var(--teal-dark);
+}
+
+.error-msg {
+  display: none;
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.field :is(:user-invalid, .user-invalid-fallback) + .error-msg,
+.field:has(:is(:user-invalid, .user-invalid-fallback)) .error-msg {
+  display: block;
+}
+
+.form-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.35rem;
+}
+
+.form-fieldset legend {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.choice-grid.three-col {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.choice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 14px;
+  min-block-size: 48px;
+  border: 1.5px solid #cfd9e2;
+  border-radius: 12px;
+  background: #fbfcfd;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.choice-card input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 2px 0 0;
+  flex: none;
+}
+
+.choice-card strong {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.choice-card small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.choice-card:has(input:checked) {
+  border-color: var(--teal-dark);
+  background: #eefaf6;
+}
+
+.preset-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 34px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid #cbd7e1;
+  background: #f5f8fb;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pill-btn:hover {
+  background: #e8f5f1;
+  border-color: var(--teal-dark);
+  color: var(--teal-dark);
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #edf1f4;
+}
+
+.context-aside {
+  display: grid;
+  gap: 14px;
+}
+
+.context-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: 0 4px 16px rgba(19, 34, 50, 0.04);
+}
+
+.context-card.dark {
+  background: linear-gradient(145deg, #0a1826, #133245);
+  color: #f8fafc;
+  border-color: #1d3c54;
+}
+
+.context-card.dark .eyebrow {
+  color: #7ee3cf;
+}
+
+.context-card h3 {
+  margin: 6px 0 10px;
+  font-size: 16px;
+}
+
+.context-card p,
+.context-card li {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.context-card.dark p,
+.context-card.dark li {
+  color: #c5d4df;
+}
+
+.context-list {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.compliance-note {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #effaf6;
+  border: 1px solid #bce8da;
+  color: #065f46;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+/* Password row in auth cards */
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.password-wrap input {
+  flex: 1;
+}
+
+.pw-toggle {
+  min-block-size: 48px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #cfd9e2;
+  background: #f5f8fb;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pw-toggle:hover {
+  background: #e9f2f0;
+  border-color: var(--teal-dark);
+}
+
+/* Fallback when accent-color is unsupported (modern-web-guidance: brand-consistent-forms) */
+@supports not (accent-color: auto) {
+  progress {
+    -webkit-appearance: none;
+    appearance: none;
+    border: 0;
+    background: #dbe4eb;
+    height: 8px;
+    border-radius: 4px;
+  }
+
+  progress::-webkit-progress-bar {
+    background: #dbe4eb;
+    border-radius: 4px;
+  }
+
+  progress::-webkit-progress-value {
+    background: var(--brand-color);
+    border-radius: 4px;
+  }
+
+  progress::-moz-progress-bar {
+    background: var(--brand-color);
+    border-radius: 4px;
+  }
+
+  input[type="radio"],
+  input[type="checkbox"] {
+    box-shadow: inset 0 0 0 2px var(--brand-color);
+  }
+}
+
+/* --- Guest Auth Pages --- */
+.guest .page-shell {
+  margin: 0;
+}
+
+.guest .page-shell main {
+  padding: 0;
+  max-width: none;
+}
+
+.auth-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+}
+
+.auth-visual {
+  background:
+    radial-gradient(circle at 78% 20%, #247c75 0, transparent 34%),
+    linear-gradient(145deg, #091825, #15384b);
+  color: #fff;
+  padding: 44px 8%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  position: relative;
+}
+
+.auth-visual::after {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  right: -120px;
+  bottom: -140px;
+  box-shadow: 0 0 0 70px rgba(255, 255, 255, 0.03), 0 0 0 140px rgba(255, 255, 255, 0.02);
+}
+
+.brand.light {
+  color: #fff;
+}
+
+.auth-visual .eyebrow {
+  color: #7ee3cf;
+}
+
+.auth-visual h1 {
+  font-size: 46px;
+  line-height: 1.1;
+  letter-spacing: -1.8px;
+  margin: 14px 0 20px;
+}
+
+.auth-visual p {
+  max-width: 460px;
+  color: #c2d3de;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.visual-stats {
+  display: flex;
+  gap: 50px;
+}
+
+.visual-stats b,
+.visual-stats span {
+  display: block;
+}
+
+.visual-stats b {
+  font-size: 25px;
+}
+
+.visual-stats span {
+  font-size: 10px;
+  color: #a9becb;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.visual-quote {
+  position: relative;
+  z-index: 1;
+  font-size: 13px;
+  color: #c7d7e2;
+}
+
+.auth-panel {
+  display: grid;
+  place-items: center;
+  background: #f4f7fa;
+  padding: 35px;
+}
+
+.auth-card {
+  width: min(430px, 100%);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 36px;
+  box-shadow: 0 20px 55px rgba(23, 50, 77, 0.08);
+}
+
+.auth-card h2 {
+  font-size: 28px;
+  letter-spacing: -1px;
+  margin: 7px 0;
+}
+
+.auth-card .muted {
+  margin: 0 0 22px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.auth-link {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 18px 0 0;
+}
+
+.register-visual {
+  background:
+    radial-gradient(circle at 72% 18%, rgba(114, 85, 189, 0.52) 0, transparent 35%),
+    linear-gradient(145deg, #0a1725, #173750);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* --- PM AI Radar Executive Layer (ЛЗ13) --- */
+.radar-shell {
+  color-scheme: light;
+  display: grid;
+  gap: 20px;
+}
+
+.radar-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 30px 34px;
+  background:
+    radial-gradient(circle at 86% 18%, rgba(15, 157, 131, 0.28) 0, transparent 42%),
+    linear-gradient(135deg, #091420 0%, #0f2234 55%, #143542 100%);
+  color: #f8fafc;
+  border: 1px solid #1e3a52;
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 24px;
+  align-items: center;
+  box-shadow: 0 20px 44px rgba(8, 23, 37, 0.2);
+}
+
+.radar-banner h1 {
+  margin: 8px 0 10px;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+  color: #fff;
+}
+
+.radar-banner p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 64ch;
+}
+
+.radar-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.radar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #132a40;
+  color: #e2e8f0;
+  border: 1px solid #2b4a68;
+}
+
+.radar-chip.privacy {
+  background: #09362e;
+  color: #a7f3d0;
+  border-color: #157f6a;
+}
+
+.radar-banner-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.radar-banner-card small {
+  color: #94a3b8;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  font-weight: 700;
+}
+
+.radar-banner-card b {
+  font-size: 15px;
+  color: #fff;
+}
+
+.radar-banner-card .meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: #cbd5e1;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 9px;
+}
+
+.rag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  border: 1px solid transparent;
+}
+
+.rag-pill.rag-RED {
+  background: #7f1d1d;
+  color: #fef2f2;
+  border-color: #ef4444;
+}
+
+.rag-pill.rag-AMBER {
+  background: #78350f;
+  color: #fffbeb;
+  border-color: #f59e0b;
+}
+
+.rag-pill.rag-GREEN {
+  background: #064e3b;
+  color: #ecfdf5;
+  border-color: #10b981;
+}
+
+.rag-pill-light.rag-RED {
+  background: #fee2e2;
+  color: #7f1d1d;
+  border-color: #fca5a5;
+}
+
+.rag-pill-light.rag-AMBER {
+  background: #fef3c7;
+  color: #78350f;
+  border-color: #fcd34d;
+}
+
+.rag-pill-light.rag-GREEN {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+
+.radar-tabs-wrap {
+  display: grid;
+  gap: 16px;
+}
+
+.radar-tablist {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  scroll-snap-type: inline proximity;
+  padding-inline: 2px;
+}
+
+.radar-tablist [role="tab"] {
+  position: relative;
+  flex: none;
+  background: none;
+  border: 0;
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  scroll-snap-align: start;
+  min-block-size: 44px;
+}
+
+.radar-tablist [role="tab"]:hover {
+  color: var(--ink);
+}
+
+.radar-tablist [role="tab"]:focus-visible {
+  outline: 2px solid var(--teal-dark);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.radar-tablist [role="tab"][aria-selected="true"] {
+  color: var(--teal-dark);
+}
+
+.radar-tablist [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--teal-dark);
+}
+
+.radar-tabs-panels {
+  display: grid;
+}
+
+.radar-tabs-panels > [role="tabpanel"] {
+  grid-area: 1/1;
+}
+
+.tabpanel-body {
+  display: grid;
+  gap: 18px;
+}
+
+.radar-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.radar-kpi {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 18px rgba(12, 28, 44, 0.04);
+}
+
+.radar-kpi span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.radar-kpi strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 800;
+  margin: 6px 0 4px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-kpi small {
+  display: block;
+  font-size: 11px;
+  color: #475569;
+}
+
+.radar-two-col {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.radar-reason-list {
+  margin: 0;
+  padding: 16px 24px 20px 40px;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.radar-action-list {
+  margin: 0;
+  padding: 16px 24px 20px;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.radar-action-list li {
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.radar-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(480px, 75vh);
+  container-type: inline-size;
+  padding: 0 0 6px;
+}
+
+.radar-table-wrapper:focus-visible {
+  outline: 2px solid var(--teal-dark);
+  outline-offset: 2px;
+}
+
+.radar-caption {
+  text-align: left;
+  padding: 14px 24px 10px;
+  font-size: 12px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.radar-table {
+  width: 100%;
+  min-inline-size: 660px;
+  border-collapse: separate;
+  border-spacing: 0;
+  --label-1: "Issue";
+  --label-2: "Тапсырма";
+  --label-3: "Санат";
+  --label-4: "Жасы (күн)";
+  --label-5: "Ұсынылатын PM әрекеті";
+}
+
+.radar-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: #f8fafc;
+}
+
+.radar-table th {
+  background: #f8fafc;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.radar-table th:not(:has(> button)) {
+  padding: 12px 18px;
+}
+
+.radar-table th:has(> button) {
+  padding: 0;
+}
+
+.radar-table th > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-block-size: 42px;
+  padding: 12px 18px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.radar-table th > button:hover {
+  background: #eef4f7;
+  color: var(--ink);
+}
+
+.radar-table th > button:focus-visible {
+  outline: 2px solid var(--teal-dark);
+  outline-offset: -2px;
+}
+
+.radar-table th:not([aria-sort]) .sort-icon::after {
+  content: "↕";
+  opacity: 0.45;
+  font-size: 11px;
+}
+
+.radar-table th[aria-sort="ascending"] .sort-icon::after {
+  content: "↑";
+  color: var(--teal-dark);
+  font-weight: 800;
+}
+
+.radar-table th[aria-sort="descending"] .sort-icon::after {
+  content: "↓";
+  color: var(--teal-dark);
+  font-weight: 800;
+}
+
+.radar-table tbody tr {
+  view-transition-name: match-element;
+}
+
+.radar-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: #fff;
+  padding: 13px 18px;
+  font-size: 12.5px;
+  font-weight: 800;
+  border-bottom: 1px solid #edf1f4;
+  white-space: nowrap;
+}
+
+.radar-table tbody td {
+  padding: 13px 18px;
+  font-size: 12.5px;
+  border-bottom: 1px solid #edf1f4;
+  vertical-align: middle;
+  background: #fff;
+}
+
+.radar-table tbody tr:hover th,
+.radar-table tbody tr:hover td {
+  background: #f8fbfc;
+}
+
+.age-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.age-bar {
+  width: 64px;
+  height: 7px;
+  border-radius: 99px;
+  background: #e2e8f0;
+  overflow: hidden;
+  flex: none;
+}
+
+.age-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--teal);
+}
+
+.age-bar.warn > span {
+  background: #b45309;
+}
+
+.age-bar.crit > span {
+  background: #b91c1c;
+}
+
+.sr-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sr-live-inline {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@container (width < 600px) {
+  .radar-table {
+    min-inline-size: 0;
+  }
+
+  .radar-table,
+  .radar-table thead,
+  .radar-table tbody,
+  .radar-table tr,
+  .radar-table th,
+  .radar-table td {
+    display: block;
+  }
+
+  .radar-table thead {
+    display: none;
+  }
+
+  .radar-table tbody tr {
+    margin: 0 14px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .radar-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: #f1f5f9;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .radar-table tbody td {
+    border-bottom: 1px solid #edf1f4;
+  }
+
+  .radar-table tbody td:nth-child(2)::before {
+    content: var(--label-2) ": ";
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .radar-table tbody td:nth-child(3)::before {
+    content: var(--label-3) ": ";
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .radar-table tbody td:nth-child(4)::before {
+    content: var(--label-4) ": ";
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .radar-table tbody td:nth-child(5)::before {
+    content: var(--label-5) ": ";
+    font-weight: 700;
+    color: #475569;
+  }
+}
+
+.report-box {
+  padding: 18px 24px 22px;
+}
+
+.report-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.copy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-inline-size: 24px;
+  min-block-size: 36px;
+  padding: 8px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.copy-button:hover {
+  background: #eef4f7;
+  border-color: #94a3b8;
+}
+
+.copy-button[data-copied] {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #065f46;
+}
+
+.copy-button[data-copied] .copy-icon::before {
+  content: "✓";
+}
+
+.copy-button:not([data-copied]) .copy-icon::before {
+  content: "⧉";
+}
+
+.copy-button[data-failed] {
+  background: #fef2f2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+.copy .tip {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  font-size: 11px;
+  font-weight: 700;
+  color: #065f46;
+  pointer-events: none;
+}
+
+.copy-button[data-copied] + .tip,
+.copy-button[data-failed] + .tip {
+  opacity: 1;
+}
+
+.copy-button[data-failed] + .tip {
+  color: #991b1b;
+}
+
+.report-pre {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pending-cloud-box {
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 1px dashed #d97706;
+  color: #78350f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.pending-cloud-box code {
+  background: #fef3c7;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.roi-compare-row {
+  display: grid;
+  gap: 12px;
+  padding: 18px 24px 22px;
+}
+
+.roi-bar-item {
+  display: grid;
+  gap: 6px;
+}
+
+.roi-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.roi-track {
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.roi-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--teal);
+}
+
+.roi-fill.manual {
+  background: #475569;
+}
+
+.facts-disclosure {
+  padding: 0 24px 20px;
+}
+
+.facts-disclosure summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--teal-dark);
+  padding: 8px 0;
+}
+
+.facts-disclosure pre {
+  margin: 8px 0 0;
+  padding: 14px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #cbd5e1;
+  font-size: 11px;
+  overflow: auto;
+  max-height: 320px;
+}
+
+/* --- Accessibility, Touch & Responsive Rules --- */
+@media (pointer: coarse) {
+  .field input,
+  .field select,
+  form.card input,
+  form.card select {
+    min-height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+
+  .copy .tip,
+  .sidebar nav a,
+  .choice-card,
+  .form-section,
+  .primary {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .sidebar,
+  .panel,
+  .metric-card,
+  .form-card,
+  .context-card,
+  .choice-card,
+  .badge,
+  .radar-banner,
+  .radar-kpi,
+  .rag-pill,
+  .copy-button {
+    border: 1px solid CanvasText;
+  }
+
+  .sidebar nav a[aria-current="page"],
+  .radar-tablist [role="tab"][aria-selected="true"]::after {
+    border: 2px solid Highlight;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .metric-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboard-grid,
+  .detail-grid,
+  .insight-grid,
+  .form-workspace,
+  .radar-banner,
+  .radar-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .executive-hero {
+    align-items: flex-start;
+  }
+
+  .hero-progress {
+    min-width: 250px;
+  }
+
+  .profile-summary,
+  .radar-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .auth-visual h1 {
+    font-size: 38px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 14px 16px;
+    border-inline-end: 0;
+    border-bottom: 1px solid #16324a;
+  }
+
+  .sidebar .brand {
+    margin: 0 0 12px;
+  }
+
+  .sidebar nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+
+  .sidebar nav a {
+    white-space: nowrap;
+    padding: 10px 12px;
+  }
+
+  .premium-badge,
+  .sidebar-footer,
+  .live-pill,
+  .auth-visual {
+    display: none;
+  }
+
+  .mobile-logout {
+    display: inline-flex;
+  }
+
+  .page-shell {
+    margin: 0;
+  }
+
+  .topbar {
+    padding: 12px 16px;
+  }
+
+  .page-shell main {
+    padding: 20px 16px 36px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .executive-hero {
+    padding: 26px 20px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .executive-hero h1 {
+    font-size: 30px;
+  }
+
+  .hero-progress {
+    min-width: 0;
+  }
+
+  .digital-pass {
+    grid-template-columns: 1fr;
+    padding: 24px 20px;
+  }
+
+  .metric-grid,
+  .radar-kpi-grid,
+  .field-row,
+  .choice-grid,
+  .choice-grid.three-col,
+  .auth-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .auth-panel {
+    min-height: 100vh;
+    padding: 18px;
+  }
+
+  .bar-chart {
+    gap: 8px;
+    padding: 22px 10px;
+  }
+
+  .churn-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+    .standalone-shell { max-width: 1320px; margin: 0 auto; padding: 28px 22px 48px; }
+    .standalone-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+    .standalone-nav .brand-note { font-size: 12px; color: #475569; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="standalone-shell">
+    <header class="standalone-nav">
+      <div class="brand"><span class="brand-mark">FC</span><span>FitClub<small>ЛЗ13 · PM AI-Көмекшісі</small></span></div>
+      <span class="brand-note">Дереккөз: artifacts/pm-assistant/*-facts.json · 100% қазақша артефакт</span>
+    </header>
+    <main>
+<div class="radar-shell">
+  <section class="radar-banner">
+    <div>
+      <span class="hero-kicker">FITCLUB ЛЗ13 · ЖЕРГІЛІКТІ PM AI-РАДАР</span>
+      <h1>Ағын радары және автоматты статус-есеп</h1>
+      <p>
+        Барлық сандарды, тапсырма жасын және трекер ауытқуларын Python скрипті 0% қатемен есептейді.
+        Жергілікті ашық модель (llama.cpp · Qwen2.5-1.5B) деректерді сыртқа жібермей есеп черновигін дайындайды,
+        ал QA-верификация оның дәлдігін тексереді.
+      </p>
+      <div class="radar-badges">
+        <span class="radar-chip privacy">◆ Дербес деректер сүзгісі: Қосулы (Z1300000094)</span>
+        <span class="radar-chip">🖥 Жергілікті LLM: Qwen2.5-1.5B (llama.cpp / Ollama)</span>
+        <span class="radar-chip tabular-num">✦ Орындалған прогондар: 6 / 6</span>
+      </div>
+    </div>
+    
+    
+    <div class="radar-banner-card">
+      <small>АҒЫМДАҒЫ КЕСІНДІ · 2026-11-26</small>
+      <div>
+        <span class="rag-pill rag-RED">
+          <span aria-hidden="true">◆</span>
+          Бағдаршам: ҚЫЗЫЛ (RED)
+        </span>
+      </div>
+      <b>13-апта Live срезі (2026-11-26)</b>
+      <div class="meta-row">
+        <span>Жабылды: <strong class="tabular-num">10</strong></span>
+        <span>Ашық: <strong class="tabular-num">26</strong></span>
+        <span>I2 кешігу: <strong class="tabular-num">1 күн</strong></span>
+      </div>
+    </div>
+    
+  </section>
+
+  
+  <div class="radar-tabs-wrap" id="pm-radar-tabs">
+    <div class="radar-tablist" focusgroup="tablist nomemory" role="tablist" aria-label="Есептік кезеңдер">
+      
+      <button
+        type="button"
+        role="tab"
+        id="tab-week-13"
+        aria-selected="true"
+        focusgroupstart
+        data-panel="panel-week-13"
+      >13-апта Live срезі</button>
+      
+      <button
+        type="button"
+        role="tab"
+        id="tab-sprint-1"
+        aria-selected="false"
+        
+        data-panel="panel-sprint-1"
+      >Sprint 1 (прогон)</button>
+      
+      <button
+        type="button"
+        role="tab"
+        id="tab-sprint-2"
+        aria-selected="false"
+        
+        data-panel="panel-sprint-2"
+      >Sprint 2 (WIP=1)</button>
+      
+    </div>
+
+    <div class="radar-tabs-panels">
+      
+      
+      
+      <div
+        role="tabpanel"
+        id="panel-week-13"
+        aria-labelledby="tab-week-13"
+        tabindex="0"
+      >
+        <div class="tabpanel-body">
+          <section class="radar-kpi-grid">
+            <article class="radar-kpi">
+              <span>Жабылған тапсырма (Throughput)</span>
+              <strong>10 / 36</strong>
+              <small>Нақты репозиторий кесіндісі</small>
+            </article>
+            <article class="radar-kpi">
+              <span>Cycle Time (Орташа / p85)</span>
+              <strong>
+                
+                  дерек жоқ
+                
+              </strong>
+              <small>WIP шыңы: 0 (лимит: 1)</small>
+            </article>
+            <article class="radar-kpi">
+              <span>Ашық MVP P1 / Максималды жас</span>
+              <strong>9 · 70.5 к</strong>
+              <small>I2 межесі: 2026-11-25</small>
+            </article>
+            <article class="radar-kpi">
+              <span>Трекер ауытқуы / Дербес деректер сүзгісі</span>
+              <strong>5 · 0</strong>
+              <small>Тексерілген өрістер: 44</small>
+            </article>
+          </section>
+
+          <section class="radar-two-col">
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">RAG DIAGNOSTICS</span>
+                  <h2>Бағдаршам себептері</h2>
+                </div>
+                <span class="rag-pill rag-pill-light rag-RED">
+                  <span aria-hidden="true">◆</span>
+                  ҚЫЗЫЛ
+                </span>
+              </div>
+              <ul class="radar-reason-list">
+                
+                <li>I2 межесінің жоспарлы күні (2026-11-25) 1 күн бұрын өтті, бірақ 9 MVP P1 тарихы әлі ашық (ең ескісі — 70.4 күн).</li>
+                
+                <li>ЛЗ11 postmortem қорытындысы бойынша ашылған 2 инженерлік әрекет (#34, #35) 15.3 күн бойы жабылмаған.</li>
+                
+                <li>Трекер гигиенасы ауытқуы: 5 тапсырманың (#1, #11, #13, #14, #33) артефактісі docs/ ішінде бар, бірақ GitHub Issues-те әлі open күйінде тұр.</li>
+                
+              </ul>
+            </article>
+
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">RECOMMENDED ACTIONS</span>
+                  <h2>PM және команда әрекеттері</h2>
+                </div>
+              </div>
+              <ul class="radar-action-list">
+                
+                <li>Айдос пен Әділбек #34, #35 (startup кезіндегі ДҚ дайындығын тексеру және релиз чек-листін толықтыру) тапсырмаларын I3 алдында жабуы тиіс.</li>
+                
+                <li>Ануар #1, #11, #13, #14, #33 карточкаларына main веткасындағы дайын құжат сілтемелерін тіркеп, DoD бойынша ресми түрде жабады.</li>
+                
+                <li>Демеушімен (оқытушымен) ЛЗ5 мазмұнды өзгерту ережесі бойынша ашық 9 MVP P1 тарихының қайсысы 16.12.2026 (M3) демонстрациясына кіретінін және қайсысы кейінгі релизге жылжитынын бекіту.</li>
+                
+              </ul>
+            </article>
+          </section>
+
+          <article class="panel">
+            <div class="panel-title">
+              <div>
+                <span class="eyebrow">AGE &amp; BLOCKER RADAR</span>
+                <h2>Тәуекел, ескіру және трекер гигиенасы кестесі</h2>
+              </div>
+              <span class="period-chip tabular-num">16 жазба</span>
+            </div>
+
+            
+            <div class="sr-live" role="status" id="sort-status-week-13"></div>
+            <div tabindex="0" role="region" aria-labelledby="radar-caption-week-13" class="radar-table-wrapper">
+              <table class="radar-table" id="radar-table-week-13">
+                <caption id="radar-caption-week-13" class="radar-caption">
+                  13-апта Live срезі (2026-11-26) бойынша ашық және бақылауды қажет ететін GitHub тапсырмалары (баған тақырыбын басып сұрыптаңыз)
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="radar-table-week-13" command="--sort">
+                        <span>Issue</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" data-type="text">
+                      <button type="button" commandfor="radar-table-week-13" command="--sort">
+                        <span>Тапсырма</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" data-type="text">
+                      <button type="button" commandfor="radar-table-week-13" command="--sort">
+                        <span>Санат</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" data-type="number" aria-sort="descending">
+                      <button type="button" commandfor="radar-table-week-13" command="--sort">
+                        <span>Жасы (күн)</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col">Ұсынылатын PM әрекеті</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="7">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/7" target="_blank" rel="noopener noreferrer">#7</a>
+                    </th>
+                    <td>[US-07] Сабақ кестесін жасау</td>
+                    <td><span class="badge pending">MVP P1 (epic:E4)</span></td>
+                    <td data-value="70.4">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 94%"></span>
+                        </div>
+                        <span>70.4 к</span>
+                      </div>
+                    </td>
+                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="8">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/8" target="_blank" rel="noopener noreferrer">#8</a>
+                    </th>
+                    <td>[US-08] Клиентті сабаққа жазу</td>
+                    <td><span class="badge pending">MVP P1 (epic:E4)</span></td>
+                    <td data-value="70.4">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 94%"></span>
+                        </div>
+                        <span>70.4 к</span>
+                      </div>
+                    </td>
+                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="9">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/9" target="_blank" rel="noopener noreferrer">#9</a>
+                    </th>
+                    <td>[US-11] Қатысуды белгілеу</td>
+                    <td><span class="badge pending">MVP P1 (epic:E5)</span></td>
+                    <td data-value="70.4">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 94%"></span>
+                        </div>
+                        <span>70.4 к</span>
+                      </div>
+                    </td>
+                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="23">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/23" target="_blank" rel="noopener noreferrer">#23</a>
+                    </th>
+                    <td>[US-09] Жазылудан бас тарту</td>
+                    <td><span class="badge pending">MVP P1 (epic:E4)</span></td>
+                    <td data-value="56.5">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 75%"></span>
+                        </div>
+                        <span>56.5 к</span>
+                      </div>
+                    </td>
+                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="24">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/24" target="_blank" rel="noopener noreferrer">#24</a>
+                    </th>
+                    <td>[US-10] Жаттықтырушы тізімі</td>
+                    <td><span class="badge pending">MVP P1 (epic:E5)</span></td>
+                    <td data-value="56.5">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 75%"></span>
+                        </div>
+                        <span>56.5 к</span>
+                      </div>
+                    </td>
+                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="25">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/25" target="_blank" rel="noopener noreferrer">#25</a>
+                    </th>
+                    <td>[US-12] Базалық көрсеткіштер</td>
+                    <td><span class="badge pending">MVP P1 (epic:E6)</span></td>
+                    <td data-value="56.5">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 75%"></span>
+                        </div>
+                        <span>56.5 к</span>
+                      </div>
+                    </td>
+                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="26">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/26" target="_blank" rel="noopener noreferrer">#26</a>
+                    </th>
+                    <td>[US-13] Қазақ және орыс тілі</td>
+                    <td><span class="badge pending">MVP P1 (epic:E1)</span></td>
+                    <td data-value="56.5">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 75%"></span>
+                        </div>
+                        <span>56.5 к</span>
+                      </div>
+                    </td>
+                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="27">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/27" target="_blank" rel="noopener noreferrer">#27</a>
+                    </th>
+                    <td>[US-14] Өзгерістер журналын қарау</td>
+                    <td><span class="badge pending">MVP P1 (epic:E6)</span></td>
+                    <td data-value="56.5">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 75%"></span>
+                        </div>
+                        <span>56.5 к</span>
+                      </div>
+                    </td>
+                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="32">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/32" target="_blank" rel="noopener noreferrer">#32</a>
+                    </th>
+                    <td>[US-19] Броньсыз еркін келуді тіркеу</td>
+                    <td><span class="badge pending">MVP P1 (epic:E5)</span></td>
+                    <td data-value="56.5">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 75%"></span>
+                        </div>
+                        <span>56.5 к</span>
+                      </div>
+                    </td>
+                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="34">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/34" target="_blank" rel="noopener noreferrer">#34</a>
+                    </th>
+                    <td>LZ11: дерекқор дайындығын startup кезінде автоматты тексеру</td>
+                    <td><span class="badge pending">ЛЗ11 Ops әрекеті</span></td>
+                    <td data-value="15.3">
+                      <div class="age-meter">
+                        <div class="age-bar warn">
+                          <span style="width: 20%"></span>
+                        </div>
+                        <span>15.3 к</span>
+                      </div>
+                    </td>
+                    <td>I3 релизіне дейін postmortem әрекетін жабу</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="35">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/35" target="_blank" rel="noopener noreferrer">#35</a>
+                    </th>
+                    <td>LZ11: релиз чек-листіне init-db және health қадамдарын қосу</td>
+                    <td><span class="badge pending">ЛЗ11 Ops әрекеті</span></td>
+                    <td data-value="15.3">
+                      <div class="age-meter">
+                        <div class="age-bar warn">
+                          <span style="width: 20%"></span>
+                        </div>
+                        <span>15.3 к</span>
+                      </div>
+                    </td>
+                    <td>I3 релизіне дейін postmortem әрекетін жабу</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="1">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/1" target="_blank" rel="noopener noreferrer">#1</a>
+                    </th>
+                    <td>FitClub жүйесінің негізгі талаптарын жазу</td>
+                    <td><span class="badge neutral">Трекер гигиенасы</span></td>
+                    <td data-value="70.5">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 94%"></span>
+                        </div>
+                        <span>70.5 к</span>
+                      </div>
+                    </td>
+                    <td>Дайын құжат сілтемесін тіркеп жабу (docs/requirements/backlog.md)</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="11">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/11" target="_blank" rel="noopener noreferrer">#11</a>
+                    </th>
+                    <td>Жүйенің негізгі пайдаланушы рөлдерін анықтау</td>
+                    <td><span class="badge neutral">Трекер гигиенасы</span></td>
+                    <td data-value="70.4">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 94%"></span>
+                        </div>
+                        <span>70.4 к</span>
+                      </div>
+                    </td>
+                    <td>Дайын құжат сілтемесін тіркеп жабу (docs/requirements/stakeholders.md)</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="13">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/13" target="_blank" rel="noopener noreferrer">#13</a>
+                    </th>
+                    <td>ADR-001: жеткізу моделін таңдау</td>
+                    <td><span class="badge neutral">Трекер гигиенасы</span></td>
+                    <td data-value="70.4">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 94%"></span>
+                        </div>
+                        <span>70.4 к</span>
+                      </div>
+                    </td>
+                    <td>Дайын құжат сілтемесін тіркеп жабу (docs/adr/0001-model-postavki.md)</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="14">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/14" target="_blank" rel="noopener noreferrer">#14</a>
+                    </th>
+                    <td>FitClub жобасының тәуекелдерін анықтау</td>
+                    <td><span class="badge neutral">Трекер гигиенасы</span></td>
+                    <td data-value="70.4">
+                      <div class="age-meter">
+                        <div class="age-bar crit">
+                          <span style="width: 94%"></span>
+                        </div>
+                        <span>70.4 к</span>
+                      </div>
+                    </td>
+                    <td>Дайын құжат сілтемесін тіркеп жабу (docs/security/raid-log.md)</td>
+                  </tr>
+                  
+                  
+                  
+                  <tr>
+                    <th scope="row" data-value="33">
+                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/33" target="_blank" rel="noopener noreferrer">#33</a>
+                    </th>
+                    <td>ЛЗ9 — FitClub Flow Board · екі спринт аяқталды</td>
+                    <td><span class="badge neutral">Трекер гигиенасы</span></td>
+                    <td data-value="28.6">
+                      <div class="age-meter">
+                        <div class="age-bar warn">
+                          <span style="width: 38%"></span>
+                        </div>
+                        <span>28.6 к</span>
+                      </div>
+                    </td>
+                    <td>Дайын құжат сілтемесін тіркеп жабу (docs/flow/two-sprint-report.md)</td>
+                  </tr>
+                  
+                </tbody>
+              </table>
+            </div>
+            
+          </article>
+
+          <section class="radar-two-col">
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">LOCAL AI DRAFT · PROMPT V2 (qwen2.5:1.5b)</span>
+                  <h2>AI дайындаған статус-есеп черновигі</h2>
+                </div>
+                
+                <div class="report-header-actions">
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="report-text-week-13">
+                      <span class="copy-icon" aria-hidden="true"></span>
+                      <span>Есепті көшіру<span class="sr-live-inline"> (13-апта Live срезі)</span></span>
+                    </button>
+                    <span class="tip" role="status"></span>
+                  </span>
+                </div>
+                
+              </div>
+              <div class="report-box">
+                
+                <div class="pending-cloud-box" style="margin-bottom:12px">
+                  <strong>Верификация мәртебесі (RUN-W13-V2):</strong>
+                  14 элементтен <strong class="tabular-num">10</strong> ақау табылды
+                  (<strong class="tabular-num">71.4%</strong>; мағынаны бұзатын: 6, стильдік: 4).
+                  Демеушіге тек қолмен түзетілген соң жіберіледі.
+                </div>
+                
+                
+                <pre class="report-pre" id="report-text-week-13">```json
+{
+    &#34;status&#34;: {
+        &#34;QA&#34;: &#34;Demeshi&#34;,
+        &#34;PM&#34;: &#34;QA&#34;
+    },
+    &#34;facts&#34;: [
+        {
+            &#34;factType&#34;: &#34;Derakkiy&#34;,
+            &#34;description&#34;: &#34;Бұл статус-есеп жобасы Python скрипті есептеген детерминистік GitHub фактілері негізінде тілдік модель (llama-cpp / qwen2.5:1.5b, шаблон: v2) арқылы құрастырылды.&#34;,
+            &#34;redacted&#34;: true
+        },
+        {
+            &#34;factType&#34;: &#34;Derakkiy&#34;,
+            &#34;description&#34;: &#34;Бағдаршам күйі: Кезең - 13-апта Live срезі (2026-11-26) (кесінді күні: 2026-11-26)&#34;,
+            &#34;redacted&#34;: true
+        },
+        {
+            &#34;factType&#34;: &#34;Derakkiy&#34;,
+            &#34;description&#34;: &#34;Орындалу режимі: live_repository_snapshot (нақты GitHub репозиторийінің кесіндісі)&#34;,
+            &#34;redacted&#34;: true
+        },
+        {
+            &#34;factType&#34;: &#34;Derakkiy&#34;,
+            &#34;description&#34;: &#34;Бағдаршам себептері:&#34;,
+            &#34;redacted&#34;: true
+        }
+    ],
+    &#34;numbers&#34;: [
+        36,
+        10,
+        26
+    ],
+    &#34;cycleTime&#34;: {
+        &#34;average&#34;: null,
+        &#34;p85&#34;: null
+    },
+    &#34;WIP&#34;: {
+        &#34;currentInProgress&#34;: 0,
+        &#34;limit&#34;: 1
+    },
+    &#34;I2Moyesii&#34;: [
+        {
+            &#34;description&#34;: &#34;Кезең: 13-апта Live срезі (2026-11-26) (кесінді күні: 2026-11-26)&#34;,
+            &#34;redacted&#34;: true
+        }
+    ],
+    &#34;CycleTime&#34;: {
+        &#34;average&#34;: null,
+        &#34;p85&#34;: null
+    },
+    &#34;WIP&#34;: {
+        &#34;currentInProgress&#34;: 0,
+        &#34;limit&#34;: 1
+    },
+    &#34;agingMVP_p1&#34;: [
+        {
+            &#34;description&#34;: &#34;#7 [US-07] Сабақ кестесін жасау [epic:E4] — жасы 70.4 күн&#34;,
+            &#34;redacted&#34;: true
+        }
+        // ... (other MVP P1 facts)
+    ],
+    &#34;openOpsActions&#34;: [
+        {
+            &#34;description&#34;: &#34;#34 LZ11: дерекқор дайындығын startup кезіндегі ДҚ дайындығын тексеру — жасы 15.3 күн&#34;,
+            &#34;redacted&#34;: true
+        }
+        // ... (other open Ops actions)
+    ],
+    &#34;governanceDriftIssue&#34;: [
+        {
+            &#34;description&#34;: &#34;#1 FitClub жүйесінің негізгі талаптарын жазу (жасы 70.5 күн, құжат: docs/requirements/backlog.md)&#34;,
+            &#34;redacted&#34;: true
+        }
+        // ... (other governance drift issues)
+    ],
+    &#34;blockedItems&#34;: [
+        {
+            &#34;description&#34;: &#34;#11 Жүйенің негізгі пайдаланушы рөлдерін анықтау (жасы 70.4 күн, құжат: docs/requirements/stakeholders.md)&#34;,
+            &#34;redacted&#34;: true
+        }
+    ],
+    &#34;cycleTime&#34;: {
+        &#34;average&#34;: null,
+        &#34;p85&#34;: null
+    },
+    &#34;WIP&#34;: {
+        &#34;currentInProgress&#34;: 0,
+        &#34;limit&#34;: 1
+    },
+    &#34;staleInProgressItems&#34;: [
+        &#34;#2 [US-02] Клиентті тіркеу (жабылды: 2026-10-29, cycle time дерек жоқ)&#34;,
+        // ... (other stale items)
+    ],
+    &#34;openOpsActions&#34;: [
+        &#34;#35 LZ11: релиз чек-листіне init-db және health қадамдарын қосу — жасы 15.3 күн&#34;,
+        // ... (other open Ops actions)
+    ],
+    &#34;governanceDriftIssue&#34;: [
+        &#34;#1 FitClub жобасының негізгі талаптарын жазу (жасы 70.5 күн, құжат: docs/requirements/backlog.md)&#34;,
+        // ... (other governance drift issues)
+    ],
+    &#34;staleInProgressItems&#34;: [
+        &#34;#2 [US-01] Жүйеге кіру (жабылды: 2026-10-29, cycle time дерек жоқ)&#34;
+    ]
+}
+```
+
+&gt; AI ашықтығы туралы ескертпе: Бұл статус-есеп жобасы Python скрипті есептеген детерминистік GitHub фактілері негізінде тілдік модель (llama-cpp / qwen2.5:1.5b, шаблон: v2) арқылы құрастырылды. Дербес деректер сүзгіден өткізілді (`redactions_applied = 0`). Құжат демеушіге жіберілмес бұрын Әділбек (QA) және Айдос (PM) тарапынан тексеріледі.</pre>
+                
+              </div>
+              
+              <details class="facts-disclosure">
+                <summary>Prompt v1 салыстыруы (60.0% ақау · 36.583 сек)</summary>
+                <pre>```json
+{
+  &#34;status&#34;: {
+    &#34;name&#34;: &#34;PM&#34;,
+    &#34;description&#34;: &#34;AI-көмекші, GitHub трекерінен жиналған JSON деректері негізінде жоба демеушісі мен командаға арналған апталық статус-есеп&#34;,
+    &#34;execution_mode&#34;: &#34;live_repository_snapshot&#34;
+  },
+  &#34;metrics&#34;: {
+    &#34;total_issues_in_scope&#34;: 36,
+    &#34;closed_count&#34;: 10,
+    &#34;open_count&#34;: 26
+  },
+  &#34;stale_items&#34;: [],
+  &#34;blocked_items&#34;: []
+}
+```</pre>
+              </details>
+              
+            </article>
+
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">VERIFICATION &amp; TIME ROI</span>
+                  <h2>Верификация және уақыт үнемі</h2>
+                </div>
+              </div>
+              <div class="roi-compare-row">
+                
+                <div class="roi-bar-item">
+                  <div class="roi-bar-label">
+                    <span>Қолмен жинау (осы кезең өлшемі)</span>
+                    <span class="tabular-num">24.0 мин</span>
+                  </div>
+                  <div class="roi-track"><div class="roi-fill manual" style="width: 100%"></div></div>
+                </div>
+                
+                
+                <div class="roi-bar-item">
+                  <div class="roi-bar-label">
+                    <span>1.5B AI + тексеру + қайта жазу (орташа)</span>
+                    <span class="tabular-num">18.32 мин (ΔT = -1.49 мин)</span>
+                  </div>
+                  <div class="roi-track"><div class="roi-fill" style="width: 100%; background:#b91c1c"></div></div>
+                </div>
+                <div class="roi-bar-item">
+                  <div class="roi-bar-label">
+                    <span>Тек детерминистік (--facts-only + Радар)</span>
+                    <span class="tabular-num">6.1 мин (ΔT = +10.73 мин)</span>
+                  </div>
+                  <div class="roi-track"><div class="roi-fill" style="width: 36%"></div></div>
+                </div>
+                
+                
+                
+                <p class="muted" style="font-size:12px;margin:4px 0 0;line-height:1.55">
+                  Жиынтық қате (qwen2.5:1.5b): <strong>v1 = 48.5%</strong>
+                  (16/33),
+                  <strong>v2 = 71.9%</strong>
+                  (23/32).
+                  Орташа қолмен уақыт: <strong class="tabular-num">16.83 мин</strong> ·
+                  Әзірлеу: <strong class="tabular-num">5.5 сағ</strong>.
+                </p>
+                
+              </div>
+
+              <details class="facts-disclosure">
+                <summary>Бастапқы детерминистік JSON фактілерін көру (week-13-facts.json)</summary>
+                <pre>{
+  &#34;repository&#34;: &#34;Scr1ptK1ng/fitclub-project&#34;,
+  &#34;period&#34;: &#34;week-13&#34;,
+  &#34;window_label&#34;: &#34;13-апта Live срезі (2026-11-26)&#34;,
+  &#34;snapshot_date&#34;: &#34;2026-11-26&#34;,
+  &#34;execution_mode&#34;: &#34;live_repository_snapshot&#34;,
+  &#34;rag_status&#34;: &#34;RED&#34;,
+  &#34;rag_label_kk&#34;: &#34;ҚЫЗЫЛ&#34;,
+  &#34;rag_reasons&#34;: [
+    &#34;I2 межесінің жоспарлы күні (2026-11-25) 1 күн бұрын өтті, бірақ 9 MVP P1 тарихы әлі ашық (ең ескісі — 70.4 күн).&#34;,
+    &#34;ЛЗ11 postmortem қорытындысы бойынша ашылған 2 инженерлік әрекет (#34, #35) 15.3 күн бойы жабылмаған.&#34;,
+    &#34;Трекер гигиенасы ауытқуы: 5 тапсырманың (#1, #11, #13, #14, #33) артефактісі docs/ ішінде бар, бірақ GitHub Issues-те әлі open күйінде тұр.&#34;
+  ],
+  &#34;metrics&#34;: {
+    &#34;total_issues_in_scope&#34;: 36,
+    &#34;closed_count&#34;: 10,
+    &#34;open_count&#34;: 26,
+    &#34;cycle_time_avg_hours&#34;: null,
+    &#34;cycle_time_p85_hours&#34;: null,
+    &#34;wip_limit&#34;: 1,
+    &#34;max_concurrent_wip&#34;: 0,
+    &#34;max_open_age_days&#34;: 70.5,
+    &#34;i2_milestone_due&#34;: &#34;2026-11-25&#34;,
+    &#34;i2_overdue_days&#34;: 1
+  },
+  &#34;closed_issues&#34;: [
+    {
+      &#34;number&#34;: 2,
+      &#34;title&#34;: &#34;[US-02] Клиентті тіркеу&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/2&#34;
+    },
+    {
+      &#34;number&#34;: 3,
+      &#34;title&#34;: &#34;[US-01] Жүйеге кіру&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/3&#34;
+    },
+    {
+      &#34;number&#34;: 4,
+      &#34;title&#34;: &#34;[US-03] Клиент пен абонемент күйін табу&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/4&#34;
+    },
+    {
+      &#34;number&#34;: 5,
+      &#34;title&#34;: &#34;[US-04] Лимитті немесе лимитсіз абонемент ашу&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/5&#34;
+    },
+    {
+      &#34;number&#34;: 6,
+      &#34;title&#34;: &#34;[US-05] Абонементті ұзарту&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/6&#34;
+    },
+    {
+      &#34;number&#34;: 10,
+      &#34;title&#34;: &#34;Тестілеудің бастапқы сценарийлерін дайындау&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/10&#34;
+    },
+    {
+      &#34;number&#34;: 12,
+      &#34;title&#34;: &#34;Тапсырыс берушінің талаптарын нақтылау&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/12&#34;
+    },
+    {
+      &#34;number&#34;: 15,
+      &#34;title&#34;: &#34;GitHub Wiki және жоба құжаттамасын тексеру&#34;,
+      &#34;closed_at&#34;: &#34;2026-09-17&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/15&#34;
+    },
+    {
+      &#34;number&#34;: 22,
+      &#34;title&#34;: &#34;[US-06] Төлем күйін тіркеу&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/22&#34;
+    },
+    {
+      &#34;number&#34;: 36,
+      &#34;title&#34;: &#34;LZ11: Uptime Kuma health мониторингі және recovery retest&#34;,
+      &#34;closed_at&#34;: &#34;2026-11-11&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/36&#34;
+    }
+  ],
+  &#34;stale_in_progress&#34;: [],
+  &#34;blocked_items&#34;: [],
+  &#34;aging_mvp_p1&#34;: [
+    {
+      &#34;number&#34;: 7,
+      &#34;title&#34;: &#34;[US-07] Сабақ кестесін жасау&#34;,
+      &#34;age_days&#34;: 70.4,
+      &#34;epic&#34;: &#34;epic:E4&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/7&#34;
+    },
+    {
+      &#34;number&#34;: 8,
+      &#34;title&#34;: &#34;[US-08] Клиентті сабаққа жазу&#34;,
+      &#34;age_days&#34;: 70.4,
+      &#34;epic&#34;: &#34;epic:E4&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/8&#34;
+    },
+    {
+      &#34;number&#34;: 9,
+      &#34;title&#34;: &#34;[US-11] Қатысуды белгілеу&#34;,
+      &#34;age_days&#34;: 70.4,
+      &#34;epic&#34;: &#34;epic:E5&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/9&#34;
+    },
+    {
+      &#34;number&#34;: 23,
+      &#34;title&#34;: &#34;[US-09] Жазылудан бас тарту&#34;,
+      &#34;age_days&#34;: 56.5,
+      &#34;epic&#34;: &#34;epic:E4&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/23&#34;
+    },
+    {
+      &#34;number&#34;: 24,
+      &#34;title&#34;: &#34;[US-10] Жаттықтырушы тізімі&#34;,
+      &#34;age_days&#34;: 56.5,
+      &#34;epic&#34;: &#34;epic:E5&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/24&#34;
+    },
+    {
+      &#34;number&#34;: 25,
+      &#34;title&#34;: &#34;[US-12] Базалық көрсеткіштер&#34;,
+      &#34;age_days&#34;: 56.5,
+      &#34;epic&#34;: &#34;epic:E6&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/25&#34;
+    },
+    {
+      &#34;number&#34;: 26,
+      &#34;title&#34;: &#34;[US-13] Қазақ және орыс тілі&#34;,
+      &#34;age_days&#34;: 56.5,
+      &#34;epic&#34;: &#34;epic:E1&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/26&#34;
+    },
+    {
+      &#34;number&#34;: 27,
+      &#34;title&#34;: &#34;[US-14] Өзгерістер журналын қарау&#34;,
+      &#34;age_days&#34;: 56.5,
+      &#34;epic&#34;: &#34;epic:E6&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/27&#34;
+    },
+    {
+      &#34;number&#34;: 32,
+      &#34;title&#34;: &#34;[US-19] Броньсыз еркін келуді тіркеу&#34;,
+      &#34;age_days&#34;: 56.5,
+      &#34;epic&#34;: &#34;epic:E5&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/32&#34;
+    }
+  ],
+  &#34;open_ops_actions&#34;: [
+    {
+      &#34;number&#34;: 34,
+      &#34;title&#34;: &#34;LZ11: дерекқор дайындығын startup кезінде автоматты тексеру&#34;,
+      &#34;age_days&#34;: 15.3,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/34&#34;
+    },
+    {
+      &#34;number&#34;: 35,
+      &#34;title&#34;: &#34;LZ11: релиз чек-листіне init-db және health қадамдарын қосу&#34;,
+      &#34;age_days&#34;: 15.3,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/35&#34;
+    }
+  ],
+  &#34;governance_drift&#34;: [
+    {
+      &#34;number&#34;: 1,
+      &#34;title&#34;: &#34;FitClub жүйесінің негізгі талаптарын жазу&#34;,
+      &#34;age_days&#34;: 70.5,
+      &#34;existing_artifact&#34;: &#34;docs/requirements/backlog.md&#34;,
+      &#34;note_kk&#34;: &#34;ЛЗ4 талаптар мен бэклог құжаты main-де бар&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/1&#34;
+    },
+    {
+      &#34;number&#34;: 11,
+      &#34;title&#34;: &#34;Жүйенің негізгі пайдаланушы рөлдерін анықтау&#34;,
+      &#34;age_days&#34;: 70.4,
+      &#34;existing_artifact&#34;: &#34;docs/requirements/stakeholders.md&#34;,
+      &#34;note_kk&#34;: &#34;ЛЗ4/ЛЗ5 рөлдер мен RACI матрицасы main-де бар&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/11&#34;
+    },
+    {
+      &#34;number&#34;: 13,
+      &#34;title&#34;: &#34;ADR-001: жеткізу моделін таңдау&#34;,
+      &#34;age_days&#34;: 70.4,
+      &#34;existing_artifact&#34;: &#34;docs/adr/0001-model-postavki.md&#34;,
+      &#34;note_kk&#34;: &#34;ADR-001 құжаты main-де жарияланған&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/13&#34;
+    },
+    {
+      &#34;number&#34;: 14,
+      &#34;title&#34;: &#34;FitClub жобасының тәуекелдерін анықтау&#34;,
+      &#34;age_days&#34;: 70.4,
+      &#34;existing_artifact&#34;: &#34;docs/security/raid-log.md&#34;,
+      &#34;note_kk&#34;: &#34;ЛЗ7 RAID тізілімі (24 тәуекел) main-де бар&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/14&#34;
+    },
+    {
+      &#34;number&#34;: 33,
+      &#34;title&#34;: &#34;ЛЗ9 — FitClub Flow Board · екі спринт аяқталды&#34;,
+      &#34;age_days&#34;: 28.6,
+      &#34;existing_artifact&#34;: &#34;docs/flow/two-sprint-report.md&#34;,
+      &#34;note_kk&#34;: &#34;ЛЗ9 екі спринт есебі аяқталып main-де жарияланған&#34;,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/33&#34;
+    }
+  ],
+  &#34;milestones&#34;: [
+    {
+      &#34;number&#34;: 1,
+      &#34;title&#34;: &#34;Sprint 1&#34;,
+      &#34;state&#34;: &#34;open&#34;,
+      &#34;open_issues&#34;: 0,
+      &#34;closed_issues&#34;: 5,
+      &#34;due_on&#34;: &#34;2026-11-04T00:00:00Z&#34;
+    },
+    {
+      &#34;number&#34;: 2,
+      &#34;title&#34;: &#34;Sprint 2&#34;,
+      &#34;state&#34;: &#34;open&#34;,
+      &#34;open_issues&#34;: 0,
+      &#34;closed_issues&#34;: 3,
+      &#34;due_on&#34;: &#34;2026-11-11T00:00:00Z&#34;
+    }
+  ],
+  &#34;recent_commits&#34;: [
+    {
+      &#34;sha&#34;: &#34;1ffa6028&#34;,
+      &#34;date&#34;: &#34;2026-11-12T13:57:56Z&#34;,
+      &#34;message&#34;: &#34;Update uat-instructions.md&#34;
+    },
+    {
+      &#34;sha&#34;: &#34;99e80b40&#34;,
+      &#34;date&#34;: &#34;2026-11-12T13:28:22Z&#34;,
+      &#34;message&#34;: &#34;Update uat-scenarios.md&#34;
+    },
+    {
+      &#34;sha&#34;: &#34;a0a2ed1c&#34;,
+      &#34;date&#34;: &#34;2026-11-12T13:26:17Z&#34;,
+      &#34;message&#34;: &#34;Update test-strategy.md&#34;
+    },
+    {
+      &#34;sha&#34;: &#34;533a457a&#34;,
+      &#34;date&#34;: &#34;2026-11-12T13:25:57Z&#34;,
+      &#34;message&#34;: &#34;Update uat-scenarios.md&#34;
+    },
+    {
+      &#34;sha&#34;: &#34;eda1c045&#34;,
+      &#34;date&#34;: &#34;2026-11-12T13:25:27Z&#34;,
+      &#34;message&#34;: &#34;Update uat-protocol.md&#34;
+    },
+    {
+      &#34;sha&#34;: &#34;fcbde186&#34;,
+      &#34;date&#34;: &#34;2026-11-12T10:52:44Z&#34;,
+      &#34;message&#34;: &#34;Update __init__.py&#34;
+    },
+    {
+      &#34;sha&#34;: &#34;e155e70c&#34;,
+      &#34;date&#34;: &#34;2026-11-12T10:52:03Z&#34;,
+      &#34;message&#34;: &#34;Update README.md&#34;
+    },
+    {
+      &#34;sha&#34;: &#34;32164437&#34;,
+      &#34;date&#34;: &#34;2026-11-12T10:51:44Z&#34;,
+      &#34;message&#34;: &#34;Update README.md&#34;
+    }
+  ],
+  &#34;recommended_actions&#34;: [
+    &#34;Айдос пен Әділбек #34, #35 (startup кезіндегі ДҚ дайындығын тексеру және релиз чек-листін толықтыру) тапсырмаларын I3 алдында жабуы тиіс.&#34;,
+    &#34;Ануар #1, #11, #13, #14, #33 карточкаларына main веткасындағы дайын құжат сілтемелерін тіркеп, DoD бойынша ресми түрде жабады.&#34;,
+    &#34;Демеушімен (оқытушымен) ЛЗ5 мазмұнды өзгерту ережесі бойынша ашық 9 MVP P1 тарихының қайсысы 16.12.2026 (M3) демонстрациясына кіретінін және қайсысы кейінгі релизге жылжитынын бекіту.&#34;
+  ],
+  &#34;privacy_gate&#34;: {
+    &#34;enabled&#34;: true,
+    &#34;law_reference&#34;: &#34;ҚР «Дербес деректер және оларды қорғау туралы» Заңы (Z1300000094)&#34;,
+    &#34;inspected_fields&#34;: 44,
+    &#34;redactions_applied&#34;: 0
+  }
+}</pre>
+              </details>
+            </article>
+          </section>
+        </div>
+      </div>
+      
+      
+      
+      <div
+        role="tabpanel"
+        id="panel-sprint-1"
+        aria-labelledby="tab-sprint-1"
+        hidden="until-found"
+      >
+        <div class="tabpanel-body">
+          <section class="radar-kpi-grid">
+            <article class="radar-kpi">
+              <span>Жабылған тапсырма (Throughput)</span>
+              <strong>5 / 5</strong>
+              <small>Жеделдетілген оқу прогоны</small>
+            </article>
+            <article class="radar-kpi">
+              <span>Cycle Time (Орташа / p85)</span>
+              <strong>
+                
+                  0.033 / 0.072 с
+                
+              </strong>
+              <small>WIP шыңы: 5 (лимит: 3)</small>
+            </article>
+            <article class="radar-kpi">
+              <span>Ашық MVP P1 / Максималды жас</span>
+              <strong>0 · 0.0 к</strong>
+              <small>I2 межесі: 2026-11-25</small>
+            </article>
+            <article class="radar-kpi">
+              <span>Трекер ауытқуы / Дербес деректер сүзгісі</span>
+              <strong>0 · 0</strong>
+              <small>Тексерілген өрістер: 10</small>
+            </article>
+          </section>
+
+          <section class="radar-two-col">
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">RAG DIAGNOSTICS</span>
+                  <h2>Бағдаршам себептері</h2>
+                </div>
+                <span class="rag-pill rag-pill-light rag-AMBER">
+                  <span aria-hidden="true">▲</span>
+                  САРЫ
+                </span>
+              </div>
+              <ul class="radar-reason-list">
+                
+                <li>Спринт көлемі толық жабылды (5/5), бірақ бір мезеттегі WIP шыңы (5) белгіленген лимиттен (3) асты.</li>
+                
+              </ul>
+            </article>
+
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">RECOMMENDED ACTIONS</span>
+                  <h2>PM және команда әрекеттері</h2>
+                </div>
+              </div>
+              <ul class="radar-action-list">
+                
+                <li>Айдос developer WIP лимитін 3-тен 1-ге төмендетіп, карточканы тек нақты жұмыс басталған сәтте In Progress күйіне ауыстырады.</li>
+                
+              </ul>
+            </article>
+          </section>
+
+          <article class="panel">
+            <div class="panel-title">
+              <div>
+                <span class="eyebrow">AGE &amp; BLOCKER RADAR</span>
+                <h2>Тәуекел, ескіру және трекер гигиенасы кестесі</h2>
+              </div>
+              <span class="period-chip tabular-num">0 жазба</span>
+            </div>
+
+            
+            <div class="empty-state">
+              <b>Ашық тәуекел тапсырмалары жоқ</b>
+              <span>Бұл кезеңде барлық тапсырмалар жабылған.</span>
+            </div>
+            
+          </article>
+
+          <section class="radar-two-col">
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">LOCAL AI DRAFT · PROMPT V2 (qwen2.5:1.5b)</span>
+                  <h2>AI дайындаған статус-есеп черновигі</h2>
+                </div>
+                
+                <div class="report-header-actions">
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="report-text-sprint-1">
+                      <span class="copy-icon" aria-hidden="true"></span>
+                      <span>Есепті көшіру<span class="sr-live-inline"> (Sprint 1 (прогон))</span></span>
+                    </button>
+                    <span class="tip" role="status"></span>
+                  </span>
+                </div>
+                
+              </div>
+              <div class="report-box">
+                
+                <div class="pending-cloud-box" style="margin-bottom:12px">
+                  <strong>Верификация мәртебесі (RUN-S1-V2):</strong>
+                  7 элементтен <strong class="tabular-num">7</strong> ақау табылды
+                  (<strong class="tabular-num">100.0%</strong>; мағынаны бұзатын: 5, стильдік: 2).
+                  Демеушіге тек қолмен түзетілген соң жіберіледі.
+                </div>
+                
+                
+                <pre class="report-pre" id="report-text-sprint-1">```json
+{
+    &#34;status&#34;: {
+        &#34;QA&#34;: &#34;Derbesh derecter suezgiy&#34;,
+        &#34;PM&#34;: &#34;AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) arxigiylarindan tili dilim modellini (lamba-cpp/qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik. Derbesh derekleri suezgiy.&#34;,
+        &#34;QA&#34;: {
+            &#34;Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik. Derbesh derekleri suezgiy.&#34;,
+            &#34;Derbesh deraktarlar = 10&#34;
+        },
+        &#34;PM&#34;: {
+            &#34;AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.&#34;,
+            &#34;Derbesh derekleri suezgiy&#34;
+        },
+        &#34;QA&#34;: {
+            &#34;Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.&#34;,
+            &#34;Derbesh derekleri suezgiy&#34;
+        },
+        &#34;PM&#34;: {
+            &#34;AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.&#34;,
+            &#34;Derbesh derekleri suezgiy&#34;
+        },
+        &#34;QA&#34;: {
+            &#34;Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.&#34;,
+            &#34;Derbesh derekleri suezgiy&#34;
+        },
+        &#34;PM&#34;: {
+            &#34;AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.&#34;,
+            &#34;Derbesh derekleri suezgiy&#34;
+        },
+        &#34;QA&#34;: {
+            &#34;Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.&#34;,
+            &#34;Derbesh derekleri suezgiy&#34;
+        },
+        &#34;PM&#34;: {
+            &#34;AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.&#34;,
+            &#34;Derbesh derekleri suezgiy&#34;
+        },
+        &#34;QA&#34;: {
+            &#34;Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.&#34;,
+            &#34;Derbesh derekleri suezgiy&#34;
+        },
+        &#34;PM&#34;: {
+            &#34;AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.&#34;,
+            &#34;Derbesh derekleri suezgiy&#34;
+        },
+        &#34;QA&#34;: {
+            &#34;Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.&#34;,
+            &#34;Derbesh derekleri suezgiy&#34;
+        },
+        &#34;PM&#34;: {
+            &#34;AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.&#34;,
+            &#34;Derbesh derekleri s
+
+&gt; AI ашықтығы туралы ескертпе: Бұл статус-есеп жобасы Python скрипті есептеген детерминистік GitHub фактілері негізінде тілдік модель (llama-cpp / qwen2.5:1.5b, шаблон: v2) арқылы құрастырылды. Дербес деректер сүзгіден өткізілді (`redactions_applied = 0`). Құжат демеушіге жіберілмес бұрын Әділбек (QA) және Айдос (PM) тарапынан тексеріледі.</pre>
+                
+              </div>
+              
+              <details class="facts-disclosure">
+                <summary>Prompt v1 салыстыруы (50.0% ақау · 35.311 сек)</summary>
+                <pre>```json
+{
+  &#34;status&#34;: {
+    &#34;PM_name&#34;: &#34;Искерлік статус менеджер&#34;,
+    &#34;employee_status&#34;: &#34;Сары&#34;,
+    &#34;current_project&#34;: &#34;FitClub проекту&#34;,
+    &#34;project_location&#34;: &#34;GitHub трекере&#34;,
+    &#34;execution_mode&#34;: &#34;Accelerated Educational Run (АКЕР)&#34;,
+    &#34;rag_label_kk&#34;: &#34;Сары&#34;,
+    &#34;rag_reasons&#34;: [
+      &#34;Прогресс көлемі толық жабылды (5/5), бірақ 1 мезеттегі WIP шыңы (3) белгіленген лимиттен (2) асты.&#34;
+    ],
+    &#34;metrics&#34;: {
+      &#34;total_issues_in_scope&#34;: 5,
+      &#34;closed_count&#34;: 5,
+      &#34;open_count&#34;: 0,
+      &#34;cycle_time_avg_hours&#34;: 0.033,
+      &#34;cycle_time_p85_hours&#34;: 0.072,
+      &#34;wip_limit&#34;: 3,
+      &#34;max_concurrent_wip&#34;: 5,
+      &#34;max_open_age_days&#34;: 0.0,
+      &#34;i2_milestone_due&#34;: &#34;2026-11-25&#34;,
+      &#34;i2_overdue_days&#34;: 0
+    },
+    &#34;closed_issues&#34;: [
+      {
+        &#34;number&#34;: 2,
+        &#34;title&#34;: &#34;[US-02] Клиентті тіркеу&#34;,
+        &#34;closed_at&#34;: &#34;2026-10-29&#34;
+      },
+      {
+        &#34;number&#34;: 3,
+        &#34;title&#34;: &#34;[US-01] Жүйеге кіру&#34;,
+        &#34;closed_at&#34;: &#34;2026-10-29&#34;
+      },
+      {
+        &#34;number&#34;: 4,
+        &#34;title&#34;: &#34;[US-03] Клиент пен абонемент күйін табу&#34;,
+        &#34;closed_at&#34;: &#34;2026-10-29&#34;
+      },
+      {
+        &#34;number&#34;: 10,
+        &#34;title&#34;: &#34;Тестілеудің бастапқы сценарийлерін дайындау&#34;,
+        &#34;closed_at&#34;: &#34;2026-10-29&#34;
+      },
+      {
+        &#34;number&#34;: 12,
+        &#34;title&#34;: &#34;Тапсырыс берушінің талаптарын нақтылау&#34;,
+        &#34;closed_at&#34;: &#34;2026-10-29&#34;
+      }
+    ],
+    &#34;stale_in_progress&#34;: [],
+    &#34;blocked_items&#34;: [],
+    &#34;aging_mvp_p1&#34;: [],
+    &#34;open_ops_actions&#34;: [],
+    &#34;governance_drift&#34;: [],
+    &#34;milestones&#34;: [],
+    &#34;recent_commits&#34;: [],
+    &#34;recommended_actions&#34;: [
+      &#34;Айдос developer WIP лимитін 3-тен 1-ге төмендетіп, карточканы тек нақты жұмыс басталған сәтте In Progress күйіне ауыстырады.&#34;
+    ],
+    &#34;privacy_gate&#34;: {
+      &#34;enabled&#34;: true,
+      &#34;law_reference&#34;: &#34;ҚР «Дербес деректер және оларды қорғау туралы» Заңы (Z1300000094)&#34;,
+      &#34;inspected_fields&#34;: 10,
+      &#34;redactions_applied&#34;: 0
+    }
+  },
+  &#34;notes&#34;: [
+    &#34;Прогресс көлемі толық жабылды, бірақ 1 мезеттегі WIP шыңы (3) белгіленген лимиттен (2) асты. &#34;
+  ]
+}
+```</pre>
+              </details>
+              
+            </article>
+
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">VERIFICATION &amp; TIME ROI</span>
+                  <h2>Верификация және уақыт үнемі</h2>
+                </div>
+              </div>
+              <div class="roi-compare-row">
+                
+                <div class="roi-bar-item">
+                  <div class="roi-bar-label">
+                    <span>Қолмен жинау (осы кезең өлшемі)</span>
+                    <span class="tabular-num">15.0 мин</span>
+                  </div>
+                  <div class="roi-track"><div class="roi-fill manual" style="width: 100%"></div></div>
+                </div>
+                
+                
+                <div class="roi-bar-item">
+                  <div class="roi-bar-label">
+                    <span>1.5B AI + тексеру + қайта жазу (орташа)</span>
+                    <span class="tabular-num">18.32 мин (ΔT = -1.49 мин)</span>
+                  </div>
+                  <div class="roi-track"><div class="roi-fill" style="width: 100%; background:#b91c1c"></div></div>
+                </div>
+                <div class="roi-bar-item">
+                  <div class="roi-bar-label">
+                    <span>Тек детерминистік (--facts-only + Радар)</span>
+                    <span class="tabular-num">6.1 мин (ΔT = +10.73 мин)</span>
+                  </div>
+                  <div class="roi-track"><div class="roi-fill" style="width: 36%"></div></div>
+                </div>
+                
+                
+                
+                <p class="muted" style="font-size:12px;margin:4px 0 0;line-height:1.55">
+                  Жиынтық қате (qwen2.5:1.5b): <strong>v1 = 48.5%</strong>
+                  (16/33),
+                  <strong>v2 = 71.9%</strong>
+                  (23/32).
+                  Орташа қолмен уақыт: <strong class="tabular-num">16.83 мин</strong> ·
+                  Әзірлеу: <strong class="tabular-num">5.5 сағ</strong>.
+                </p>
+                
+              </div>
+
+              <details class="facts-disclosure">
+                <summary>Бастапқы детерминистік JSON фактілерін көру (sprint-1-facts.json)</summary>
+                <pre>{
+  &#34;repository&#34;: &#34;Scr1ptK1ng/fitclub-project&#34;,
+  &#34;period&#34;: &#34;sprint-1&#34;,
+  &#34;window_label&#34;: &#34;Sprint 1 (29.10.2026 — жеделдетілген оқу прогоны)&#34;,
+  &#34;snapshot_date&#34;: &#34;2026-10-29&#34;,
+  &#34;execution_mode&#34;: &#34;accelerated_educational_run&#34;,
+  &#34;rag_status&#34;: &#34;AMBER&#34;,
+  &#34;rag_label_kk&#34;: &#34;САРЫ&#34;,
+  &#34;rag_reasons&#34;: [
+    &#34;Спринт көлемі толық жабылды (5/5), бірақ бір мезеттегі WIP шыңы (5) белгіленген лимиттен (3) асты.&#34;
+  ],
+  &#34;metrics&#34;: {
+    &#34;total_issues_in_scope&#34;: 5,
+    &#34;closed_count&#34;: 5,
+    &#34;open_count&#34;: 0,
+    &#34;cycle_time_avg_hours&#34;: 0.033,
+    &#34;cycle_time_p85_hours&#34;: 0.072,
+    &#34;wip_limit&#34;: 3,
+    &#34;max_concurrent_wip&#34;: 5,
+    &#34;max_open_age_days&#34;: 0.0,
+    &#34;i2_milestone_due&#34;: &#34;2026-11-25&#34;,
+    &#34;i2_overdue_days&#34;: 0
+  },
+  &#34;closed_issues&#34;: [
+    {
+      &#34;number&#34;: 2,
+      &#34;title&#34;: &#34;[US-02] Клиентті тіркеу&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: 0.023,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/2&#34;
+    },
+    {
+      &#34;number&#34;: 3,
+      &#34;title&#34;: &#34;[US-01] Жүйеге кіру&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: 0.072,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/3&#34;
+    },
+    {
+      &#34;number&#34;: 4,
+      &#34;title&#34;: &#34;[US-03] Клиент пен абонемент күйін табу&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: 0.024,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/4&#34;
+    },
+    {
+      &#34;number&#34;: 10,
+      &#34;title&#34;: &#34;Тестілеудің бастапқы сценарийлерін дайындау&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: 0.024,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/10&#34;
+    },
+    {
+      &#34;number&#34;: 12,
+      &#34;title&#34;: &#34;Тапсырыс берушінің талаптарын нақтылау&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: 0.024,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/12&#34;
+    }
+  ],
+  &#34;stale_in_progress&#34;: [],
+  &#34;blocked_items&#34;: [],
+  &#34;aging_mvp_p1&#34;: [],
+  &#34;open_ops_actions&#34;: [],
+  &#34;governance_drift&#34;: [],
+  &#34;milestones&#34;: [],
+  &#34;recent_commits&#34;: [],
+  &#34;recommended_actions&#34;: [
+    &#34;Айдос developer WIP лимитін 3-тен 1-ге төмендетіп, карточканы тек нақты жұмыс басталған сәтте In Progress күйіне ауыстырады.&#34;
+  ],
+  &#34;privacy_gate&#34;: {
+    &#34;enabled&#34;: true,
+    &#34;law_reference&#34;: &#34;ҚР «Дербес деректер және оларды қорғау туралы» Заңы (Z1300000094)&#34;,
+    &#34;inspected_fields&#34;: 10,
+    &#34;redactions_applied&#34;: 0
+  }
+}</pre>
+              </details>
+            </article>
+          </section>
+        </div>
+      </div>
+      
+      
+      
+      <div
+        role="tabpanel"
+        id="panel-sprint-2"
+        aria-labelledby="tab-sprint-2"
+        hidden="until-found"
+      >
+        <div class="tabpanel-body">
+          <section class="radar-kpi-grid">
+            <article class="radar-kpi">
+              <span>Жабылған тапсырма (Throughput)</span>
+              <strong>3 / 3</strong>
+              <small>Жеделдетілген оқу прогоны</small>
+            </article>
+            <article class="radar-kpi">
+              <span>Cycle Time (Орташа / p85)</span>
+              <strong>
+                
+                  0.017 / 0.018 с
+                
+              </strong>
+              <small>WIP шыңы: 1 (лимит: 1)</small>
+            </article>
+            <article class="radar-kpi">
+              <span>Ашық MVP P1 / Максималды жас</span>
+              <strong>0 · 0.0 к</strong>
+              <small>I2 межесі: 2026-11-25</small>
+            </article>
+            <article class="radar-kpi">
+              <span>Трекер ауытқуы / Дербес деректер сүзгісі</span>
+              <strong>0 · 0</strong>
+              <small>Тексерілген өрістер: 6</small>
+            </article>
+          </section>
+
+          <section class="radar-two-col">
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">RAG DIAGNOSTICS</span>
+                  <h2>Бағдаршам себептері</h2>
+                </div>
+                <span class="rag-pill rag-pill-light rag-GREEN">
+                  <span aria-hidden="true">●</span>
+                  ЖАСЫЛ
+                </span>
+              </div>
+              <ul class="radar-reason-list">
+                
+                <li>Спринт мақсаты 100% орындалды (3/3), WIP=1 лимиттен (1) аспады, ашық блоктар саны — 0.</li>
+                
+              </ul>
+            </article>
+
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">RECOMMENDED ACTIONS</span>
+                  <h2>PM және команда әрекеттері</h2>
+                </div>
+              </div>
+              <ul class="radar-action-list">
+                
+                <li>WIP=1 тәртібін келесі инкрементте (I2: кесте және қатысу) нақты апталық ырғақта қайта тексеру.</li>
+                
+              </ul>
+            </article>
+          </section>
+
+          <article class="panel">
+            <div class="panel-title">
+              <div>
+                <span class="eyebrow">AGE &amp; BLOCKER RADAR</span>
+                <h2>Тәуекел, ескіру және трекер гигиенасы кестесі</h2>
+              </div>
+              <span class="period-chip tabular-num">0 жазба</span>
+            </div>
+
+            
+            <div class="empty-state">
+              <b>Ашық тәуекел тапсырмалары жоқ</b>
+              <span>Бұл кезеңде барлық тапсырмалар жабылған.</span>
+            </div>
+            
+          </article>
+
+          <section class="radar-two-col">
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">LOCAL AI DRAFT · PROMPT V2 (qwen2.5:1.5b)</span>
+                  <h2>AI дайындаған статус-есеп черновигі</h2>
+                </div>
+                
+                <div class="report-header-actions">
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="report-text-sprint-2">
+                      <span class="copy-icon" aria-hidden="true"></span>
+                      <span>Есепті көшіру<span class="sr-live-inline"> (Sprint 2 (WIP=1))</span></span>
+                    </button>
+                    <span class="tip" role="status"></span>
+                  </span>
+                </div>
+                
+              </div>
+              <div class="report-box">
+                
+                <div class="pending-cloud-box" style="margin-bottom:12px">
+                  <strong>Верификация мәртебесі (RUN-S2-V2):</strong>
+                  11 элементтен <strong class="tabular-num">6</strong> ақау табылды
+                  (<strong class="tabular-num">54.5%</strong>; мағынаны бұзатын: 2, стильдік: 4).
+                  Демеушіге тек қолмен түзетілген соң жіберіледі.
+                </div>
+                
+                
+                <pre class="report-pre" id="report-text-sprint-2">```json
+{
+    &#34;status&#34;: {
+        &#34;QA&#34;: &#34;Derbesh derek qo&#39;shmoqda&#34;,
+        &#34;PM&#34;: &#34;Derbesh derek qo&#39;shmoqda&#34;
+    },
+    &#34;facts&#34;: [
+        {
+            &#34;factType&#34;: &#34;Kesegeng: Sprint 2 (29.10.2026 — WIP=1 жеделдетілген оқу прогоны) (кесінді күні: 2026-10-29)&#34;,
+            &#34;reason&#34;: &#34;Спринт мақсаты 100% орындалды (3/3), WIP=1 лимиттен (1) аспады, ашық блоктар саны — 0.&#34;,
+            &#34;numbers&#34;: {
+                &#34;total_count&#34;: 3,
+                &#34;aspired_count&#34;: 3,
+                &#34;actual_count&#34;: 0
+            },
+            &#34;cycle_time&#34;: {
+                &#34;average&#34;: 0.017,
+                &#34;p85&#34;: 0.018
+            }
+        },
+        {
+            &#34;factType&#34;: &#34;Cycle Time: орташа = 0.017 сағат, p85 = 0.018 сағат&#34;,
+            &#34;reason&#34;: &#34;&#34;,
+            &#34;numbers&#34;: {}
+        },
+        {
+            &#34;factType&#34;: &#34;WIP: нақты шыңы = 1, лимит = 1&#34;,
+            &#34;reason&#34;: &#34;&#34;,
+            &#34;numbers&#34;: {}
+        },
+        {
+            &#34;factType&#34;: &#34;I2 межесі (2026-11-25): кешігу = 0 күн, ең ескі ашық жасы = 0.0 күн&#34;,
+            &#34;reason&#34;: &#34;&#34;,
+            &#34;numbers&#34;: {}
+        },
+        {
+            &#34;factType&#34;: &#34;Жабылған тапсырмалар:&#34;,
+            &#34;reason&#34;: [
+                &#34;#5 [US-04] Лимитті немесе лимитсіз абонемент ашу (жабылды: 2026-10-29, 0.016 сағ)&#34;,
+                &#34;#6 [US-05] Абонементті ұзарту (жабылды: 2026-10-29, 0.017 сағ)&#34;,
+                &#34;#22 [US-06] Төлем күйін тіркеу (жабылды: 2026-10-29, 0.018 сағ)&#34;
+            ],
+            &#34;numbers&#34;: {}
+        },
+        {
+            &#34;factType&#34;: &#34;In Progress &gt; 3 күн ескіргендер (stale_in_progress):&#34;,
+            &#34;reason&#34;: &#34;&#34;,
+            &#34;numbers&#34;: {
+                &#34;total_count&#34;: 6,
+                &#34;aspired_count&#34;: 0
+            }
+        },
+        {
+            &#34;factType&#34;: &#34;Блокалған тапсырмалар (blocked_items):&#34;,
+            &#34;reason&#34;: &#34;&#34;,
+            &#34;numbers&#34;: {}
+        },
+        {
+            &#34;factType&#34;: &#34;Ашық MVP P1 тарихтары (aging_mvp_p1):&#34;,
+            &#34;reason&#34;: &#34;&#34;,
+            &#34;numbers&#34;: {}
+        },
+        {
+            &#34;factType&#34;: &#34;Aшық ЛЗ11 операциялық әрекеттері (open_ops_actions):&#34;,
+            &#34;reason&#34;: &#34;&#34;,
+            &#34;numbers&#34;: {}
+        },
+        {
+            &#34;factType&#34;: &#34;Трекер гигиенасы ауытқуы (governance_drift — құжаты бар, Issue жабылмаған)&#34;,
+            &#34;reason&#34;: &#34;&#34;,
+            &#34;numbers&#34;: {}
+        }
+    ],
+    &#34;progresses&#34;: {
+        &#34;QA&#34;: [
+            &#34;#5 [US-04] Лимитті немесе лимитсіз абонемент ашу (жабылды: 2026-10-29, 0.016 сағ)&#34;,
+            &#34;#6 [US-05] Абонементті ұзарту (жабылды: 2026-10-29, 0.017 сағ)&#34;,
+            &#34;#22 [US-06] Төлем күйін тіркеу (жабылды: 2026-10-29, 0.018 сағ)&#34;
+        ],
+        &#34;PM&#34;: [
+            &#34;WIP=1 тәртібін келесі инкрементте (I2: кесте және қатысу) нақты апталық ырғақта қайта тексеру.&#34;
+        ]
+    },
+    &#34;issues&#34;: {
+        &#34;QA&#34;: [
+            &#34;#5 [US-04] Лимитті немесе лимитсіз абонемент ашу (жабылды: 2026-10-29, 0.016 сағ)&#34;,
+            &#34;#6 [US-05] Абонементті ұзарту (жабылды: 2026-1
+
+&gt; AI ашықтығы туралы ескертпе: Бұл статус-есеп жобасы Python скрипті есептеген детерминистік GitHub фактілері негізінде тілдік модель (llama-cpp / qwen2.5:1.5b, шаблон: v2) арқылы құрастырылды. Дербес деректер сүзгіден өткізілді (`redactions_applied = 0`). Құжат демеушіге жіберілмес бұрын Әділбек (QA) және Айдос (PM) тарапынан тексеріледі.</pre>
+                
+              </div>
+              
+              <details class="facts-disclosure">
+                <summary>Prompt v1 салыстыруы (36.4% ақау · 45.883 сек)</summary>
+                <pre>```json
+{
+  &#34;status&#34;: {
+    &#34;name&#34;: &#34;PM&#34;,
+    &#34;description&#34;: &#34;AI-көмекшісің жоба менеджерінен апталық статус-есеп жазылған.&#34;,
+    &#34;execution_mode&#34;: &#34;accelerated_educational_run&#34;,
+    &#34;rag_status&#34;: &#34;GREEN&#34;,
+    &#34;rag_label_kk&#34;: &#34;ЖАСЫЛ&#34;,
+    &#34;rag_reasons&#34;: [
+      &#34;Спринт мақсаты 100% орындалды (3/3), WIP=1 лимиттен (1) аспады, ашық блоктар саны — 0.&#34;
+    ],
+    &#34;metrics&#34;: {
+      &#34;total_issues_in_scope&#34;: 3,
+      &#34;closed_count&#34;: 3,
+      &#34;open_count&#34;: 0,
+      &#34;cycle_time_avg_hours&#34;: 0.017,
+      &#34;cycle_time_p85_hours&#34;: 0.018,
+      &#34;wip_limit&#34;: 1,
+      &#34;max_concurrent_wip&#34;: 1,
+      &#34;max_open_age_days&#34;: 0.0,
+      &#34;i2_milestone_due&#34;: &#34;2026-11-25&#34;,
+      &#34;i2_overdue_days&#34;: 0
+    },
+    &#34;closed_issues&#34;: [
+      {
+        &#34;number&#34;: 5,
+        &#34;title&#34;: &#34;[US-04] Лимитті немесе лимитсіз абонемент ашу&#34;,
+        &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+        &#34;cycle_time_hours&#34;: 0.016
+      },
+      {
+        &#34;number&#34;: 6,
+        &#34;title&#34;: &#34;[US-05] Абонементті ұзарту&#34;,
+        &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+        &#34;cycle_time_hours&#34;: 0.017
+      },
+      {
+        &#34;number&#34;: 22,
+        &#34;title&#34;: &#34;[US-06] Төлем күйін тіркеу&#34;,
+        &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+        &#34;cycle_time_hours&#34;: 0.018
+      }
+    ],
+    &#34;stale_in_progress&#34;: [],
+    &#34;blocked_items&#34;: [],
+    &#34;aging_mvp_p1&#34;: [],
+    &#34;open_ops_actions&#34;: [],
+    &#34;governance_drift&#34;: [],
+    &#34;milestones&#34;: [],
+    &#34;recent_commits&#34;: [],
+    &#34;recommended_actions&#34;: [
+      &#34;WIP=1 тәртібін келесі инкрементте (I2: кесте және қатысу) нақты апталық ырғақта қайта тексеру.&#34;
+    ],
+    &#34;privacy_gate&#34;: {
+      &#34;enabled&#34;: true,
+      &#34;law_reference&#34;: &#34;ҚР «Дербес деректер және оларды қорғау туралы» Заңы (Z1300000094)&#34;,
+      &#34;inspected_fields&#34;: 6,
+      &#34;redactions_applied&#34;: 0
+    }
+  },
+  &#34;status_details&#34;: {
+    &#34;name&#34;: &#34;PM&#34;,
+    &#34;description&#34;: &#34;AI-көмекшісің жоба менеджерінен апталық статус-есеп жазылған.&#34;,
+    &#34;execution_mode&#34;: &#34;accelerated_educational_run&#34;,
+    &#34;rag_status&#34;: &#34;GREEN&#34;,
+    &#34;rag_label_kk&#34;: &#34;ЖАСЫЛ&#34;,
+    &#34;rag_reasons&#34;: [
+      &#34;Спринт мақсаты 100% орындалды (3/3), WIP=1 лимиттен (1) аспады, ашық блоктар саны — 0.&#34;
+    ],
+    &#34;metrics&#34;: {
+      &#34;total_issues_in_scope&#34;: 3,
+      &#34;closed_count&#34;: 3,
+      &#34;open_count&#34;: 0,
+      &#34;cycle_time_avg_hours&#34;: 0.017,
+      &#34;cycle_time_p85_hours&#34;: 0.018,
+      &#34;wip_limit&#34;: 1,
+      &#34;max_concurrent_wip&#34;: 1,
+      &#34;max_open_age_days&#34;: 0.0,
+      &#34;i2_milestone_due&#34;: &#34;2026-11-25&#34;,
+      &#34;i2_overdue_days&#34;: 0
+    },
+    &#34;closed_issues&#34;: [
+      {
+        &#34;number&#34;: 5,
+        &#34;title&#34;: &#34;[US-04] Лимитті немесе лимитсіз абонемент ашу&#34;,
+        &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+        &#34;cycle_time_hours&#34;: 0.016
+      },
+      {
+        &#34;number&#34;: 6,
+        &#34;title&#34;: &#34;[US-05] Абонементті ұзарту&#34;,
+        &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+        &#34;cycle_time_hours&#34;: 0.017
+      },
+      {
+        &#34;number&#34;: 22,
+        &#34;title&#34;: &#34;[US-06] Төлем күйін тіркеу&#34;,
+        &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+        &#34;cycle_time_hours&#34;: 0.018
+      }
+    ],
+    &#34;</pre>
+              </details>
+              
+            </article>
+
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">VERIFICATION &amp; TIME ROI</span>
+                  <h2>Верификация және уақыт үнемі</h2>
+                </div>
+              </div>
+              <div class="roi-compare-row">
+                
+                <div class="roi-bar-item">
+                  <div class="roi-bar-label">
+                    <span>Қолмен жинау (осы кезең өлшемі)</span>
+                    <span class="tabular-num">11.5 мин</span>
+                  </div>
+                  <div class="roi-track"><div class="roi-fill manual" style="width: 100%"></div></div>
+                </div>
+                
+                
+                <div class="roi-bar-item">
+                  <div class="roi-bar-label">
+                    <span>1.5B AI + тексеру + қайта жазу (орташа)</span>
+                    <span class="tabular-num">18.32 мин (ΔT = -1.49 мин)</span>
+                  </div>
+                  <div class="roi-track"><div class="roi-fill" style="width: 100%; background:#b91c1c"></div></div>
+                </div>
+                <div class="roi-bar-item">
+                  <div class="roi-bar-label">
+                    <span>Тек детерминистік (--facts-only + Радар)</span>
+                    <span class="tabular-num">6.1 мин (ΔT = +10.73 мин)</span>
+                  </div>
+                  <div class="roi-track"><div class="roi-fill" style="width: 36%"></div></div>
+                </div>
+                
+                
+                
+                <p class="muted" style="font-size:12px;margin:4px 0 0;line-height:1.55">
+                  Жиынтық қате (qwen2.5:1.5b): <strong>v1 = 48.5%</strong>
+                  (16/33),
+                  <strong>v2 = 71.9%</strong>
+                  (23/32).
+                  Орташа қолмен уақыт: <strong class="tabular-num">16.83 мин</strong> ·
+                  Әзірлеу: <strong class="tabular-num">5.5 сағ</strong>.
+                </p>
+                
+              </div>
+
+              <details class="facts-disclosure">
+                <summary>Бастапқы детерминистік JSON фактілерін көру (sprint-2-facts.json)</summary>
+                <pre>{
+  &#34;repository&#34;: &#34;Scr1ptK1ng/fitclub-project&#34;,
+  &#34;period&#34;: &#34;sprint-2&#34;,
+  &#34;window_label&#34;: &#34;Sprint 2 (29.10.2026 — WIP=1 жеделдетілген оқу прогоны)&#34;,
+  &#34;snapshot_date&#34;: &#34;2026-10-29&#34;,
+  &#34;execution_mode&#34;: &#34;accelerated_educational_run&#34;,
+  &#34;rag_status&#34;: &#34;GREEN&#34;,
+  &#34;rag_label_kk&#34;: &#34;ЖАСЫЛ&#34;,
+  &#34;rag_reasons&#34;: [
+    &#34;Спринт мақсаты 100% орындалды (3/3), WIP=1 лимиттен (1) аспады, ашық блоктар саны — 0.&#34;
+  ],
+  &#34;metrics&#34;: {
+    &#34;total_issues_in_scope&#34;: 3,
+    &#34;closed_count&#34;: 3,
+    &#34;open_count&#34;: 0,
+    &#34;cycle_time_avg_hours&#34;: 0.017,
+    &#34;cycle_time_p85_hours&#34;: 0.018,
+    &#34;wip_limit&#34;: 1,
+    &#34;max_concurrent_wip&#34;: 1,
+    &#34;max_open_age_days&#34;: 0.0,
+    &#34;i2_milestone_due&#34;: &#34;2026-11-25&#34;,
+    &#34;i2_overdue_days&#34;: 0
+  },
+  &#34;closed_issues&#34;: [
+    {
+      &#34;number&#34;: 5,
+      &#34;title&#34;: &#34;[US-04] Лимитті немесе лимитсіз абонемент ашу&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: 0.016,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/5&#34;
+    },
+    {
+      &#34;number&#34;: 6,
+      &#34;title&#34;: &#34;[US-05] Абонементті ұзарту&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: 0.017,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/6&#34;
+    },
+    {
+      &#34;number&#34;: 22,
+      &#34;title&#34;: &#34;[US-06] Төлем күйін тіркеу&#34;,
+      &#34;closed_at&#34;: &#34;2026-10-29&#34;,
+      &#34;cycle_time_hours&#34;: 0.018,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/22&#34;
+    }
+  ],
+  &#34;stale_in_progress&#34;: [],
+  &#34;blocked_items&#34;: [],
+  &#34;aging_mvp_p1&#34;: [],
+  &#34;open_ops_actions&#34;: [],
+  &#34;governance_drift&#34;: [],
+  &#34;milestones&#34;: [],
+  &#34;recent_commits&#34;: [],
+  &#34;recommended_actions&#34;: [
+    &#34;WIP=1 тәртібін келесі инкрементте (I2: кесте және қатысу) нақты апталық ырғақта қайта тексеру.&#34;
+  ],
+  &#34;privacy_gate&#34;: {
+    &#34;enabled&#34;: true,
+    &#34;law_reference&#34;: &#34;ҚР «Дербес деректер және оларды қорғау туралы» Заңы (Z1300000094)&#34;,
+    &#34;inspected_fields&#34;: 6,
+    &#34;redactions_applied&#34;: 0
+  }
+}</pre>
+              </details>
+            </article>
+          </section>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+  
+</div>
+
+<script>
+(() => {
+  const tabsRoot = document.getElementById('pm-radar-tabs');
+  if (tabsRoot) {
+    const tablist = tabsRoot.querySelector('[role="tablist"]');
+    const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+    const panels = [...tabsRoot.querySelectorAll('[role="tabpanel"]')];
+
+    function activateTab(selectedTab, moveFocus = false) {
+      for (const tab of tabs) {
+        const isCurrent = tab === selectedTab;
+        tab.setAttribute('aria-selected', String(isCurrent));
+        tab.toggleAttribute('focusgroupstart', isCurrent);
+      }
+      const targetId = selectedTab.dataset.panel;
+      for (const panel of panels) {
+        if (panel.id === targetId) {
+          panel.removeAttribute('hidden');
+          panel.setAttribute('tabindex', '0');
+        } else {
+          panel.setAttribute('hidden', 'until-found');
+          panel.removeAttribute('tabindex');
+        }
+      }
+      selectedTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (moveFocus) selectedTab.focus();
+    }
+
+    tablist.addEventListener('click', (e) => {
+      const btn = e.target.closest('[role="tab"]');
+      if (btn) activateTab(btn, false);
+    });
+
+    tablist.addEventListener('keydown', (e) => {
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      let next = null;
+      if (e.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+      else if (e.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+      else if (e.key === 'Home') next = tabs[0];
+      else if (e.key === 'End') next = tabs[tabs.length - 1];
+      if (next) {
+        e.preventDefault();
+        activateTab(next, true);
+      }
+    });
+
+    // Sync tab state when browser Find-in-Page reveals a hidden="until-found" panel
+    tabsRoot.addEventListener('beforematch', (e) => {
+      const panel = e.target.closest('[role="tabpanel"]');
+      if (!panel) return;
+      const ownerTab = tabs.find((t) => t.dataset.panel === panel.id);
+      if (ownerTab) activateTab(ownerTab, false);
+    });
+  }
+
+  // Sortable tables via Invoker Commands + fallback (modern-web-guidance: sortable-table)
+  const collator = new Intl.Collator('kk', { numeric: true, sensitivity: 'base' });
+  function sortTableByButton(button) {
+    const table = document.getElementById(button.getAttribute('commandfor'));
+    if (!table || !table.tBodies.length) return;
+    const th = button.closest('th');
+    const tbody = table.tBodies[0];
+    const direction = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+
+    for (const header of table.tHead.rows[0].cells) header.removeAttribute('aria-sort');
+    th.setAttribute('aria-sort', direction);
+
+    const idx = th.cellIndex;
+    const isNum = th.dataset.type === 'number';
+    const factor = direction === 'ascending' ? 1 : -1;
+    const rows = [...tbody.rows];
+
+    const keyed = rows.map((row) => {
+      const cell = row.cells[idx];
+      const raw = cell.dataset.value ?? cell.textContent.trim();
+      return { row, val: isNum ? Number(raw) : raw };
+    });
+
+    keyed.sort((a, b) =>
+      factor * (isNum ? (a.val - b.val) : collator.compare(String(a.val), String(b.val)))
+    );
+
+    const applyOrder = () => {
+      for (const item of keyed) {
+        if ('moveBefore' in tbody) tbody.moveBefore(item.row, null);
+        else tbody.appendChild(item.row);
+      }
+    };
+
+    if ('startViewTransition' in table) table.startViewTransition(applyOrder);
+    else applyOrder();
+
+    const suffix = table.id.replace('radar-table-', '');
+    const status = document.getElementById('sort-status-' + suffix);
+    if (status) {
+      const dirLabel = direction === 'ascending' ? 'өсу ретімен' : 'кему ретімен';
+      status.textContent = `${button.textContent.trim()} бойынша сұрыпталды (${dirLabel}), ${keyed.length} жол`;
+    }
+  }
+
+  // Copy button logic + VoiceOver repeat announcement fix (modern-web-guidance: copy-button)
+  const copyTimers = new WeakMap();
+  let lastCopyMessage = '';
+
+  function legacyCopy(text) {
+    const prevFocus = document.activeElement;
+    const field = Object.assign(document.createElement('textarea'), { value: text });
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.append(field);
+    field.select();
+    try {
+      return document.execCommand('copy');
+    } finally {
+      field.remove();
+      prevFocus?.focus({ preventScroll: true });
+    }
+  }
+
+  function reportCopy(button, ok) {
+    const tip = button.nextElementSibling;
+    clearTimeout(copyTimers.get(button));
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+    let message = ok ? 'Көшірілді' : 'Көшіру қатесі';
+    if (message === lastCopyMessage) message += '\u00A0';
+    lastCopyMessage = message;
+    if (tip) tip.textContent = '';
+    void button.offsetWidth;
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    requestAnimationFrame(() => { if (tip) tip.textContent = message; });
+    copyTimers.set(button, setTimeout(() => {
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      if (tip) tip.textContent = '';
+    }, 2000));
+  }
+
+  async function copyFromTarget(button, target) {
+    const text = target.matches('input, textarea') ? target.value : target.innerText.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      reportCopy(button, true);
+    } catch {
+      reportCopy(button, legacyCopy(text));
+    }
+  }
+
+  document.addEventListener('command', (event) => {
+    if (event.command === '--sort') sortTableByButton(event.source);
+    else if (event.command === '--copy' && event.target) copyFromTarget(event.source, event.target);
+  }, true);
+
+  if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented) return;
+      const sortBtn = event.target.closest('button[command="--sort"]');
+      if (sortBtn) {
+        sortTableByButton(sortBtn);
+        return;
+      }
+      const copyBtn = event.target.closest('button[command="--copy"]');
+      if (copyBtn) {
+        const target = document.getElementById(copyBtn.getAttribute('commandfor'));
+        if (target) copyFromTarget(copyBtn, target);
+      }
+    });
+  }
+})();
+</script>
+    </main>
+  </div>
+</body>
+</html>

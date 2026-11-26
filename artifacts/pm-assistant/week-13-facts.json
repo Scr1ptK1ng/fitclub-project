@@ -1,0 +1,292 @@
+{
+  "repository": "Scr1ptK1ng/fitclub-project",
+  "period": "week-13",
+  "window_label": "13-апта Live срезі (2026-11-26)",
+  "snapshot_date": "2026-11-26",
+  "execution_mode": "live_repository_snapshot",
+  "rag_status": "RED",
+  "rag_label_kk": "ҚЫЗЫЛ",
+  "rag_reasons": [
+    "I2 межесінің жоспарлы күні (2026-11-25) 1 күн бұрын өтті, бірақ 9 MVP P1 тарихы әлі ашық (ең ескісі — 70.4 күн).",
+    "ЛЗ11 postmortem қорытындысы бойынша ашылған 2 инженерлік әрекет (#34, #35) 15.3 күн бойы жабылмаған.",
+    "Трекер гигиенасы ауытқуы: 5 тапсырманың (#1, #11, #13, #14, #33) артефактісі docs/ ішінде бар, бірақ GitHub Issues-те әлі open күйінде тұр."
+  ],
+  "metrics": {
+    "total_issues_in_scope": 36,
+    "closed_count": 10,
+    "open_count": 26,
+    "cycle_time_avg_hours": null,
+    "cycle_time_p85_hours": null,
+    "wip_limit": 1,
+    "max_concurrent_wip": 0,
+    "max_open_age_days": 70.5,
+    "i2_milestone_due": "2026-11-25",
+    "i2_overdue_days": 1
+  },
+  "closed_issues": [
+    {
+      "number": 2,
+      "title": "[US-02] Клиентті тіркеу",
+      "closed_at": "2026-10-29",
+      "cycle_time_hours": null,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/2"
+    },
+    {
+      "number": 3,
+      "title": "[US-01] Жүйеге кіру",
+      "closed_at": "2026-10-29",
+      "cycle_time_hours": null,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/3"
+    },
+    {
+      "number": 4,
+      "title": "[US-03] Клиент пен абонемент күйін табу",
+      "closed_at": "2026-10-29",
+      "cycle_time_hours": null,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/4"
+    },
+    {
+      "number": 5,
+      "title": "[US-04] Лимитті немесе лимитсіз абонемент ашу",
+      "closed_at": "2026-10-29",
+      "cycle_time_hours": null,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/5"
+    },
+    {
+      "number": 6,
+      "title": "[US-05] Абонементті ұзарту",
+      "closed_at": "2026-10-29",
+      "cycle_time_hours": null,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/6"
+    },
+    {
+      "number": 10,
+      "title": "Тестілеудің бастапқы сценарийлерін дайындау",
+      "closed_at": "2026-10-29",
+      "cycle_time_hours": null,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/10"
+    },
+    {
+      "number": 12,
+      "title": "Тапсырыс берушінің талаптарын нақтылау",
+      "closed_at": "2026-10-29",
+      "cycle_time_hours": null,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/12"
+    },
+    {
+      "number": 15,
+      "title": "GitHub Wiki және жоба құжаттамасын тексеру",
+      "closed_at": "2026-09-17",
+      "cycle_time_hours": null,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/15"
+    },
+    {
+      "number": 22,
+      "title": "[US-06] Төлем күйін тіркеу",
+      "closed_at": "2026-10-29",
+      "cycle_time_hours": null,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/22"
+    },
+    {
+      "number": 36,
+      "title": "LZ11: Uptime Kuma health мониторингі және recovery retest",
+      "closed_at": "2026-11-11",
+      "cycle_time_hours": null,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/36"
+    }
+  ],
+  "stale_in_progress": [],
+  "blocked_items": [],
+  "aging_mvp_p1": [
+    {
+      "number": 7,
+      "title": "[US-07] Сабақ кестесін жасау",
+      "age_days": 70.4,
+      "epic": "epic:E4",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/7"
+    },
+    {
+      "number": 8,
+      "title": "[US-08] Клиентті сабаққа жазу",
+      "age_days": 70.4,
+      "epic": "epic:E4",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/8"
+    },
+    {
+      "number": 9,
+      "title": "[US-11] Қатысуды белгілеу",
+      "age_days": 70.4,
+      "epic": "epic:E5",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/9"
+    },
+    {
+      "number": 23,
+      "title": "[US-09] Жазылудан бас тарту",
+      "age_days": 56.5,
+      "epic": "epic:E4",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/23"
+    },
+    {
+      "number": 24,
+      "title": "[US-10] Жаттықтырушы тізімі",
+      "age_days": 56.5,
+      "epic": "epic:E5",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/24"
+    },
+    {
+      "number": 25,
+      "title": "[US-12] Базалық көрсеткіштер",
+      "age_days": 56.5,
+      "epic": "epic:E6",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/25"
+    },
+    {
+      "number": 26,
+      "title": "[US-13] Қазақ және орыс тілі",
+      "age_days": 56.5,
+      "epic": "epic:E1",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/26"
+    },
+    {
+      "number": 27,
+      "title": "[US-14] Өзгерістер журналын қарау",
+      "age_days": 56.5,
+      "epic": "epic:E6",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/27"
+    },
+    {
+      "number": 32,
+      "title": "[US-19] Броньсыз еркін келуді тіркеу",
+      "age_days": 56.5,
+      "epic": "epic:E5",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/32"
+    }
+  ],
+  "open_ops_actions": [
+    {
+      "number": 34,
+      "title": "LZ11: дерекқор дайындығын startup кезінде автоматты тексеру",
+      "age_days": 15.3,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/34"
+    },
+    {
+      "number": 35,
+      "title": "LZ11: релиз чек-листіне init-db және health қадамдарын қосу",
+      "age_days": 15.3,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/35"
+    }
+  ],
+  "governance_drift": [
+    {
+      "number": 1,
+      "title": "FitClub жүйесінің негізгі талаптарын жазу",
+      "age_days": 70.5,
+      "existing_artifact": "docs/requirements/backlog.md",
+      "note_kk": "ЛЗ4 талаптар мен бэклог құжаты main-де бар",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/1"
+    },
+    {
+      "number": 11,
+      "title": "Жүйенің негізгі пайдаланушы рөлдерін анықтау",
+      "age_days": 70.4,
+      "existing_artifact": "docs/requirements/stakeholders.md",
+      "note_kk": "ЛЗ4/ЛЗ5 рөлдер мен RACI матрицасы main-де бар",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/11"
+    },
+    {
+      "number": 13,
+      "title": "ADR-001: жеткізу моделін таңдау",
+      "age_days": 70.4,
+      "existing_artifact": "docs/adr/0001-model-postavki.md",
+      "note_kk": "ADR-001 құжаты main-де жарияланған",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/13"
+    },
+    {
+      "number": 14,
+      "title": "FitClub жобасының тәуекелдерін анықтау",
+      "age_days": 70.4,
+      "existing_artifact": "docs/security/raid-log.md",
+      "note_kk": "ЛЗ7 RAID тізілімі (24 тәуекел) main-де бар",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/14"
+    },
+    {
+      "number": 33,
+      "title": "ЛЗ9 — FitClub Flow Board · екі спринт аяқталды",
+      "age_days": 28.6,
+      "existing_artifact": "docs/flow/two-sprint-report.md",
+      "note_kk": "ЛЗ9 екі спринт есебі аяқталып main-де жарияланған",
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/33"
+    }
+  ],
+  "milestones": [
+    {
+      "number": 1,
+      "title": "Sprint 1",
+      "state": "open",
+      "open_issues": 0,
+      "closed_issues": 5,
+      "due_on": "2026-11-04T00:00:00Z"
+    },
+    {
+      "number": 2,
+      "title": "Sprint 2",
+      "state": "open",
+      "open_issues": 0,
+      "closed_issues": 3,
+      "due_on": "2026-11-11T00:00:00Z"
+    }
+  ],
+  "recent_commits": [
+    {
+      "sha": "1ffa6028",
+      "date": "2026-11-12T13:57:56Z",
+      "message": "Update uat-instructions.md"
+    },
+    {
+      "sha": "99e80b40",
+      "date": "2026-11-12T13:28:22Z",
+      "message": "Update uat-scenarios.md"
+    },
+    {
+      "sha": "a0a2ed1c",
+      "date": "2026-11-12T13:26:17Z",
+      "message": "Update test-strategy.md"
+    },
+    {
+      "sha": "533a457a",
+      "date": "2026-11-12T13:25:57Z",
+      "message": "Update uat-scenarios.md"
+    },
+    {
+      "sha": "eda1c045",
+      "date": "2026-11-12T13:25:27Z",
+      "message": "Update uat-protocol.md"
+    },
+    {
+      "sha": "fcbde186",
+      "date": "2026-11-12T10:52:44Z",
+      "message": "Update __init__.py"
+    },
+    {
+      "sha": "e155e70c",
+      "date": "2026-11-12T10:52:03Z",
+      "message": "Update README.md"
+    },
+    {
+      "sha": "32164437",
+      "date": "2026-11-12T10:51:44Z",
+      "message": "Update README.md"
+    }
+  ],
+  "recommended_actions": [
+    "Айдос пен Әділбек #34, #35 (startup кезіндегі ДҚ дайындығын тексеру және релиз чек-листін толықтыру) тапсырмаларын I3 алдында жабуы тиіс.",
+    "Ануар #1, #11, #13, #14, #33 карточкаларына main веткасындағы дайын құжат сілтемелерін тіркеп, DoD бойынша ресми түрде жабады.",
+    "Демеушімен (оқытушымен) ЛЗ5 мазмұнды өзгерту ережесі бойынша ашық 9 MVP P1 тарихының қайсысы 16.12.2026 (M3) демонстрациясына кіретінін және қайсысы кейінгі релизге жылжитынын бекіту."
+  ],
+  "privacy_gate": {
+    "enabled": true,
+    "law_reference": "ҚР «Дербес деректер және оларды қорғау туралы» Заңы (Z1300000094)",
+    "inspected_fields": 44,
+    "redactions_applied": 0
+  }
+}

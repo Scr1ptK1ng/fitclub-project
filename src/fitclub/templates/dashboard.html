@@ -2,20 +2,140 @@
 {% block title %}Басқару панелі · FitClub{% endblock %}
 {% block page_name %}Басқару панелі{% endblock %}
 {% block content %}
-<section class="executive-hero"><div><span class="hero-kicker">FITCLUB COMMAND CENTER</span><h1>Клуб жұмысы.<br><em>Бір экранда.</em></h1><p>Клиенттер, абонементтер және қаржы қозғалысы бойынша нақты көрініс.</p><div class="hero-actions"><a class="premium-action" href="{{ url_for('web.new_client') }}">＋ Жаңа клиент</a><a class="ghost-action" href="{{ url_for('web.clients') }}">Клиенттер базасы →</a></div></div><div class="hero-progress"><div class="luxury-ring" style="--progress:{{ revenue_progress }}"><span>{{ revenue_progress }}<small>%</small></span></div><div><span>ТҮСІМ МАҚСАТЫ</span><b>{{ '{:,.0f}'.format(paid_total) }} / {{ '{:,.0f}'.format(revenue_target) }} ₸</b><small>Демонстрациялық кезең</small></div></div></section>
-<div class="section-heading"><div><span class="eyebrow">TODAY'S OVERVIEW</span><h2>Негізгі көрсеткіштер</h2></div><span class="period-chip">29 ҚАЗАН · 2026</span></div>
+<section class="executive-hero">
+  <div>
+    <span class="hero-kicker">FITCLUB БАСҚАРУ ОРТАЛЫҒЫ</span>
+    <h1>Клуб жұмысы.<br><em>Бір экранда.</em></h1>
+    <p>Клиенттер, абонемент мерзімі, келу лимиті және төлем қозғалысы бойынша нақты басқару көрінісі.</p>
+    <div class="hero-actions">
+      <a class="premium-action" href="{{ url_for('web.new_client') }}">＋ Жаңа клиент</a>
+      <a class="ghost-action" href="{{ url_for('web.clients') }}">Клиенттер базасы →</a>
+      <a class="ghost-action" href="{{ url_for('web.pm_radar') }}">✦ AI PM Радар</a>
+    </div>
+  </div>
+  <div class="hero-progress">
+    <div class="progress-ring-wrapper">
+      <progress class="progress-ring"
+                value="{{ revenue_progress }}"
+                max="100"
+                style="--value:{{ revenue_progress }}"
+                aria-label="Түсім мақсатының орындалуы"
+                aria-valuetext="{{ revenue_progress }} пайыз"></progress>
+      <div class="progress-ring-content" aria-hidden="true">{{ revenue_progress }}<small>%</small></div>
+    </div>
+    <div>
+      <span>ТҮСІМ МАҚСАТЫ</span>
+      <b>{{ '{:,.0f}'.format(paid_total) }} / {{ '{:,.0f}'.format(revenue_target) }} ₸</b>
+      <small>Демонстрациялық кезең · Ағымдағы прогресс</small>
+    </div>
+  </div>
+</section>
+
+<div class="section-heading">
+  <div>
+    <span class="eyebrow">БҮГІНГІ КӨРІНІС</span>
+    <h2>Негізгі көрсеткіштер</h2>
+  </div>
+  <span class="period-chip">{{ today_label }}</span>
+</div>
+
 <section class="metric-grid">
-  <article class="metric-card"><span class="metric-icon teal">◎</span><div><span>Барлық клиент</span><strong>{{ client_count }}</strong><small>клиент базасында</small></div></article>
-  <article class="metric-card"><span class="metric-icon blue">◇</span><div><span>Белсенді абонемент</span><strong>{{ active_memberships }}</strong><small>бүгінгі күйі</small></div></article>
-  <article class="metric-card"><span class="metric-icon amber">₸</span><div><span>Төленген сома</span><strong>{{ '{:,.0f}'.format(paid_total) }}</strong><small>теңге, барлық кезең</small></div></article>
-  <article class="metric-card"><span class="metric-icon violet">↗</span><div><span>Күтудегі төлем</span><strong>{{ pending_payments }}</strong><small>назар аударуды қажет етеді</small></div></article>
+  <article class="metric-card">
+    <span class="metric-icon teal">◎</span>
+    <div><span>Барлық клиент</span><strong>{{ client_count }}</strong><small>тіркелген профиль саны</small></div>
+  </article>
+  <article class="metric-card">
+    <span class="metric-icon blue">◇</span>
+    <div><span>Белсенді абонемент</span><strong>{{ active_memberships }}</strong><small>бүгінгі күнге жарамды</small></div>
+  </article>
+  <article class="metric-card">
+    <span class="metric-icon amber">₸</span>
+    <div><span>Төленген сома</span><strong>{{ '{:,.0f}'.format(paid_total) }}</strong><small>теңге, расталған түсім</small></div>
+  </article>
+  <article class="metric-card">
+    <span class="metric-icon violet">↗</span>
+    <div><span>Күтудегі төлем</span><strong>{{ pending_payments }}</strong><small>растауды қажет етеді</small></div>
+  </article>
 </section>
+
 <section class="dashboard-grid">
-  <article class="panel"><div class="panel-title"><div><span class="eyebrow">RECENT CLIENTS</span><h2>Соңғы клиенттер</h2></div><a href="{{ url_for('web.clients') }}">Барлығын көру →</a></div><div class="recent-list">{% for client in recent_clients %}<a href="{{ url_for('web.client_detail', client_id=client.id) }}"><span class="avatar">{{ client.full_name[:1] }}</span><span><b>{{ client.full_name }}</b><small>{{ client.contact }}</small></span><time>{{ client.created_at.strftime('%d.%m') }}</time></a>{% else %}<div class="empty-state"><b>Клиенттер әлі жоқ</b><span>Алғашқы клиентті тіркеңіз.</span></div>{% endfor %}</div></article>
-  <article class="panel quick-panel"><div class="panel-title"><div><span class="eyebrow">QUICK ACTIONS</span><h2>Жылдам әрекеттер</h2></div></div><a href="{{ url_for('web.new_client') }}"><span>＋</span><div><b>Клиент тіркеу</b><small>Жаңа профиль жасау</small></div>→</a><a href="{{ url_for('web.clients') }}"><span>⌕</span><div><b>Клиент табу</b><small>Абонемент пен төлемді көру</small></div>→</a></article>
+  <article class="panel">
+    <div class="panel-title">
+      <div><span class="eyebrow">СОҢҒЫ ПРОФИЛЬДЕР</span><h2>Соңғы клиенттер</h2></div>
+      <a href="{{ url_for('web.clients') }}">Барлығын көру →</a>
+    </div>
+    <div class="recent-list">
+      {% for client in recent_clients %}
+      <a href="{{ url_for('web.client_detail', client_id=client.id) }}">
+        <span class="avatar">{{ client.full_name[:1] }}</span>
+        <span><b>{{ client.full_name }}</b><small>{{ client.contact }}</small></span>
+        <time>{{ client.created_at.strftime('%d.%m') }}</time>
+      </a>
+      {% else %}
+      <div class="empty-state"><b>Клиенттер әлі жоқ</b><span>Алғашқы клиентті тіркеңіз.</span></div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel quick-panel">
+    <div class="panel-title">
+      <div><span class="eyebrow">ЖЫЛДАМ БАСҚАРУ</span><h2>Жылдам әрекеттер</h2></div>
+    </div>
+    <a href="{{ url_for('web.new_client') }}"><span>＋</span><div><b>Клиент тіркеу</b><small>Дубльсіз жаңа профиль ашу</small></div>→</a>
+    <a href="{{ url_for('web.clients') }}"><span>⌕</span><div><b>Клиент табу</b><small>Абонемент пен төлемді тексеру</small></div>→</a>
+    <a href="{{ url_for('web.pm_radar') }}"><span>✦</span><div><b>AI PM Радар (ЛЗ13)</b><small>Статус-есеп, тапсырма жасы және верификация</small></div>→</a>
+  </article>
 </section>
+
+<section class="panel churn-panel">
+  <div class="panel-title">
+    <div><span class="eyebrow">CHURN БАҚЫЛАУЫ · ҰЗАРТУ КЕЗЕГІ</span><h2>Абонемент мерзімі аяқталуға жақын</h2></div>
+    <span class="period-chip">{{ expiring_soon|length }} назарда</span>
+  </div>
+  <div class="churn-list">
+    {% for entry in expiring_soon %}
+    {% set m = entry.membership %}
+    <div class="churn-row">
+      <div>
+        <b>{{ m.client.full_name }} · {{ m.client.contact }}</b>
+        <small>Кезеңі: {{ m.starts_on }} — {{ m.ends_on }} · {{ 'Лимитсіз' if m.unlimited else (m.remaining_visits|string + ' келу қалды') }}</small>
+      </div>
+      <span class="badge {{ 'expired' if entry.days_left <= 3 else 'pending' }}">
+        {% if entry.days_left <= 7 %}{{ entry.days_left }} күн қалды{% else %}Лимит аз ({{ m.remaining_visits }}){% endif %}
+      </span>
+      <a class="secondary-btn" href="{{ url_for('web.extend_membership', membership_id=m.id) }}">Ұзарту →</a>
+    </div>
+    {% else %}
+    <div class="empty-state"><b>Барлық белсенді абонементтер қауіпсіз мерзімде</b><span>7 күн ішінде аяқталатын немесе келу лимиті таусылатын жазылым жоқ.</span></div>
+    {% endfor %}
+  </div>
+</section>
+
 <section class="insight-grid">
-  <article class="panel insight-chart"><div class="panel-title"><div><span class="eyebrow">OPERATIONS MIX</span><h2>Операциялық құрылым</h2></div><span class="premium-label">LIVE DATA</span></div><div class="bar-chart"><div style="--value:{{ client_count }}"><span>{{ client_count }}</span><i></i><small>Клиенттер</small></div><div style="--value:{{ active_memberships }}"><span>{{ active_memberships }}</span><i></i><small>Абонемент</small></div><div style="--value:{{ (paid_total / 10000)|round|int }}"><span>{{ '{:,.0f}'.format(paid_total) }}</span><i></i><small>Төлем, ₸</small></div><div style="--value:{{ pending_payments }}"><span>{{ pending_payments }}</span><i></i><small>Күтуде</small></div></div></article>
-  <article class="panel membership-mix"><div class="panel-title"><div><span class="eyebrow">MEMBERSHIP MIX</span><h2>Абонемент құрылымы</h2></div></div><div class="donut-wrap"><div class="donut" style="--unlimited:{{ unlimited_percent }}"><span>{{ unlimited_percent }}<small>%</small></span></div><div class="legend"><div><i class="teal-dot"></i><span>Лимитсіз<small>{{ unlimited_memberships }} абонемент</small></span></div><div><i class="gold-dot"></i><span>Лимитті<small>{{ limited_memberships }} абонемент</small></span></div></div></div></article>
+  <article class="panel insight-chart">
+    <div class="panel-title">
+      <div><span class="eyebrow">КӨРСЕТКІШТЕР БАЛАНСЫ</span><h2>Операциялық құрылым</h2></div>
+      <span class="premium-label">НАҚТЫ ДЕРЕКТЕР</span>
+    </div>
+    <div class="bar-chart">
+      <div style="--value:{{ client_count }}"><span>{{ client_count }}</span><i></i><small>Клиенттер</small></div>
+      <div style="--value:{{ active_memberships }}"><span>{{ active_memberships }}</span><i></i><small>Абонемент</small></div>
+      <div style="--value:{{ (paid_total / 10000)|round|int }}"><span>{{ '{:,.0f}'.format(paid_total) }}</span><i></i><small>Төлем, ₸</small></div>
+      <div style="--value:{{ pending_payments }}"><span>{{ pending_payments }}</span><i></i><small>Күтуде</small></div>
+    </div>
+  </article>
+
+  <article class="panel membership-mix">
+    <div class="panel-title">
+      <div><span class="eyebrow">ТАРИФ ҚҰРЫЛЫМЫ</span><h2>Абонемент құрылымы</h2></div>
+    </div>
+    <div class="donut-wrap">
+      <div class="donut" style="--unlimited:{{ unlimited_percent }}"><span>{{ unlimited_percent }}<small>%</small></span></div>
+      <div class="legend">
+        <div><i class="teal-dot"></i><span>Лимитсіз<small>{{ unlimited_memberships }} абонемент</small></span></div>
+        <div><i class="gold-dot"></i><span>Лимитті<small>{{ limited_memberships }} абонемент</small></span></div>
+      </div>
+    </div>
+  </article>
 </section>
 {% endblock %}
