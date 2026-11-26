@@ -1,0 +1,486 @@
+<div class="radar-shell">
+  <section class="radar-banner">
+    <div>
+      <span class="hero-kicker">FITCLUB ЛЗ13 · ЖЕРГІЛІКТІ PM AI-РАДАР</span>
+      <h1>Ағын радары және автоматты статус-есеп</h1>
+      <p>
+        Барлық сандарды, тапсырма жасын және трекер ауытқуларын Python скрипті 0% қатемен есептейді.
+        Жергілікті ашық модель (llama.cpp · Qwen2.5-1.5B) деректерді сыртқа жібермей есеп черновигін дайындайды,
+        ал QA-верификация оның дәлдігін тексереді.
+      </p>
+      <div class="radar-badges">
+        <span class="radar-chip privacy">◆ Дербес деректер сүзгісі: Қосулы (Z1300000094)</span>
+        <span class="radar-chip">🖥 Жергілікті LLM: Qwen2.5-1.5B (llama.cpp / Ollama)</span>
+        <span class="radar-chip tabular-num">✦ Орындалған прогондар: {{ live_runs_count }} / {{ expected_runs_count }}</span>
+      </div>
+    </div>
+    {% if periods %}
+    {% set active = periods[0] %}
+    <div class="radar-banner-card">
+      <small>АҒЫМДАҒЫ КЕСІНДІ · {{ active.facts.snapshot_date }}</small>
+      <div>
+        <span class="rag-pill rag-{{ active.facts.rag_status }}">
+          <span aria-hidden="true">{{ '◆' if active.facts.rag_status == 'RED' else ('▲' if active.facts.rag_status == 'AMBER' else '●') }}</span>
+          Бағдаршам: {{ active.facts.rag_label_kk }} ({{ active.facts.rag_status }})
+        </span>
+      </div>
+      <b>{{ active.facts.window_label }}</b>
+      <div class="meta-row">
+        <span>Жабылды: <strong class="tabular-num">{{ active.facts.metrics.closed_count }}</strong></span>
+        <span>Ашық: <strong class="tabular-num">{{ active.facts.metrics.open_count }}</strong></span>
+        <span>I2 кешігу: <strong class="tabular-num">{{ active.facts.metrics.i2_overdue_days }} күн</strong></span>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  {% if not has_data %}
+  <section class="panel">
+    <div class="empty-state">
+      <b>PM Radar деректері табылмады</b>
+      <span><code>python scripts/weekly_status.py --period week-13 --facts-only</code> пәрменін іске қосыңыз.</span>
+    </div>
+  </section>
+  {% else %}
+  <div class="radar-tabs-wrap" id="pm-radar-tabs">
+    <div class="radar-tablist" focusgroup="tablist nomemory" role="tablist" aria-label="Есептік кезеңдер">
+      {% for p in periods %}
+      <button
+        type="button"
+        role="tab"
+        id="tab-{{ p.key }}"
+        aria-selected="{{ 'true' if loop.first else 'false' }}"
+        {% if loop.first %}focusgroupstart{% endif %}
+        data-panel="panel-{{ p.key }}"
+      >{{ p.tab_label }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="radar-tabs-panels">
+      {% for p in periods %}
+      {% set f = p.facts %}
+      {% set m = f.metrics %}
+      <div
+        role="tabpanel"
+        id="panel-{{ p.key }}"
+        aria-labelledby="tab-{{ p.key }}"
+        {% if loop.first %}tabindex="0"{% else %}hidden="until-found"{% endif %}
+      >
+        <div class="tabpanel-body">
+          <section class="radar-kpi-grid">
+            <article class="radar-kpi">
+              <span>Жабылған тапсырма (Throughput)</span>
+              <strong>{{ m.closed_count }} / {{ m.total_issues_in_scope }}</strong>
+              <small>{{ 'Жеделдетілген оқу прогоны' if f.execution_mode == 'accelerated_educational_run' else 'Нақты репозиторий кесіндісі' }}</small>
+            </article>
+            <article class="radar-kpi">
+              <span>Cycle Time (Орташа / p85)</span>
+              <strong>
+                {% if m.cycle_time_avg_hours is not none %}
+                  {{ m.cycle_time_avg_hours }} / {{ m.cycle_time_p85_hours }} с
+                {% else %}
+                  дерек жоқ
+                {% endif %}
+              </strong>
+              <small>WIP шыңы: {{ m.max_concurrent_wip }} (лимит: {{ m.wip_limit }})</small>
+            </article>
+            <article class="radar-kpi">
+              <span>Ашық MVP P1 / Максималды жас</span>
+              <strong>{{ f.aging_mvp_p1|length }} · {{ m.max_open_age_days }} к</strong>
+              <small>I2 межесі: {{ m.i2_milestone_due }}</small>
+            </article>
+            <article class="radar-kpi">
+              <span>Трекер ауытқуы / Дербес деректер сүзгісі</span>
+              <strong>{{ f.governance_drift|length }} · {{ f.privacy_gate.redactions_applied }}</strong>
+              <small>Тексерілген өрістер: {{ f.privacy_gate.inspected_fields }}</small>
+            </article>
+          </section>
+
+          <section class="radar-two-col">
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">RAG DIAGNOSTICS</span>
+                  <h2>Бағдаршам себептері</h2>
+                </div>
+                <span class="rag-pill rag-pill-light rag-{{ f.rag_status }}">
+                  <span aria-hidden="true">{{ '◆' if f.rag_status == 'RED' else ('▲' if f.rag_status == 'AMBER' else '●') }}</span>
+                  {{ f.rag_label_kk }}
+                </span>
+              </div>
+              <ul class="radar-reason-list">
+                {% for reason in f.rag_reasons %}
+                <li>{{ reason }}</li>
+                {% else %}
+                <li>дерек жоқ</li>
+                {% endfor %}
+              </ul>
+            </article>
+
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">RECOMMENDED ACTIONS</span>
+                  <h2>PM және команда әрекеттері</h2>
+                </div>
+              </div>
+              <ul class="radar-action-list">
+                {% for act in f.recommended_actions %}
+                <li>{{ act }}</li>
+                {% else %}
+                <li>дерек жоқ</li>
+                {% endfor %}
+              </ul>
+            </article>
+          </section>
+
+          <article class="panel">
+            <div class="panel-title">
+              <div>
+                <span class="eyebrow">AGE &amp; BLOCKER RADAR</span>
+                <h2>Тәуекел, ескіру және трекер гигиенасы кестесі</h2>
+              </div>
+              <span class="period-chip tabular-num">{{ p.radar_rows|length }} жазба</span>
+            </div>
+
+            {% if p.radar_rows %}
+            <div class="sr-live" role="status" id="sort-status-{{ p.key }}"></div>
+            <div tabindex="0" role="region" aria-labelledby="radar-caption-{{ p.key }}" class="radar-table-wrapper">
+              <table class="radar-table" id="radar-table-{{ p.key }}">
+                <caption id="radar-caption-{{ p.key }}" class="radar-caption">
+                  {{ f.window_label }} бойынша ашық және бақылауды қажет ететін GitHub тапсырмалары (баған тақырыбын басып сұрыптаңыз)
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="radar-table-{{ p.key }}" command="--sort">
+                        <span>Issue</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" data-type="text">
+                      <button type="button" commandfor="radar-table-{{ p.key }}" command="--sort">
+                        <span>Тапсырма</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" data-type="text">
+                      <button type="button" commandfor="radar-table-{{ p.key }}" command="--sort">
+                        <span>Санат</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" data-type="number" aria-sort="descending">
+                      <button type="button" commandfor="radar-table-{{ p.key }}" command="--sort">
+                        <span>Жасы (күн)</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col">Ұсынылатын PM әрекеті</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in p.radar_rows %}
+                  {% set pct = (r.age_days * 100 / 75)|round|int %}
+                  {% set pct_clamped = 100 if pct > 100 else (8 if pct < 8 else pct) %}
+                  <tr>
+                    <th scope="row" data-value="{{ r.number }}">
+                      <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">#{{ r.number }}</a>
+                    </th>
+                    <td>{{ r.title }}</td>
+                    <td><span class="badge {{ 'expired' if r.severity_rank == 1 else ('pending' if r.severity_rank == 2 else 'neutral') }}">{{ r.category }}</span></td>
+                    <td data-value="{{ r.age_days }}">
+                      <div class="age-meter">
+                        <div class="age-bar {{ 'crit' if r.age_days >= 50 else ('warn' if r.age_days >= 14 else '') }}">
+                          <span style="width: {{ pct_clamped }}%"></span>
+                        </div>
+                        <span>{{ r.age_days }} к</span>
+                      </div>
+                    </td>
+                    <td>{{ r.action }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+              <b>Ашық тәуекел тапсырмалары жоқ</b>
+              <span>Бұл кезеңде барлық тапсырмалар жабылған.</span>
+            </div>
+            {% endif %}
+          </article>
+
+          <section class="radar-two-col">
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">LOCAL AI DRAFT · PROMPT V2 ({{ p.run_v2.model if p.run_v2 else 'qwen2.5:1.5b' }})</span>
+                  <h2>AI дайындаған статус-есеп черновигі</h2>
+                </div>
+                {% if p.report_v2 %}
+                <div class="report-header-actions">
+                  <span class="copy">
+                    <button type="button" class="copy-button" command="--copy" commandfor="report-text-{{ p.key }}">
+                      <span class="copy-icon" aria-hidden="true"></span>
+                      <span>Есепті көшіру<span class="sr-live-inline"> ({{ p.tab_label }})</span></span>
+                    </button>
+                    <span class="tip" role="status"></span>
+                  </span>
+                </div>
+                {% endif %}
+              </div>
+              <div class="report-box">
+                {% if p.verif_v2 %}
+                <div class="pending-cloud-box" style="margin-bottom:12px">
+                  <strong>Верификация мәртебесі ({{ p.verif_v2.run_id }}):</strong>
+                  {{ p.verif_v2.claims_checked }} элементтен <strong class="tabular-num">{{ p.verif_v2.total_errors }}</strong> ақау табылды
+                  (<strong class="tabular-num">{{ p.verif_v2.error_rate_pct }}%</strong>; мағынаны бұзатын: {{ p.verif_v2.meaning_errors }}, стильдік: {{ p.verif_v2.stylistic_errors }}).
+                  Демеушіге тек қолмен түзетілген соң жіберіледі.
+                </div>
+                {% endif %}
+                {% if p.report_v2 %}
+                <pre class="report-pre" id="report-text-{{ p.key }}">{{ p.report_v2 }}</pre>
+                {% else %}
+                <div class="pending-cloud-box">
+                  <strong>Прогон әлі орындалмаған:</strong>
+                  <code>python scripts/weekly_status.py --period {{ p.key }} --provider llama-cpp --prompt-version v2</code> іске қосыңыз.
+                </div>
+                {% endif %}
+              </div>
+              {% if p.report_v1 %}
+              <details class="facts-disclosure">
+                <summary>Prompt v1 салыстыруы ({{ p.verif_v1.error_rate_pct if p.verif_v1 else '—' }}% ақау · {{ p.run_v1.generation_seconds if p.run_v1 else '—' }} сек)</summary>
+                <pre>{{ p.report_v1 }}</pre>
+              </details>
+              {% endif %}
+            </article>
+
+            <article class="panel">
+              <div class="panel-title">
+                <div>
+                  <span class="eyebrow">VERIFICATION &amp; TIME ROI</span>
+                  <h2>Верификация және уақыт үнемі</h2>
+                </div>
+              </div>
+              <div class="roi-compare-row">
+                {% if p.manual %}
+                <div class="roi-bar-item">
+                  <div class="roi-bar-label">
+                    <span>Қолмен жинау (осы кезең өлшемі)</span>
+                    <span class="tabular-num">{{ p.manual.total_manual_minutes }} мин</span>
+                  </div>
+                  <div class="roi-track"><div class="roi-fill manual" style="width: 100%"></div></div>
+                </div>
+                {% endif %}
+                {% set tm = verification.time_measurement_minutes or {} %}
+                <div class="roi-bar-item">
+                  <div class="roi-bar-label">
+                    <span>1.5B AI + тексеру + қайта жазу (орташа)</span>
+                    <span class="tabular-num">{{ tm.get('llm_pipeline_total_minutes', 18.32) }} мин (ΔT = {{ tm.get('net_savings_llm_minutes', -1.49) }} мин)</span>
+                  </div>
+                  <div class="roi-track"><div class="roi-fill" style="width: 100%; background:#b91c1c"></div></div>
+                </div>
+                <div class="roi-bar-item">
+                  <div class="roi-bar-label">
+                    <span>Тек детерминистік (--facts-only + Радар)</span>
+                    <span class="tabular-num">{{ tm.get('deterministic_facts_only_total_minutes', 6.1) }} мин (ΔT = +{{ tm.get('net_savings_deterministic_only_minutes', 10.73) }} мин)</span>
+                  </div>
+                  <div class="roi-track"><div class="roi-fill" style="width: 36%"></div></div>
+                </div>
+                {% if verification.totals_by_prompt %}
+                {% set v1t = verification.totals_by_prompt.get('v1', {}) %}
+                {% set v2t = verification.totals_by_prompt.get('v2', {}) %}
+                <p class="muted" style="font-size:12px;margin:4px 0 0;line-height:1.55">
+                  Жиынтық қате (qwen2.5:1.5b): <strong>v1 = {{ v1t.get('total_error_rate_pct', 48.5) }}%</strong>
+                  ({{ v1t.get('total_errors', 16) }}/{{ v1t.get('claims_checked', 33) }}),
+                  <strong>v2 = {{ v2t.get('total_error_rate_pct', 71.9) }}%</strong>
+                  ({{ v2t.get('total_errors', 23) }}/{{ v2t.get('claims_checked', 32) }}).
+                  Орташа қолмен уақыт: <strong class="tabular-num">{{ manual_baseline.average_manual_minutes }} мин</strong> ·
+                  Әзірлеу: <strong class="tabular-num">{{ manual_baseline.development_effort_hours }} сағ</strong>.
+                </p>
+                {% endif %}
+              </div>
+
+              <details class="facts-disclosure">
+                <summary>Бастапқы детерминистік JSON фактілерін көру ({{ p.key }}-facts.json)</summary>
+                <pre>{{ p.facts_pretty }}</pre>
+              </details>
+            </article>
+          </section>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+(() => {
+  const tabsRoot = document.getElementById('pm-radar-tabs');
+  if (tabsRoot) {
+    const tablist = tabsRoot.querySelector('[role="tablist"]');
+    const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+    const panels = [...tabsRoot.querySelectorAll('[role="tabpanel"]')];
+
+    function activateTab(selectedTab, moveFocus = false) {
+      for (const tab of tabs) {
+        const isCurrent = tab === selectedTab;
+        tab.setAttribute('aria-selected', String(isCurrent));
+        tab.toggleAttribute('focusgroupstart', isCurrent);
+      }
+      const targetId = selectedTab.dataset.panel;
+      for (const panel of panels) {
+        if (panel.id === targetId) {
+          panel.removeAttribute('hidden');
+          panel.setAttribute('tabindex', '0');
+        } else {
+          panel.setAttribute('hidden', 'until-found');
+          panel.removeAttribute('tabindex');
+        }
+      }
+      selectedTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (moveFocus) selectedTab.focus();
+    }
+
+    tablist.addEventListener('click', (e) => {
+      const btn = e.target.closest('[role="tab"]');
+      if (btn) activateTab(btn, false);
+    });
+
+    tablist.addEventListener('keydown', (e) => {
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      let next = null;
+      if (e.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+      else if (e.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+      else if (e.key === 'Home') next = tabs[0];
+      else if (e.key === 'End') next = tabs[tabs.length - 1];
+      if (next) {
+        e.preventDefault();
+        activateTab(next, true);
+      }
+    });
+
+    // Sync tab state when browser Find-in-Page reveals a hidden="until-found" panel
+    tabsRoot.addEventListener('beforematch', (e) => {
+      const panel = e.target.closest('[role="tabpanel"]');
+      if (!panel) return;
+      const ownerTab = tabs.find((t) => t.dataset.panel === panel.id);
+      if (ownerTab) activateTab(ownerTab, false);
+    });
+  }
+
+  // Sortable tables via Invoker Commands + fallback (modern-web-guidance: sortable-table)
+  const collator = new Intl.Collator('kk', { numeric: true, sensitivity: 'base' });
+  function sortTableByButton(button) {
+    const table = document.getElementById(button.getAttribute('commandfor'));
+    if (!table || !table.tBodies.length) return;
+    const th = button.closest('th');
+    const tbody = table.tBodies[0];
+    const direction = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+
+    for (const header of table.tHead.rows[0].cells) header.removeAttribute('aria-sort');
+    th.setAttribute('aria-sort', direction);
+
+    const idx = th.cellIndex;
+    const isNum = th.dataset.type === 'number';
+    const factor = direction === 'ascending' ? 1 : -1;
+    const rows = [...tbody.rows];
+
+    const keyed = rows.map((row) => {
+      const cell = row.cells[idx];
+      const raw = cell.dataset.value ?? cell.textContent.trim();
+      return { row, val: isNum ? Number(raw) : raw };
+    });
+
+    keyed.sort((a, b) =>
+      factor * (isNum ? (a.val - b.val) : collator.compare(String(a.val), String(b.val)))
+    );
+
+    const applyOrder = () => {
+      for (const item of keyed) {
+        if ('moveBefore' in tbody) tbody.moveBefore(item.row, null);
+        else tbody.appendChild(item.row);
+      }
+    };
+
+    if ('startViewTransition' in table) table.startViewTransition(applyOrder);
+    else applyOrder();
+
+    const suffix = table.id.replace('radar-table-', '');
+    const status = document.getElementById('sort-status-' + suffix);
+    if (status) {
+      const dirLabel = direction === 'ascending' ? 'өсу ретімен' : 'кему ретімен';
+      status.textContent = `${button.textContent.trim()} бойынша сұрыпталды (${dirLabel}), ${keyed.length} жол`;
+    }
+  }
+
+  // Copy button logic + VoiceOver repeat announcement fix (modern-web-guidance: copy-button)
+  const copyTimers = new WeakMap();
+  let lastCopyMessage = '';
+
+  function legacyCopy(text) {
+    const prevFocus = document.activeElement;
+    const field = Object.assign(document.createElement('textarea'), { value: text });
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.append(field);
+    field.select();
+    try {
+      return document.execCommand('copy');
+    } finally {
+      field.remove();
+      prevFocus?.focus({ preventScroll: true });
+    }
+  }
+
+  function reportCopy(button, ok) {
+    const tip = button.nextElementSibling;
+    clearTimeout(copyTimers.get(button));
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+    let message = ok ? 'Көшірілді' : 'Көшіру қатесі';
+    if (message === lastCopyMessage) message += '\u00A0';
+    lastCopyMessage = message;
+    if (tip) tip.textContent = '';
+    void button.offsetWidth;
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    requestAnimationFrame(() => { if (tip) tip.textContent = message; });
+    copyTimers.set(button, setTimeout(() => {
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      if (tip) tip.textContent = '';
+    }, 2000));
+  }
+
+  async function copyFromTarget(button, target) {
+    const text = target.matches('input, textarea') ? target.value : target.innerText.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      reportCopy(button, true);
+    } catch {
+      reportCopy(button, legacyCopy(text));
+    }
+  }
+
+  document.addEventListener('command', (event) => {
+    if (event.command === '--sort') sortTableByButton(event.source);
+    else if (event.command === '--copy' && event.target) copyFromTarget(event.source, event.target);
+  }, true);
+
+  if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented) return;
+      const sortBtn = event.target.closest('button[command="--sort"]');
+      if (sortBtn) {
+        sortTableByButton(sortBtn);
+        return;
+      }
+      const copyBtn = event.target.closest('button[command="--copy"]');
+      if (copyBtn) {
+        const target = document.getElementById(copyBtn.getAttribute('commandfor'));
+        if (target) copyFromTarget(copyBtn, target);
+      }
+    });
+  }
+})();
+</script>

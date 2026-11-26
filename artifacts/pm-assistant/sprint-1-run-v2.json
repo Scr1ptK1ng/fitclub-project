@@ -1,0 +1,20 @@
+{
+  "period": "sprint-1",
+  "generated_at": "2026-11-26T12:17:49.813781+00:00",
+  "prompt_version": "v2",
+  "provider": "llama-cpp",
+  "model": "qwen2.5:1.5b",
+  "generation_seconds": 57.011,
+  "token_usage": {
+    "prompt_tokens": 1881,
+    "completion_tokens": 1200,
+    "total_tokens": 3081
+  },
+  "privacy_gate": {
+    "enabled": true,
+    "law_reference": "ҚР «Дербес деректер және оларды қорғау туралы» Заңы (Z1300000094)",
+    "inspected_fields": 10,
+    "redactions_applied": 0
+  },
+  "report_markdown": "```json\n{\n    \"status\": {\n        \"QA\": \"Derbesh derecter suezgiy\",\n        \"PM\": \"AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) arxigiylarindan tili dilim modellini (lamba-cpp/qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik. Derbesh derekleri suezgiy.\",\n        \"QA\": {\n            \"Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik. Derbesh derekleri suezgiy.\",\n            \"Derbesh deraktarlar = 10\"\n        },\n        \"PM\": {\n            \"AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.\",\n            \"Derbesh derekleri suezgiy\"\n        },\n        \"QA\": {\n            \"Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.\",\n            \"Derbesh derekleri suezgiy\"\n        },\n        \"PM\": {\n            \"AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.\",\n            \"Derbesh derekleri suezgiy\"\n        },\n        \"QA\": {\n            \"Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.\",\n            \"Derbesh derekleri suezgiy\"\n        },\n        \"PM\": {\n            \"AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.\",\n            \"Derbesh derekleri suezgiy\"\n        },\n        \"QA\": {\n            \"Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.\",\n            \"Derbesh derekleri suezgiy\"\n        },\n        \"PM\": {\n            \"AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.\",\n            \"Derbesh derekleri suezgiy\"\n        },\n        \"QA\": {\n            \"Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.\",\n            \"Derbesh derekleri suezgiy\"\n        },\n        \"PM\": {\n            \"AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.\",\n            \"Derbesh derekleri suezgiy\"\n        },\n        \"QA\": {\n            \"Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.\",\n            \"Derbesh derekleri suezgiy\"\n        },\n        \"PM\": {\n            \"AI ashtasqty qurum berilmesi: Derbesh status-esepe Python skripti esep etdi detestemist model (llama-cpp / qwen2.5:1.5b, shablon: v2) aqqiyla ertasaydik.\",\n            \"Derbesh derekleri s\n\n> AI ашықтығы туралы ескертпе: Бұл статус-есеп жобасы Python скрипті есептеген детерминистік GitHub фактілері негізінде тілдік модель (llama-cpp / qwen2.5:1.5b, шаблон: v2) арқылы құрастырылды. Дербес деректер сүзгіден өткізілді (`redactions_applied = 0`). Құжат демеушіге жіберілмес бұрын Әділбек (QA) және Айдос (PM) тарапынан тексеріледі."
+}

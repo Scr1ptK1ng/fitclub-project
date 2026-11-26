@@ -1,0 +1,113 @@
+name: weekly-status
+
+on:
+  schedule:
+    - cron: '0 10 * * 5' # Әр жұма UTC 10:00 (Астана уақытымен 15:00)
+  workflow_dispatch:
+    inputs:
+      period:
+        description: 'Есептік кезең'
+        required: true
+        default: 'week-13'
+        type: choice
+        options:
+          - week-13
+          - sprint-1
+          - sprint-2
+      provider:
+        description: 'LLM провайдері'
+        required: true
+        default: 'ollama'
+        type: choice
+        options:
+          - ollama
+          - auto
+          - github-models
+          - gemini
+          - groq
+          - openrouter
+      prompt_version:
+        description: 'Промпт шаблоны'
+        required: true
+        default: 'v2'
+        type: choice
+        options:
+          - v2
+          - v1
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  models: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      PERIOD: ${{ inputs.period || 'week-13' }}
+      PROVIDER: ${{ inputs.provider || 'ollama' }}
+      PROMPT_VERSION: ${{ inputs.prompt_version || 'v2' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up local Ollama and pull qwen2.5:3b
+        if: env.PROVIDER == 'ollama'
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama serve >/tmp/ollama.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:11434/api/tags >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          ollama pull qwen2.5:3b
+
+      - name: Run deterministic facts & PM AI assistant
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
+          GITHUB_MODELS_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OLLAMA_HOST: http://localhost:11434
+          OLLAMA_MODEL: qwen2.5:3b
+        run: |
+          python scripts/weekly_status.py \
+            --period "$PERIOD" \
+            --live \
+            --provider "$PROVIDER" \
+            --prompt-version "$PROMPT_VERSION" \
+            --allow-missing-llm
+          python scripts/render_pm_radar.py
+
+      - name: Publish summary to GitHub Step Summary
+        run: |
+          {
+            echo "# FitClub PM Radar — $PERIOD ($PROMPT_VERSION)"
+            echo ""
+            REPORT_FILE="docs/pm-ai/reports/${PERIOD}-${PROMPT_VERSION}.md"
+            if [ -f "$REPORT_FILE" ]; then
+              cat "$REPORT_FILE"
+            else
+              echo "> LLM кілті табылмағандықтан детерминистік facts.json ғана жасалды."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload PM assistant artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitclub-pm-radar-${{ env.PERIOD }}
+          path: |
+            artifacts/pm-assistant/
+            docs/pm-ai/reports/
+            docs/pm-ai/pm-radar.html
+          retention-days: 30

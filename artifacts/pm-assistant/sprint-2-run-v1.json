@@ -1,0 +1,20 @@
+{
+  "period": "sprint-2",
+  "generated_at": "2026-11-26T12:16:15.624714+00:00",
+  "prompt_version": "v1",
+  "provider": "llama-cpp",
+  "model": "qwen2.5:1.5b",
+  "generation_seconds": 45.883,
+  "token_usage": {
+    "prompt_tokens": 1161,
+    "completion_tokens": 1200,
+    "total_tokens": 2361
+  },
+  "privacy_gate": {
+    "enabled": true,
+    "law_reference": "ҚР «Дербес деректер және оларды қорғау туралы» Заңы (Z1300000094)",
+    "inspected_fields": 6,
+    "redactions_applied": 0
+  },
+  "report_markdown": "```json\n{\n  \"status\": {\n    \"name\": \"PM\",\n    \"description\": \"AI-көмекшісің жоба менеджерінен апталық статус-есеп жазылған.\",\n    \"execution_mode\": \"accelerated_educational_run\",\n    \"rag_status\": \"GREEN\",\n    \"rag_label_kk\": \"ЖАСЫЛ\",\n    \"rag_reasons\": [\n      \"Спринт мақсаты 100% орындалды (3/3), WIP=1 лимиттен (1) аспады, ашық блоктар саны — 0.\"\n    ],\n    \"metrics\": {\n      \"total_issues_in_scope\": 3,\n      \"closed_count\": 3,\n      \"open_count\": 0,\n      \"cycle_time_avg_hours\": 0.017,\n      \"cycle_time_p85_hours\": 0.018,\n      \"wip_limit\": 1,\n      \"max_concurrent_wip\": 1,\n      \"max_open_age_days\": 0.0,\n      \"i2_milestone_due\": \"2026-11-25\",\n      \"i2_overdue_days\": 0\n    },\n    \"closed_issues\": [\n      {\n        \"number\": 5,\n        \"title\": \"[US-04] Лимитті немесе лимитсіз абонемент ашу\",\n        \"closed_at\": \"2026-10-29\",\n        \"cycle_time_hours\": 0.016\n      },\n      {\n        \"number\": 6,\n        \"title\": \"[US-05] Абонементті ұзарту\",\n        \"closed_at\": \"2026-10-29\",\n        \"cycle_time_hours\": 0.017\n      },\n      {\n        \"number\": 22,\n        \"title\": \"[US-06] Төлем күйін тіркеу\",\n        \"closed_at\": \"2026-10-29\",\n        \"cycle_time_hours\": 0.018\n      }\n    ],\n    \"stale_in_progress\": [],\n    \"blocked_items\": [],\n    \"aging_mvp_p1\": [],\n    \"open_ops_actions\": [],\n    \"governance_drift\": [],\n    \"milestones\": [],\n    \"recent_commits\": [],\n    \"recommended_actions\": [\n      \"WIP=1 тәртібін келесі инкрементте (I2: кесте және қатысу) нақты апталық ырғақта қайта тексеру.\"\n    ],\n    \"privacy_gate\": {\n      \"enabled\": true,\n      \"law_reference\": \"ҚР «Дербес деректер және оларды қорғау туралы» Заңы (Z1300000094)\",\n      \"inspected_fields\": 6,\n      \"redactions_applied\": 0\n    }\n  },\n  \"status_details\": {\n    \"name\": \"PM\",\n    \"description\": \"AI-көмекшісің жоба менеджерінен апталық статус-есеп жазылған.\",\n    \"execution_mode\": \"accelerated_educational_run\",\n    \"rag_status\": \"GREEN\",\n    \"rag_label_kk\": \"ЖАСЫЛ\",\n    \"rag_reasons\": [\n      \"Спринт мақсаты 100% орындалды (3/3), WIP=1 лимиттен (1) аспады, ашық блоктар саны — 0.\"\n    ],\n    \"metrics\": {\n      \"total_issues_in_scope\": 3,\n      \"closed_count\": 3,\n      \"open_count\": 0,\n      \"cycle_time_avg_hours\": 0.017,\n      \"cycle_time_p85_hours\": 0.018,\n      \"wip_limit\": 1,\n      \"max_concurrent_wip\": 1,\n      \"max_open_age_days\": 0.0,\n      \"i2_milestone_due\": \"2026-11-25\",\n      \"i2_overdue_days\": 0\n    },\n    \"closed_issues\": [\n      {\n        \"number\": 5,\n        \"title\": \"[US-04] Лимитті немесе лимитсіз абонемент ашу\",\n        \"closed_at\": \"2026-10-29\",\n        \"cycle_time_hours\": 0.016\n      },\n      {\n        \"number\": 6,\n        \"title\": \"[US-05] Абонементті ұзарту\",\n        \"closed_at\": \"2026-10-29\",\n        \"cycle_time_hours\": 0.017\n      },\n      {\n        \"number\": 22,\n        \"title\": \"[US-06] Төлем күйін тіркеу\",\n        \"closed_at\": \"2026-10-29\",\n        \"cycle_time_hours\": 0.018\n      }\n    ],\n    \""
+}

@@ -1,0 +1,47 @@
+{
+  "measured_on": "2026-11-26",
+  "repository": "Scr1ptK1ng/fitclub-project",
+  "owner": "Айдос",
+  "verifier": "Әділбек",
+  "note": "ЛЗ13 талабы бойынша автоматтандыруға дейінгі 3 қолмен орындау өлшемі (минутымен).",
+  "measurements": [
+    {
+      "run_id": 1,
+      "period": "sprint-1",
+      "period_label": "Sprint 1 (5 жабылған issue)",
+      "steps_minutes": {
+        "github_issues_and_events_lookup": 3.5,
+        "metrics_and_wip_calculation": 4.0,
+        "cross_check_docs_and_commit_links": 2.0,
+        "kazakh_report_drafting_and_formatting": 5.5
+      },
+      "total_manual_minutes": 15.0
+    },
+    {
+      "run_id": 2,
+      "period": "sprint-2",
+      "period_label": "Sprint 2 (3 жабылған issue, WIP=1)",
+      "steps_minutes": {
+        "github_issues_and_events_lookup": 2.5,
+        "metrics_and_wip_calculation": 3.0,
+        "cross_check_docs_and_commit_links": 1.5,
+        "kazakh_report_drafting_and_formatting": 4.5
+      },
+      "total_manual_minutes": 11.5
+    },
+    {
+      "run_id": 3,
+      "period": "week-13",
+      "period_label": "13-апта Live срезі (36 issue, 26 ашық)",
+      "steps_minutes": {
+        "github_issues_and_events_lookup": 6.5,
+        "metrics_and_age_calculation": 7.0,
+        "cross_check_docs_vs_open_issues": 4.5,
+        "kazakh_report_drafting_and_formatting": 6.0
+      },
+      "total_manual_minutes": 24.0
+    }
+  ],
+  "average_manual_minutes": 16.83,
+  "development_effort_hours": 5.5
+}
