@@ -4,5 +4,7 @@ __pycache__
 *.pyc
 *.db
 instance
-artifacts
-docs
+artifacts/*
+!artifacts/pm-assistant
+docs/*
+!docs/pm-ai
