@@ -1,5 +1,103 @@
 {% extends "base.html" %}
 {% block title %}Тіркелу · FitClub{% endblock %}
 {% block content %}
-<section class="auth-layout"><div class="auth-visual register-visual"><div class="brand light"><span class="brand-mark">FC</span><span>FitClub<small>Member Portal</small></span></div><div><span class="eyebrow">MEMBER ACCESS</span><h1>Жаттығуыңызды<br>бақылауда ұстаңыз.</h1><p>Абонемент пен төлем тарихын жеке кабинеттен көріңіз.</p></div><div class="visual-quote">«Бір қарағанда барлық маңызды ақпарат»</div></div><div class="auth-panel"><div class="auth-card"><span class="eyebrow">ЖАҢА КЛИЕНТ</span><h2>Тіркелу</h2><p class="muted">Жеке кабинет ашу үшін деректеріңізді енгізіңіз.</p><form method="post"><label>Аты-жөні<input name="full_name" value="{{ values.full_name }}" placeholder="Аян Серік" required></label><label>Телефон немесе email<input name="contact" value="{{ values.contact }}" placeholder="+7 700 000 00 00" required></label><label>Құпиясөз<input name="password" type="password" minlength="8" required></label><label>Құпиясөзді қайталау<input name="confirmation" type="password" minlength="8" required></label><button type="submit" class="primary wide">Аккаунт ашу →</button></form><p class="auth-link">Аккаунтыңыз бар ма? <a href="{{ url_for('web.login') }}">Кіру</a></p></div></div></section>
+<section class="auth-layout">
+  <div class="auth-visual register-visual">
+    <div class="brand light">
+      <span class="brand-mark">FC</span>
+      <span>FitClub<small>Жеке кабинет</small></span>
+    </div>
+    <div>
+      <span class="eyebrow">КЛУБ МҮШЕСІНІҢ КАБИНЕТІ</span>
+      <h1>Жаттығуыңызды<br>бақылауда ұстаңыз.</h1>
+      <p>Цифрлық өткізу картасын, абонемент мерзімін және төлем тарихын жеке кабинеттен көріңіз.</p>
+    </div>
+    <div class="visual-quote">«Бір қарағанда барлық маңызды ақпарат»</div>
+  </div>
+
+  <div class="auth-panel">
+    <div class="auth-card">
+      <span class="eyebrow">ЖАҢА КЛИЕНТ</span>
+      <h2>Тіркелу</h2>
+      <p class="muted">Жеке кабинет ашу үшін деректеріңізді енгізіңіз.</p>
+
+      <form method="post" action="{{ url_for('web.register') }}">
+        <div class="field">
+          <label for="reg-name">Аты-жөні</label>
+          <span id="reg-name-hint" class="hint">Толық аты-жөніңіз (бір өрісте).</span>
+          <input id="reg-name"
+                 name="full_name"
+                 type="text"
+                 value="{{ values.full_name }}"
+                 autocomplete="name"
+                 enterkeyhint="next"
+                 aria-describedby="reg-name-hint"
+                 data-error="reg-name-err"
+                 placeholder="Аян Серік"
+                 required>
+          <div id="reg-name-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Аты-жөніңізді енгізіңіз.</div>
+        </div>
+
+        <div class="field">
+          <label for="reg-contact">Телефон немесе email</label>
+          <span id="reg-contact-hint" class="hint">Жүйеге кіру логині ретінде қолданылады.</span>
+          <input id="reg-contact"
+                 name="contact"
+                 type="text"
+                 value="{{ values.contact }}"
+                 autocomplete="username"
+                 autocorrect="off"
+                 autocapitalize="none"
+                 spellcheck="false"
+                 enterkeyhint="next"
+                 aria-describedby="reg-contact-hint"
+                 data-error="reg-contact-err"
+                 placeholder="+7 700 000 00 00 немесе email"
+                 required>
+          <div id="reg-contact-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Байланыс дерегін енгізіңіз.</div>
+        </div>
+
+        <div class="field">
+          <label for="reg-pw">Құпиясөз</label>
+          <span id="reg-pw-hint" class="hint">Кемінде 8 таңбадан тұруы тиіс.</span>
+          <div class="password-wrap">
+            <input id="reg-pw"
+                   name="password"
+                   type="password"
+                   minlength="8"
+                   autocomplete="new-password"
+                   enterkeyhint="next"
+                   aria-describedby="reg-pw-hint"
+                   data-error="reg-pw-err"
+                   required>
+            <button type="button"
+                    class="pw-toggle"
+                    data-toggle-pw="all"
+                    aria-pressed="false"
+                    aria-describedby="reg-pw-warn">Көрсету</button>
+          </div>
+          <span id="reg-pw-warn" class="visually-hidden">Ескерту: таңбалар экранда ашық көрінеді.</span>
+          <div id="reg-pw-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Кемінде 8 таңба енгізіңіз.</div>
+        </div>
+
+        <div class="field">
+          <label for="reg-confirm">Құпиясөзді қайталау</label>
+          <input id="reg-confirm"
+                 name="confirmation"
+                 type="password"
+                 minlength="8"
+                 autocomplete="new-password"
+                 enterkeyhint="done"
+                 data-error="reg-confirm-err"
+                 required>
+          <div id="reg-confirm-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Кемінде 8 таңбалы растауды енгізіңіз.</div>
+        </div>
+
+        <button type="submit" class="primary wide">Аккаунт ашу →</button>
+      </form>
+
+      <p class="auth-link">Аккаунтыңыз бар ма? <a href="{{ url_for('web.login') }}">Кіру</a></p>
+    </div>
+  </div>
+</section>
 {% endblock %}

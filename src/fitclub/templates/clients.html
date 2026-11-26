@@ -2,6 +2,109 @@
 {% block title %}Клиенттер · FitClub{% endblock %}
 {% block page_name %}Клиенттер{% endblock %}
 {% block content %}
-<div class="page-heading"><div><span class="eyebrow">CLIENT DIRECTORY</span><h1>Клиенттер базасы</h1><p>Клиент профилі, абонемент және төлем күйі.</p></div><a class="primary" href="{{ url_for('web.new_client') }}">＋ Жаңа клиент</a></div>
-<section class="panel"><form method="get" class="searchbar"><span>⌕</span><input name="q" value="{{ query }}" placeholder="Аты немесе байланысы бойынша іздеу"><button>Іздеу</button></form>{% if query and not clients %}<div class="empty-state"><b>Клиент табылмады</b><span>Іздеу сұрауын тексеріңіз.</span></div>{% else %}<div class="table-wrap"><table><thead><tr><th>Клиент</th><th>Байланыс</th><th>Абонемент</th><th>Төлем</th><th></th></tr></thead><tbody>{% for client in clients %}{% set membership = client.memberships|sort(attribute='ends_on', reverse=true)|first %}{% set payment = membership.payments|sort(attribute='created_at', reverse=true)|first if membership else none %}<tr><td><a class="person" href="{{ url_for('web.client_detail', client_id=client.id) }}"><span class="avatar">{{ client.full_name[:1] }}</span><span><b>{{ client.full_name }}</b><small>ID #{{ '%04d'|format(client.id) }}</small></span></a></td><td>{{ client.contact }}</td><td>{% if membership %}<span class="badge {{ membership.status }}">{{ 'Белсенді' if membership.status == 'active' else 'Аяқталған' }}</span><small class="cell-note">{{ membership.ends_on }}</small>{% else %}<span class="badge neutral">Жоқ</span>{% endif %}</td><td>{% if payment %}<span class="badge {{ payment.status }}">{{ payment.status }}</span><small class="cell-note">{{ payment.amount }} ₸</small>{% else %}<span class="muted">—</span>{% endif %}</td><td><a class="icon-link" href="{{ url_for('web.client_detail', client_id=client.id) }}">→</a></td></tr>{% endfor %}</tbody></table></div>{% endif %}</section>
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">КЛИЕНТТЕР РЕЕСТРІ</span>
+    <h1>Клиенттер базасы</h1>
+    <p>Клиент профилі, абонемент статусы және төлем күйі бойынша іздеу мен сүзгілеу.</p>
+  </div>
+  <a class="primary" href="{{ url_for('web.new_client') }}">＋ Жаңа клиент</a>
+</div>
+
+<section class="panel">
+  <search>
+    <form method="get" action="{{ url_for('web.clients') }}" class="searchbar">
+      <span aria-hidden="true">⌕</span>
+      <label for="client-q" class="visually-hidden">Клиентті аты немесе байланысы бойынша іздеу</label>
+      <input type="search"
+             id="client-q"
+             name="q"
+             value="{{ query }}"
+             enterkeyhint="search"
+             autocorrect="off"
+             autocapitalize="none"
+             spellcheck="false"
+             placeholder="Аты немесе байланысы бойынша іздеу">
+      {% if status_filter and status_filter != 'all' %}
+      <input type="hidden" name="status" value="{{ status_filter }}">
+      {% endif %}
+      <button type="submit">Іздеу</button>
+      {% if query or status_filter != 'all' %}
+      <a class="secondary-btn" href="{{ url_for('web.clients') }}">Тазалау</a>
+      {% endif %}
+    </form>
+  </search>
+
+  <nav class="filter-pills" aria-label="Статус бойынша сүзгі">
+    <a class="filter-pill" href="{{ url_for('web.clients', q=query) if query else url_for('web.clients') }}"
+       {% if status_filter == 'all' %}aria-current="true"{% endif %}>Барлығы ({{ total_count }})</a>
+    <a class="filter-pill" href="{{ url_for('web.clients', status='active', q=query) if query else url_for('web.clients', status='active') }}"
+       {% if status_filter == 'active' %}aria-current="true"{% endif %}>Белсенді ({{ active_count }})</a>
+    <a class="filter-pill" href="{{ url_for('web.clients', status='pending', q=query) if query else url_for('web.clients', status='pending') }}"
+       {% if status_filter == 'pending' %}aria-current="true"{% endif %}>Күтудегі төлем ({{ pending_count }})</a>
+    <a class="filter-pill" href="{{ url_for('web.clients', status='expired', q=query) if query else url_for('web.clients', status='expired') }}"
+       {% if status_filter == 'expired' %}aria-current="true"{% endif %}>Аяқталған</a>
+    <a class="filter-pill" href="{{ url_for('web.clients', status='none', q=query) if query else url_for('web.clients', status='none') }}"
+       {% if status_filter == 'none' %}aria-current="true"{% endif %}>Абонементсіз</a>
+  </nav>
+
+  {% if not clients %}
+  <div class="empty-state">
+    <b>Клиент табылмады</b>
+    <span>Іздеу сұрауын немесе таңдалған сүзгіні тексеріңіз, не жаңа клиент қосыңыз.</span>
+  </div>
+  {% else %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Клиент</th>
+          <th>Байланыс</th>
+          <th>Абонемент</th>
+          <th>Соңғы төлем</th>
+          <th>Әрекет</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for client in clients %}
+        {% set membership = client.memberships|sort(attribute='ends_on', reverse=true)|first %}
+        {% set payment = membership.payments|sort(attribute='created_at', reverse=true)|first if membership else none %}
+        <tr>
+          <td>
+            <a class="person" href="{{ url_for('web.client_detail', client_id=client.id) }}">
+              <span class="avatar">{{ client.full_name[:1] }}</span>
+              <span><b>{{ client.full_name }}</b><small>ID #{{ '%04d'|format(client.id) }}</small></span>
+            </a>
+          </td>
+          <td>{{ client.contact }}</td>
+          <td>
+            {% if membership %}
+            <span class="badge {{ membership.status }}">{{ 'Белсенді' if membership.status == 'active' else 'Аяқталған' }}</span>
+            <small class="cell-note">
+              {{ membership.ends_on }} · {{ 'Лимитсіз' if membership.unlimited else (membership.remaining_visits|string + ' келу') }}
+            </small>
+            {% else %}
+            <span class="badge neutral">Жоқ</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if payment %}
+            <span class="badge {{ payment.status }}">
+              {{ 'Төленді' if payment.status == 'paid' else ('Күтілуде' if payment.status == 'pending' else 'Болдырылмады') }}
+            </span>
+            <small class="cell-note tabular-num">{{ payment.amount }} ₸</small>
+            {% else %}
+            <span class="muted">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <a class="icon-link" href="{{ url_for('web.client_detail', client_id=client.id) }}">Профиль →</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}
