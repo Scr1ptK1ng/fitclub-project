@@ -8,7 +8,7 @@ services:
       FITCLUB_ADMIN_PASSWORD: ${FITCLUB_ADMIN_PASSWORD:?set FITCLUB_ADMIN_PASSWORD}
       FITCLUB_MONTHLY_REVENUE_TARGET: ${FITCLUB_MONTHLY_REVENUE_TARGET:-100000}
     command: >-
-      sh -c "flask --app fitclub init-db && flask --app fitclub seed-demo &&
+      sh -c "flask --app fitclub init-db &&
       flask --app fitclub run --host 0.0.0.0 --port 5000"
     ports:
       - "5000:5000"
