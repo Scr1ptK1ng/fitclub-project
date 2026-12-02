@@ -13,6 +13,6 @@ COPY artifacts/pm-assistant ./artifacts/pm-assistant
 COPY docs/pm-ai/reports ./docs/pm-ai/reports
 
 EXPOSE 5000
-RUN useradd --create-home fitclub
+RUN useradd --create-home fitclub && mkdir -p /data && chown fitclub:fitclub /data
 USER fitclub
 CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--access-logfile", "-", "fitclub:create_app()"]
