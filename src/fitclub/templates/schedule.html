@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Жаттығулар · FitClub{% endblock %}
+{% block page_name %}Жаттығулар кестесі{% endblock %}
+{% block content %}
+{% if not session.user_id %}<header class="public-nav"><a class="brand" href="{{ url_for('web.index') }}"><span class="brand-mark">FC</span><span>FitClub<small>Фитнес кеңістігі</small></span></a><nav aria-label="Қонақ мәзірі"><a href="{{ url_for('web.index') }}">Басты бет</a><a href="{{ url_for('web.login') }}">Кіру</a><a class="primary" href="{{ url_for('web.register') }}">Тіркелу</a></nav></header>{% endif %}
+<div class="schedule-content">
+<div class="page-heading"><div><span class="eyebrow">FITCLUB</span><h1>Жаттығулар кестесі</h1><p>Алдағы топтық жаттығулар және бос орындар.</p></div>{% if session.role == 'admin' %}<a class="primary" href="{{ url_for('web.new_training_session') }}">＋ Жаттығу қосу</a>{% endif %}</div>
+<section class="training-grid">
+  {% for item in sessions %}
+  <article class="panel training-card">
+    <span class="eyebrow">{{ item.starts_at.strftime('%d.%m.%Y · %H:%M') }}</span>
+    <h2>{{ item.title }}</h2>
+    <p>Жаттықтырушы: {{ item.coach }}</p>
+    <p>{{ item.duration_minutes }} минут · Бос орын: {{ item.capacity - item.booked_count }} / {{ item.capacity }}</p>
+    {% if item.id in booked_ids %}
+      <form action="{{ url_for('web.cancel_training', session_id=item.id) }}" method="post"><button class="secondary-btn" type="submit">Жазылудан бас тарту</button></form>
+    {% elif session.role == 'client' and session.user_id %}
+      {% if item.booked_count < item.capacity %}<form action="{{ url_for('web.book_training', session_id=item.id) }}" method="post"><button class="primary" type="submit">Жазылу</button></form>{% else %}<span class="muted">Орын жоқ</span>{% endif %}
+    {% elif not session.user_id %}<a class="secondary-btn" href="{{ url_for('web.login') }}">Жазылу үшін кіру</a>{% endif %}
+  </article>
+  {% else %}
+  <div class="panel empty-state"><b>Әзірге жаттығу жарияланбады</b><span>Кестені клуб әкімшісі толтырады.</span></div>
+  {% endfor %}
+</section>
+</div>
+{% endblock %}

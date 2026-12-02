@@ -1863,6 +1863,12 @@ form.card select {
 .public-cards article h3 { margin: 18px 0 8px; }
 .public-cards article p { color: var(--muted); line-height: 1.6; }
 .public-footer { border-top: 1px solid var(--line); padding: 25px 5%; display: flex; justify-content: space-between; gap: 20px; color: var(--muted); }
+.training-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 18px; }
+.guest .schedule-content { max-width: 1300px; margin: auto; padding: 45px 5% 90px; }
+.training-card { padding: 28px; }
+.training-card h2 { margin: 14px 0; }
+.training-card p { color: var(--muted); }
+.training-form { max-width: 650px; padding: 30px; }
 @media (max-width: 760px) { .public-nav { align-items: flex-start; flex-direction: column; } .public-nav nav { flex-wrap: wrap; gap: 14px; } .public-hero { grid-template-columns: 1fr; padding-top: 30px; } .public-feature-card { min-height: 300px; } .public-cards { grid-template-columns: 1fr; } .public-footer { flex-direction: column; } }
 .guest .page-shell {
   margin: 0;

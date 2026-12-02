@@ -59,3 +59,32 @@ class Payment(db.Model):
     membership = db.relationship("Membership", back_populates="payments")
 
     __table_args__ = (CheckConstraint("amount > 0", name="ck_payment_positive"),)
+
+
+class TrainingSession(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(120), nullable=False)
+    coach = db.Column(db.String(120), nullable=False)
+    starts_at = db.Column(db.DateTime, nullable=False, index=True)
+    duration_minutes = db.Column(db.Integer, nullable=False)
+    capacity = db.Column(db.Integer, nullable=False)
+    booked_count = db.Column(db.Integer, nullable=False, default=0)
+    bookings = db.relationship("TrainingBooking", back_populates="session")
+
+    __table_args__ = (
+        CheckConstraint("duration_minutes > 0", name="ck_session_duration_positive"),
+        CheckConstraint("capacity > 0", name="ck_session_capacity_positive"),
+        CheckConstraint("booked_count >= 0 AND booked_count <= capacity", name="ck_session_booking_capacity"),
+    )
+
+
+class TrainingBooking(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    session_id = db.Column(db.Integer, db.ForeignKey("training_session.id"), nullable=False, index=True)
+    client_id = db.Column(db.Integer, db.ForeignKey("client.id"), nullable=False, index=True)
+    active = db.Column(db.Boolean, nullable=False, default=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(UTC))
+    session = db.relationship("TrainingSession", back_populates="bookings")
+    client = db.relationship("Client")
+
+    __table_args__ = (UniqueConstraint("session_id", "client_id", name="uq_booking_session_client"),)

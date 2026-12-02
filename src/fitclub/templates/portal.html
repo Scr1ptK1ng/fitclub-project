@@ -8,6 +8,7 @@
     <h1>{{ client.full_name }}</h1>
     <p>{{ client.contact }} · Клиент ID #{{ '%04d'|format(client.id) }}</p>
   </div>
+  <a class="primary" href="{{ url_for('web.schedule') }}">Жаттығулар кестесі →</a>
 </div>
 
 {% set current = memberships|first %}

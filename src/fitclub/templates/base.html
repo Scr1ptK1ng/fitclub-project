@@ -24,8 +24,10 @@
       <a class="{% if request.endpoint == 'web.pm_radar' %}active{% endif %}"
          {% if request.endpoint == 'web.pm_radar' %}aria-current="page"{% endif %}
          href="{{ url_for('web.pm_radar') }}"><span>✦</span> AI PM Радар</a>
+      <a class="{% if request.endpoint in ['web.schedule','web.new_training_session'] %}active{% endif %}" href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
       {% else %}
       <a class="active" aria-current="page" href="{{ url_for('web.portal') }}"><span>◎</span> Менің кабинетім</a>
+      <a class="{% if request.endpoint == 'web.schedule' %}active{% endif %}" href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
       {% endif %}
     </nav>
     {% if session.role == 'admin' %}

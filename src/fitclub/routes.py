@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from functools import wraps
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from uuid import uuid4
@@ -11,7 +11,7 @@ from sqlalchemy import func, or_, text
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .models import Client, Membership, Payment, User, db
+from .models import Client, Membership, Payment, TrainingBooking, TrainingSession, User, db
 from .pm_radar import load_pm_radar_context
 
 
@@ -63,6 +63,98 @@ def index():
     if not session.get("user_id"):
         return render_template("home.html")
     return redirect(url_for("web.dashboard") if session.get("role") == "admin" else url_for("web.portal"))
+
+
+@web.get("/schedule")
+def schedule():
+    sessions = TrainingSession.query.filter(TrainingSession.starts_at >= datetime.now()).order_by(TrainingSession.starts_at).limit(50).all()
+    client = None
+    booked_ids = set()
+    if session.get("role") == "client" and session.get("user_id"):
+        user = db.session.get(User, session["user_id"])
+        if user:
+            client = Client.query.filter_by(contact=user.login).first()
+        if client:
+            booked_ids = {item.session_id for item in TrainingBooking.query.filter_by(client_id=client.id, active=True).all()}
+    return render_template("schedule.html", sessions=sessions, booked_ids=booked_ids, client=client)
+
+
+@web.route("/schedule/new", methods=["GET", "POST"])
+@admin_required
+def new_training_session():
+    if request.method == "POST":
+        try:
+            title = request.form.get("title", "").strip()
+            coach = request.form.get("coach", "").strip()
+            starts_at = datetime.fromisoformat(request.form.get("starts_at", ""))
+            duration = int(request.form.get("duration_minutes", ""))
+            capacity = int(request.form.get("capacity", ""))
+            if not title or not coach or starts_at <= datetime.now() or duration <= 0 or capacity <= 0:
+                raise ValueError("invalid session")
+        except ValueError:
+            flash("Атауы, жаттықтырушы, болашақ уақыт, ұзақтығы және орын санын тексеріңіз.", "error")
+            return render_template("training-form.html", values=request.form), 400
+        db.session.add(TrainingSession(title=title, coach=coach, starts_at=starts_at, duration_minutes=duration, capacity=capacity))
+        db.session.commit()
+        flash("Жаттығу кестеге қосылды.", "success")
+        return redirect(url_for("web.schedule"))
+    return render_template("training-form.html", values={})
+
+
+@web.post("/schedule/<int:session_id>/book")
+def book_training(session_id: int):
+    if not session.get("user_id"):
+        return redirect(url_for("web.login"))
+    if session.get("role") != "client":
+        return "Forbidden", 403
+    user = db.session.get(User, session["user_id"])
+    client = Client.query.filter_by(contact=user.login).first_or_404() if user else None
+    training = db.get_or_404(TrainingSession, session_id)
+    if training.starts_at <= datetime.now():
+        flash("Бұл жаттығуға жазылу аяқталды.", "error")
+        return redirect(url_for("web.schedule"))
+    eligible = Membership.query.filter(Membership.client_id == client.id, Membership.starts_on <= training.starts_at.date(), Membership.ends_on >= training.starts_at.date()).filter(db.or_(Membership.unlimited.is_(True), Membership.remaining_visits > 0)).first()
+    if not eligible:
+        flash("Жазылу үшін жаттығу күнінде жарамды абонемент қажет.", "error")
+        return redirect(url_for("web.schedule"))
+    existing = TrainingBooking.query.filter_by(session_id=session_id, client_id=client.id).first()
+    if existing and existing.active:
+        flash("Сіз бұл жаттығуға бұрын жазылдыңыз.", "success")
+        return redirect(url_for("web.schedule"))
+    changed = db.session.query(TrainingSession).filter(TrainingSession.id == session_id, TrainingSession.booked_count < TrainingSession.capacity).update({TrainingSession.booked_count: TrainingSession.booked_count + 1}, synchronize_session=False)
+    if not changed:
+        db.session.rollback()
+        flash("Бос орын қалмады.", "error")
+        return redirect(url_for("web.schedule"))
+    if existing:
+        existing.active = True
+    else:
+        db.session.add(TrainingBooking(session_id=session_id, client_id=client.id))
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        flash("Жазылу қазір орындалмады. Қайталап көріңіз.", "error")
+        return redirect(url_for("web.schedule"))
+    flash("Жаттығуға жазылдыңыз.", "success")
+    return redirect(url_for("web.schedule"))
+
+
+@web.post("/schedule/<int:session_id>/cancel")
+def cancel_training(session_id: int):
+    if not session.get("user_id"):
+        return redirect(url_for("web.login"))
+    if session.get("role") != "client":
+        return "Forbidden", 403
+    user = db.session.get(User, session["user_id"])
+    client = Client.query.filter_by(contact=user.login).first_or_404() if user else None
+    booking = TrainingBooking.query.filter_by(session_id=session_id, client_id=client.id, active=True).first()
+    if booking and booking.session.starts_at > datetime.now():
+        booking.active = False
+        booking.session.booked_count -= 1
+        db.session.commit()
+        flash("Жазылу тоқтатылды.", "success")
+    return redirect(url_for("web.schedule"))
 
 
 @web.route("/login", methods=["GET", "POST"])

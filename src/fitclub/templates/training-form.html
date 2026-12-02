@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Жаттығу қосу · FitClub{% endblock %}
+{% block page_name %}Жаттығу қосу{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">КЕСТЕНІ БАСҚАРУ</span><h1>Жаңа жаттығу</h1></div></div>
+<section class="panel training-form"><form method="post">
+  <div class="field"><label for="title">Атауы</label><input id="title" name="title" maxlength="120" value="{{ values.get('title', '') }}" required></div>
+  <div class="field"><label for="coach">Жаттықтырушы</label><input id="coach" name="coach" maxlength="120" value="{{ values.get('coach', '') }}" required></div>
+  <div class="field"><label for="starts_at">Күні мен уақыты</label><input id="starts_at" name="starts_at" type="datetime-local" value="{{ values.get('starts_at', '') }}" required></div>
+  <div class="field"><label for="duration_minutes">Ұзақтығы (минут)</label><input id="duration_minutes" name="duration_minutes" type="number" min="1" value="{{ values.get('duration_minutes', '60') }}" required></div>
+  <div class="field"><label for="capacity">Орын саны</label><input id="capacity" name="capacity" type="number" min="1" value="{{ values.get('capacity', '12') }}" required></div>
+  <button class="primary" type="submit">Кестеге қосу</button>
+</form></section>
+{% endblock %}

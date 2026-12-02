@@ -7,6 +7,7 @@
     <nav aria-label="Қонақ мәзірі">
       <a href="#about">Клуб туралы</a>
       <a href="#features">Мүмкіндіктер</a>
+      <a href="{{ url_for('web.schedule') }}">Кесте</a>
       <a href="{{ url_for('web.login') }}">Кіру</a>
       <a class="primary" href="{{ url_for('web.register') }}">Тіркелу</a>
     </nav>
@@ -21,12 +22,12 @@
     </div>
     <div class="public-feature-card"><span>FITCLUB</span><strong>Сіздің клубыңыз.<br>Сіздің ырғағыңыз.</strong><div>Абонемент · Жеке кабинет · Қызмет</div></div>
   </section>
-  <section id="about" class="public-section"><span class="eyebrow">КЛУБ ТӘЖІРИБЕСІ</span><h2>Қажетті ақпарат бір жерде</h2><p>Жеке кабинетте абонементтің жарамдылық мерзімін және тіркелген төлемдерді көресіз. Көмек керек болса, клуб әкімшісіне хабарласасыз.</p></section>
+  <section id="about" class="public-section"><span class="eyebrow">КЛУБ ТӘЖІРИБЕСІ</span><h2>Қажетті ақпарат бір жерде</h2><p>Кестені тіркелусіз көріңіз. Жеке кабинетте абонементтің жарамдылық мерзімін және тіркелген төлемдерді қарай аласыз.</p></section>
   <section id="features" class="public-cards" aria-label="FitClub мүмкіндіктері">
-    <article><span>01</span><h3>Абонемент</h3><p>Мерзімі мен қалған келу санын кабинеттен қараңыз.</p></article>
+    <article><span>01</span><h3>Кесте мен жазылу</h3><p>Жаттығуларды ашық көріңіз; жарамды абонементпен орынға жазылыңыз.</p></article>
     <article><span>02</span><h3>Төлем тарихы</h3><p>Клуб тіркеген төлемдердің күйін көріңіз.</p></article>
     <article><span>03</span><h3>Клиент қызметі</h3><p>Әкімші клиент дерегін тез тауып, абонементті рәсімдейді.</p></article>
   </section>
-  <footer class="public-footer"><span>© FitClub</span><span>Жаттығу кестесі мен онлайн жазылу келесі даму кезеңіне жоспарланған.</span></footer>
+  <footer class="public-footer"><span>© FitClub</span><span>Кесте ашық, жазылу үшін жарамды абонемент керек.</span></footer>
 </div>
 {% endblock %}

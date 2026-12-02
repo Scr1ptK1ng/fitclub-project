@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 import os
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
 import click
 from flask import Flask
 from werkzeug.security import generate_password_hash
 
-from .models import Client, Membership, Payment, User, db
+from .models import Client, Membership, Payment, TrainingSession, User, db
 from .routes import web
 
 
@@ -75,6 +75,13 @@ def create_app(test_config: dict | None = None) -> Flask:
                 ))
         if not User.query.filter_by(login="member@fitclub.kz").first():
             db.session.add(User(login="member@fitclub.kz", password_hash=generate_password_hash("MemberDemo2026"), role="client"))
+        if TrainingSession.query.count() == 0:
+            for day_offset, title, coach in [(2, "Йога", "Аружан"), (3, "Күш жаттығуы", "Данияр"), (4, "Стретчинг", "Мадина")]:
+                db.session.add(TrainingSession(
+                    title=title, coach=coach,
+                    starts_at=datetime.combine(today + timedelta(days=day_offset), time(18, 0)),
+                    duration_minutes=60, capacity=12,
+                ))
         db.session.commit()
         click.echo("Demo data added.")
 

@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import tempfile
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from werkzeug.security import generate_password_hash
 
 from fitclub import create_app
-from fitclub.models import Client, Membership, Payment, User, db
+from fitclub.models import Client, Membership, Payment, TrainingBooking, TrainingSession, User, db
 
 
 class FitClubTestCase(unittest.TestCase):
@@ -157,6 +157,37 @@ class FitClubTestCase(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(Payment.query.count(), 1)
             self.assertFalse(hasattr(Payment.query.one(), "card_number"))
+
+    def test_schedule_booking_capacity_and_cancellation(self):
+        starts = datetime.now() + timedelta(days=2)
+        self.assertEqual(self.client.get("/schedule").status_code, 200)
+        self.assertEqual(self.client.get("/schedule/new").status_code, 302)
+        self.login()
+        created = self.client.post("/schedule/new", data={
+            "title": "Йога", "coach": "Аружан", "starts_at": starts.strftime("%Y-%m-%dT%H:%M"),
+            "duration_minutes": "60", "capacity": "1",
+        }, follow_redirects=True)
+        self.assertIn("Йога".encode(), created.data)
+        with self.app.app_context():
+            training_id = TrainingSession.query.one().id
+            person = Client(full_name="Жанар Қали", contact="zhanar@example.kz")
+            db.session.add_all([person, User(login=person.contact, password_hash=generate_password_hash("strong-pass"), role="client")])
+            db.session.flush()
+            db.session.add(Membership(client=person, starts_on=starts.date() - timedelta(days=1), ends_on=starts.date() + timedelta(days=7), unlimited=True))
+            db.session.commit()
+        self.client.post("/logout")
+        self.client.post("/login", data={"login": "zhanar@example.kz", "password": "strong-pass"})
+        self.client.post(f"/schedule/{training_id}/book")
+        self.client.post(f"/schedule/{training_id}/book")
+        with self.app.app_context():
+            self.assertEqual(TrainingSession.query.one().booked_count, 1)
+            self.assertEqual(TrainingBooking.query.filter_by(active=True).count(), 1)
+        self.client.post(f"/schedule/{training_id}/cancel")
+        with self.app.app_context():
+            self.assertEqual(TrainingSession.query.one().booked_count, 0)
+        self.client.post(f"/schedule/{training_id}/book")
+        with self.app.app_context():
+            self.assertEqual(TrainingSession.query.one().booked_count, 1)
 
     def test_upgraded_pages_and_filters_render_cleanly(self):
         self.login()
