@@ -6,19 +6,19 @@
   <title>{% block title %}FitClub{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='club.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='unified.css') }}">
 </head>
-<body class="{% if not session.user_id %}guest{% endif %}">
+{% set auth_screen = request.endpoint in ['web.login', 'web.register'] %}
+<body class="{% if not session.user_id %}guest{% endif %} {% if auth_screen %}auth-page{% elif session.user_id and request.endpoint != 'web.index' %}app-page {{ session.role }}-page{% endif %}">
   <div class="language-switch" aria-label="Интерфейс тілі"><button type="button" data-language="kk">KZ</button><button type="button" data-language="ru">RU</button></div>
-  {% if session.user_id %}
+  {% if session.user_id and not auth_screen and request.endpoint != 'web.index' %}
   <aside class="sidebar">
     <a class="brand" href="{{ url_for('web.index') }}">
       <span class="brand-mark">FC</span>
       <span>FitClub<small>{{ 'Жаттығу кеңістігі' if session.role == 'client' else 'Операциялық жүйе' }}</small></span>
     </a>
-    <nav aria-label="Негізгі мәзір">
-      {% if session.role in ['admin','coach'] %}<a href="{{ url_for('operations.staff') }}">Қызметкерлер кеңістігі</a>{% endif %}
-      {% if session.role in ['admin','manager'] %}<a href="{{ url_for('operations.reports') }}">Клуб көрсеткіштері</a>{% endif %}
-      {% if session.role == 'manager' %}<a href="{{ url_for('operations.audit') }}">Өзгерістер журналы</a>{% endif %}
+    <button class="sidebar-menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false">Мәзір <span aria-hidden="true">☰</span></button>
+    <nav id="site-navigation" aria-label="Негізгі мәзір">
       {% if session.role == 'admin' %}
       <a class="{% if request.endpoint == 'web.dashboard' %}active{% endif %}"
          {% if request.endpoint == 'web.dashboard' %}aria-current="page"{% endif %}
@@ -29,16 +29,14 @@
       <a class="{% if request.endpoint == 'web.pm_radar' %}active{% endif %}"
          {% if request.endpoint == 'web.pm_radar' %}aria-current="page"{% endif %}
          href="{{ url_for('web.pm_radar') }}"><span>✦</span> AI PM Радар</a>
-      <a class="{% if request.endpoint in ['web.schedule','web.new_training_session'] %}active{% endif %}" href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
-      <a class="{% if request.endpoint == 'web.club_help' %}active{% endif %}" href="{{ url_for('web.club_help') }}"><span>?</span> Көмек</a>
       {% elif session.role == 'client' %}
-      <a class="active" aria-current="page" href="{{ url_for('web.portal') }}"><span>◎</span> Менің кабинетім</a>
-      <a class="{% if request.endpoint == 'web.schedule' %}active{% endif %}" href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
-      <a class="{% if request.endpoint == 'web.club_help' %}active{% endif %}" href="{{ url_for('web.club_help') }}"><span>?</span> Көмек</a>
-      {% else %}
-      <a href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
-      <a href="{{ url_for('web.club_help') }}"><span>?</span> Көмек</a>
+      <a class="{% if request.endpoint == 'web.portal' %}active{% endif %}" {% if request.endpoint == 'web.portal' %}aria-current="page"{% endif %} href="{{ url_for('web.portal') }}"><span>◎</span> Менің кабинетім</a>
       {% endif %}
+      <a class="{% if request.endpoint in ['web.schedule','web.new_training_session'] %}active{% endif %}" href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
+      {% if session.role in ['admin','coach'] %}<a class="{% if request.endpoint in ['operations.staff','operations.roster'] %}active{% endif %}" href="{{ url_for('operations.staff') }}"><span>▤</span> Қызметкерлер кеңістігі</a>{% endif %}
+      {% if session.role in ['admin','manager'] %}<a class="{% if request.endpoint == 'operations.reports' %}active{% endif %}" href="{{ url_for('operations.reports') }}"><span>▥</span> Клуб көрсеткіштері</a>{% endif %}
+      {% if session.role == 'manager' %}<a class="{% if request.endpoint == 'operations.audit' %}active{% endif %}" href="{{ url_for('operations.audit') }}"><span>◇</span> Өзгерістер журналы</a>{% endif %}
+      <a class="{% if request.endpoint == 'web.club_help' %}active{% endif %}" href="{{ url_for('web.club_help') }}"><span>?</span> Көмек</a>
     </nav>
     {% if session.role == 'admin' %}
     <div class="premium-badge">
@@ -55,7 +53,7 @@
   </aside>
   {% endif %}
   <div class="page-shell">
-    {% if session.user_id %}
+    {% if session.user_id and not auth_screen and request.endpoint != 'web.index' %}
     <header class="topbar">
       <div>
         <span class="eyebrow">{{ 'МЕНІҢ FITCLUB КЕҢІСТІГІМ' if session.role == 'client' else 'ФИТНЕС-КЛУБТЫ БАСҚАРУ' }}</span>
@@ -81,5 +79,6 @@
     </main>
   </div>
   <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='navigation.js') }}" defer></script>
 </body>
 </html>

@@ -1,3 +1,24 @@
-{% extends 'base.html' %}{% block content %}<h1>Клуб көрсеткіштері</h1><form method="get"><label>Басталуы<input name="start" type="date" value="{{ start }}" required></label><label>Аяқталуы<input name="end" type="date" value="{{ end }}" required></label><button class="primary">Көрсету</button></form>
-<section class="public-cards"><article><h2>Белсенді клиенттер</h2><b>{{ active }}</b></article><article><h2>Топтық қатысу</h2><b>{{ group }}</b></article><article><h2>Еркін келу</h2><b>{{ free }}</b></article><article><h2>Барлық қатысу</h2><b>{{ group + free }}</b></article><article><h2>Төлем жиыны</h2><b>{{ revenue }} ₸</b></article></section>
-<section class="panel"><h2>Күндік түсім</h2>{% for day, amount in daily %}<p>{{ day }} · {{ amount }} ₸</p><meter min="0" max="{{ revenue or 1 }}" value="{{ amount }}">{{ amount }}</meter>{% else %}<p>Дерек жоқ</p>{% endfor %}</section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Клуб көрсеткіштері · FitClub{% endblock %}
+{% block page_name %}Клуб көрсеткіштері{% endblock %}
+{% block content %}
+<div class="workspace-heading"><span class="eyebrow">НАҚТЫ ДЕРЕКТЕР</span><h1>Клуб көрсеткіштері</h1><p>Таңдалған кезеңдегі белсенді клиенттер, келулер және расталған төлемдер.</p></div>
+<section class="panel workspace-panel"><span class="eyebrow">КЕЗЕҢ</span><h2>Уақыт аралығын таңдаңыз</h2>
+  <form method="get" class="workspace-form">
+    <label>Басталуы<input name="start" type="date" value="{{ start }}" required></label>
+    <label>Аяқталуы<input name="end" type="date" value="{{ end }}" required></label>
+    <button class="primary" type="submit">Көрсету →</button>
+  </form>
+</section>
+<section class="workspace-metrics" aria-label="Клубтың негізгі көрсеткіштері">
+  <article><span>Белсенді клиенттер</span><strong>{{ active }}</strong></article>
+  <article><span>Топтық қатысу</span><strong>{{ group }}</strong></article>
+  <article><span>Еркін келу</span><strong>{{ free }}</strong></article>
+  <article><span>Барлық қатысу</span><strong>{{ group + free }}</strong></article>
+  <article><span>Төлем жиыны</span><strong>{{ '{:,.0f}'.format(revenue).replace(',', ' ') }} ₸</strong></article>
+</section>
+<section class="panel workspace-panel"><span class="eyebrow">КҮНДЕЛІК ҚОЗҒАЛЫС</span><h2>Күндік түсім</h2>
+  {% for day, amount in daily %}<div class="revenue-row"><span>{{ day }}</span><meter min="0" max="{{ revenue or 1 }}" value="{{ amount }}" aria-label="{{ day }} күнгі түсім">{{ amount }}</meter><strong>{{ '{:,.0f}'.format(amount).replace(',', ' ') }} ₸</strong></div>
+  {% else %}<p class="workspace-empty">Бұл кезеңде расталған төлем жоқ.</p>{% endfor %}
+</section>
+{% endblock %}

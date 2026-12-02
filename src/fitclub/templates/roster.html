@@ -1,4 +1,14 @@
-{% extends 'base.html' %}{% block content %}<h1>{{ training.title }}</h1><p>{{ training.starts_at }} · {{ training.coach }}</p><section class="panel">
-{% for booking in bookings %}<div class="panel"><b>{{ booking.client.full_name }}</b>
-{% if booking.id in attended %}<p>Қатысты</p>{% else %}<form method="post" action="{{ url_for('operations.attend') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="booking_id" value="{{ booking.id }}"><input type="hidden" name="request_id" value="attendance-{{ booking.id }}"><button class="primary">Қатысуды белгілеу</button></form>{% endif %}
-{% if session.role == 'admin' %}<form method="post" action="{{ url_for('web.cancel_training', session_id=training.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="client_id" value="{{ booking.client_id }}"><button class="secondary-btn">Жазылудан бас тарту</button></form>{% endif %}</div>{% else %}<p>Дерек жоқ</p>{% endfor %}</section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Сабақ қатысушылары · FitClub{% endblock %}
+{% block page_name %}Сабақ қатысушылары{% endblock %}
+{% block content %}
+<div class="workspace-heading"><a class="back-link" href="{{ url_for('operations.staff') }}">← Қызметкерлер кеңістігіне қайту</a><span class="eyebrow">ТОПТЫҚ САБАҚ</span><h1>{{ training.title }}</h1><p>{{ training.starts_at.strftime('%d.%m.%Y · %H:%M') }} · Жаттықтырушы: {{ training.coach }}</p></div>
+<section class="panel workspace-panel"><span class="eyebrow">ҚАТЫСУ</span><h2>Жазылған клиенттер</h2>
+  <div class="workspace-list">
+  {% for booking in bookings %}<div class="workspace-row"><div><b>{{ booking.client.full_name }}</b><span>{{ 'Қатысу тіркелді' if booking.id in attended else 'Қатысу күтілуде' }}</span></div>
+    <div class="workspace-row-actions">{% if booking.id not in attended %}<form method="post" action="{{ url_for('operations.attend') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="booking_id" value="{{ booking.id }}"><input type="hidden" name="request_id" value="attendance-{{ booking.id }}"><button class="primary" type="submit">Қатысуды белгілеу</button></form>{% endif %}
+    {% if session.role == 'admin' %}<form method="post" action="{{ url_for('web.cancel_training', session_id=training.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="client_id" value="{{ booking.client_id }}"><button class="secondary-btn" type="submit">Жазылудан бас тарту</button></form>{% endif %}</div>
+  </div>{% else %}<p class="workspace-empty">Бұл сабаққа әзірге ешкім жазылмады.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

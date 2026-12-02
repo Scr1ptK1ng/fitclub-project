@@ -1,13 +1,40 @@
-{% extends 'base.html' %}{% block content %}
-<h1>Қызметкерлер кеңістігі</h1>
+{% extends "base.html" %}
+{% block title %}Қызметкерлер кеңістігі · FitClub{% endblock %}
+{% block page_name %}Қызметкерлер кеңістігі{% endblock %}
+{% block content %}
+<div class="workspace-heading"><span class="eyebrow">КЛУБТЫҢ КҮНДЕЛІК ЖҰМЫСЫ</span><h1>Қызметкерлер кеңістігі</h1><p>Сынақ өтінімдері, залға келу және топтық сабақтар бір жерде.</p></div>
 {% if session.role == 'admin' %}
-<section class="panel"><h2>Сынақ жаттығуына өтінімдер</h2>{% for item in trial_requests %}<div class="club-class-row"><div><b>{{ item.full_name }}</b><span>{{ item.contact }} · {{ item.direction }}</span></div><span>{{ 'Қаралды' if item.handled else 'Жаңа өтінім' }}</span>{% if not item.handled %}<form method="post" action="{{ url_for('operations.handle_trial', trial_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary-btn">Қаралды деп белгілеу</button></form>{% endif %}</div>{% else %}<p>Әзірге өтінім жоқ.</p>{% endfor %}</section>
-<section class="panel"><h2>Қызметкер қосу</h2><form method="post" action="{{ url_for('operations.create_staff') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<label>Байланыс<input name="login" required></label><label>Құпиясөз<input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
-<select name="role"><option value="coach">Жаттықтырушы</option><option value="manager">Менеджер</option></select><button class="primary">Сақтау</button></form></section>
-<section class="panel"><h2>Броньсыз келу</h2><form method="post" action="{{ url_for('operations.attend') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="request_id" value="{{ new_request_id() }}"><select name="client_id" required>{% for client in clients %}<option value="{{ client.id }}">{{ client.full_name }}</option>{% endfor %}</select><button class="primary">Залға келді</button></form></section>
+<div class="workspace-grid">
+  <section class="panel workspace-panel"><span class="eyebrow">АЛҒАШҚЫ БАЙЛАНЫС</span><h2>Сынақ жаттығуына өтінімдер</h2>
+    <div class="workspace-list">
+    {% for item in trial_requests %}
+      <div class="workspace-row"><div><b>{{ item.full_name }}</b><span>{{ item.contact }} · {{ {'strength':'Күш жаттығуы','yoga':'Йога','boxing':'Бокс','functional':'Функционалдық жаттығу'}.get(item.direction, item.direction) }}</span></div>
+      {% if item.handled %}<span class="badge active">Қаралды</span>{% else %}<form method="post" action="{{ url_for('operations.handle_trial', trial_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary-btn" type="submit">Қаралды деп белгілеу</button></form>{% endif %}</div>
+    {% else %}<p class="workspace-empty">Әзірге өтінім жоқ.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="panel workspace-panel"><span class="eyebrow">КОМАНДА</span><h2>Қызметкер қосу</h2>
+    <form class="workspace-form" method="post" action="{{ url_for('operations.create_staff') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Байланыс<input name="login" autocomplete="username" required></label>
+      <label>Құпиясөз<input name="password" type="password" minlength="12" autocomplete="new-password" required></label>
+      <label>Рөлі<select name="role"><option value="coach">Жаттықтырушы</option><option value="manager">Менеджер</option></select></label>
+      <button class="primary" type="submit">Қосу →</button>
+    </form>
+  </section>
+</div>
+<section class="panel workspace-panel"><span class="eyebrow">ЕРКІН КЕЛУ</span><h2>Броньсыз келуді тіркеу</h2>
+  <form class="workspace-form" method="post" action="{{ url_for('operations.attend') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="request_id" value="{{ new_request_id() }}">
+    <label>Клиент<select name="client_id" required>{% for client in clients %}<option value="{{ client.id }}">{{ client.full_name }}</option>{% endfor %}</select></label>
+    <button class="primary" type="submit">Залға келді →</button>
+  </form>
+</section>
 {% endif %}
-<section class="panel"><h2>Сабақтар</h2>{% for item in trainings %}<p><a href="{{ url_for('operations.roster', training_id=item.id) }}">{{ item.title }} · {{ item.starts_at }} · {{ item.coach }}</a></p>
-{% if session.role == 'admin' %}<form method="post" action="{{ url_for('web.book_training', session_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="client_id" required>{% for client in clients %}<option value="{{ client.id }}">{{ client.full_name }}</option>{% endfor %}</select><button class="secondary-btn">Сабаққа жазу</button></form>{% endif %}
-{% else %}<p>Дерек жоқ</p>{% endfor %}</section>
+<section class="panel workspace-panel"><span class="eyebrow">ЖАРИЯЛАНҒАН КЕСТЕ</span><h2>Сабақтар</h2>
+  <div class="workspace-list">
+  {% for item in trainings %}
+    <div class="workspace-row"><div><a href="{{ url_for('operations.roster', training_id=item.id) }}"><b>{{ item.title }} ↗</b></a><span>{{ item.starts_at.strftime('%d.%m.%Y · %H:%M') }} · {{ item.coach }} · {{ item.booked_count }}/{{ item.capacity }} орын</span></div>
+    {% if session.role == 'admin' %}<form method="post" action="{{ url_for('web.book_training', session_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="client_id" aria-label="Клиент" required>{% for client in clients %}<option value="{{ client.id }}">{{ client.full_name }}</option>{% endfor %}</select><button class="secondary-btn" type="submit">Сабаққа жазу</button></form>{% endif %}</div>
+  {% else %}<p class="workspace-empty">Сабақтар әлі жарияланбады.</p>{% endfor %}
+  </div>
+</section>
 {% endblock %}

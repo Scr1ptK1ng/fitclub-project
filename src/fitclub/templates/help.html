@@ -2,6 +2,7 @@
 {% block title %}FitClub · Көмек{% endblock %}
 {% block page_name %}Клуб көмегі{% endblock %}
 {% block content %}
+{% if not session.user_id %}<header class="club-nav"><a class="club-logo" href="{{ url_for('web.index') }}"><span>F<span>·</span>C</span><b>FitClub</b></a><nav aria-label="Қонақ мәзірі"><a href="{{ url_for('web.index') }}">Басты бет</a><a href="{{ url_for('web.schedule') }}">Кесте</a></nav><div class="club-nav-actions"><a href="{{ url_for('web.login') }}">Кіру</a><a class="club-nav-cta" href="{{ url_for('web.register') }}">Тіркелу</a></div></header>{% endif %}
 <section class="assistant-page">
   <a href="{{ url_for('web.index') }}" class="ghost-action">← Басты бет</a>
   <span class="eyebrow">ЖЕРГІЛІКТІ AI КӨМЕКШІСІ</span>

@@ -1,1 +1,15 @@
-{% extends 'base.html' %}{% block content %}<h1>Өзгерістер журналы</h1><form method="get"><label>Жазба нөмірі<input type="number" name="entity_id" min="1"></label><button class="primary">Іздеу</button></form><section class="panel"><table><thead><tr><th>Уақыт</th><th>Автор</th><th>Нысан</th><th>Жазба нөмірі</th><th>Әрекет</th></tr></thead><tbody>{% for item in events %}<tr><td>{{ item.created_at }}</td><td>{{ item.actor_id or 'Жүйе' }}</td><td>{{ item.entity }}</td><td>{{ item.entity_id }}</td><td>{{ item.action }}</td></tr>{% endfor %}</tbody></table></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Өзгерістер журналы · FitClub{% endblock %}
+{% block page_name %}Өзгерістер журналы{% endblock %}
+{% block content %}
+<div class="workspace-heading"><span class="eyebrow">АУДИТ</span><h1>Өзгерістер журналы</h1><p>Клуб жүйесіндегі әрекеттерді уақыт пен жазба бойынша қадағалау.</p></div>
+<section class="panel workspace-panel"><span class="eyebrow">ІЗДЕУ</span><h2>Жазба нөмірі бойынша сүзу</h2>
+  <form method="get" class="workspace-form"><label>Жазба нөмірі<input type="number" name="entity_id" min="1" value="{{ request.args.get('entity_id', '') }}"></label><button class="primary" type="submit">Іздеу →</button></form>
+</section>
+<section class="panel workspace-table-wrap" aria-label="Аудит жазбалары">
+  <table class="workspace-table"><thead><tr><th>Уақыт</th><th>Автор</th><th>Нысан</th><th>Жазба нөмірі</th><th>Әрекет</th></tr></thead><tbody>
+  {% for item in events %}<tr><td>{{ item.created_at.strftime('%d.%m.%Y · %H:%M') }}</td><td>{{ item.actor_id or 'Жүйе' }}</td><td>{{ item.entity }}</td><td>{{ item.entity_id }}</td><td>{{ item.action }}</td></tr>
+  {% else %}<tr><td colspan="5">Сәйкес жазба табылмады.</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endblock %}

@@ -150,6 +150,15 @@ def test_coach_ownership_attendance_and_report(app):
     assert client.post("/clients/new").status_code == 403
 
 
+def test_navigation_only_shows_authorized_audit(app):
+    browser = app.test_client()
+    login(browser, "admin")
+    assert 'href="/audit"' not in browser.get("/dashboard").get_data(as_text=True)
+    browser.post("/logout")
+    login(browser, "manager")
+    assert 'href="/audit"' in browser.get("/reports").get_data(as_text=True)
+
+
 def test_csrf_and_rate_limit(tmp_path):
     app = create_app({"TESTING": True, "WTF_CSRF_ENABLED": True, "RATELIMIT_ENABLED": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///" + (tmp_path / "secure.db").as_posix()})
     with app.app_context():
