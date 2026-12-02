@@ -145,9 +145,9 @@ def book_training(session_id: int):
     if training.starts_at <= datetime.now():
         flash("Бұл жаттығуға жазылу аяқталды.", "error")
         return redirect(url_for("web.schedule"))
-    eligible = Membership.query.filter(Membership.client_id == client.id, Membership.starts_on <= training.starts_at.date(), Membership.ends_on >= training.starts_at.date()).filter(db.or_(Membership.unlimited.is_(True), Membership.remaining_visits > 0)).first()
+    eligible = Membership.query.join(Payment).filter(Membership.client_id == client.id, Membership.starts_on <= training.starts_at.date(), Membership.ends_on >= training.starts_at.date(), Payment.status == "paid").filter(db.or_(Membership.unlimited.is_(True), Membership.remaining_visits > 0)).first()
     if not eligible:
-        flash("Жазылу үшін жаттығу күнінде жарамды абонемент қажет.", "error")
+        flash("Жазылу үшін жаттығу күнінде жарамды, төленген абонемент қажет.", "error")
         return redirect(url_for("web.schedule"))
     existing = TrainingBooking.query.filter_by(session_id=session_id, client_id=client.id).first()
     if existing and existing.active:

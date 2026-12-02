@@ -58,6 +58,26 @@ def test_free_visit_once_and_exhaustion(app):
         assert Attendance.query.count() == 1
 
 
+def test_booking_requires_paid_membership(app):
+    with app.app_context():
+        training = TrainingSession(title="Йога", coach="Тест", starts_at=datetime.now() + timedelta(days=1), capacity=1, duration_minutes=60)
+        membership = Membership(client_id=1, starts_on=date.today(), ends_on=date.today() + timedelta(days=2), unlimited=True)
+        db.session.add_all([training, membership])
+        db.session.commit()
+        training_id = training.id
+        membership_id = membership.id
+    client = app.test_client()
+    login(client, "client")
+    client.post(f"/schedule/{training_id}/book")
+    with app.app_context():
+        assert TrainingBooking.query.count() == 0
+        db.session.add(Payment(membership_id=membership_id, amount=18000, status="paid", external_reference="TEST", request_id="payment-one"))
+        db.session.commit()
+    client.post(f"/schedule/{training_id}/book")
+    with app.app_context():
+        assert TrainingBooking.query.count() == 1
+
+
 def test_coach_ownership_attendance_and_report(app):
     with app.app_context():
         coach = User.query.filter_by(role="coach").one()
