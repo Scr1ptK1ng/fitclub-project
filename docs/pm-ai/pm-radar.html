@@ -1847,6 +1847,36 @@ form.card select {
 }
 
 /* --- Guest Auth Pages --- */
+.public-home { min-height: 100vh; background: #f3f6f9; }
+.public-nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1300px; margin: auto; padding: 25px 5%; }
+.public-nav nav { display: flex; align-items: center; gap: 25px; }
+.public-hero { min-height: 610px; display: grid; grid-template-columns: 1.2fr .8fr; align-items: center; gap: 8%; max-width: 1300px; margin: auto; padding: 70px 5%; }
+.public-hero h1 { font-size: clamp(3rem, 5vw, 5.5rem); line-height: 1.08; letter-spacing: -.055em; margin: 24px 0; }
+.public-hero h1 em { color: var(--teal-dark); font-style: normal; }
+.public-hero p { max-width: 620px; color: var(--muted); line-height: 1.8; }
+.public-hero .hero-actions { display: flex; flex-wrap: wrap; gap: 16px; margin: 35px 0 20px; }
+.public-hero .ghost-action { color: var(--ink); border-color: var(--line); }
+.public-hero .public-note { font-size: .85rem; }
+.public-feature-card { min-height: 400px; border-radius: 30px; background: radial-gradient(circle at 80% 15%, #267e76, transparent 40%), linear-gradient(145deg,#091825,#15384b); color: white; padding: 45px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 30px 70px #09182530; }
+.public-feature-card span { color: var(--gold); letter-spacing: .3em; }
+.public-feature-card strong { font-size: clamp(2rem, 3vw, 3rem); line-height: 1.2; }
+.public-feature-card div { color: #cbd9de; }
+.public-section { max-width: 1050px; margin: 0 auto; padding: 50px 5%; }
+.public-section h2 { font-size: 2.2rem; margin-bottom: 12px; }
+.public-section p { color: var(--muted); line-height: 1.8; }
+.public-cards { max-width: 1300px; margin: auto; padding: 20px 5% 90px; display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+.public-cards article { background: white; padding: 30px; border: 1px solid var(--line); border-radius: 22px; }
+.public-cards article span { color: var(--teal-dark); font-weight: 800; }
+.public-cards article h3 { margin: 18px 0 8px; }
+.public-cards article p { color: var(--muted); line-height: 1.6; }
+.public-footer { border-top: 1px solid var(--line); padding: 25px 5%; display: flex; justify-content: space-between; gap: 20px; color: var(--muted); }
+.training-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 18px; }
+.guest .schedule-content { max-width: 1300px; margin: auto; padding: 45px 5% 90px; }
+.training-card { padding: 28px; }
+.training-card h2 { margin: 14px 0; }
+.training-card p { color: var(--muted); }
+.training-form { max-width: 650px; padding: 30px; }
+@media (max-width: 760px) { .public-nav { align-items: flex-start; flex-direction: column; } .public-nav nav { flex-wrap: wrap; gap: 14px; } .public-hero { grid-template-columns: 1fr; padding-top: 30px; } .public-feature-card { min-height: 300px; } .public-cards { grid-template-columns: 1fr; } .public-footer { flex-direction: column; } }
 .guest .page-shell {
   margin: 0;
 }
@@ -2853,6 +2883,13 @@ form.card select {
     grid-template-columns: 1fr;
   }
 }
+.assistant-page{max-width:760px;margin:4rem auto;padding:2rem;border:1px solid rgba(255,255,255,.12);border-radius:24px;background:rgba(255,255,255,.04)}
+.assistant-page h1{font-size:clamp(2rem,4vw,3rem);margin:.6rem 0}
+.assistant-form{display:grid;gap:.75rem;margin:2rem 0}
+.assistant-form input{width:100%;padding:1rem;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#15191d;color:#fff;font:inherit}
+.assistant-form button{justify-self:start;border:0;cursor:pointer}
+.assistant-answer{margin-top:1.5rem;padding:1.5rem;border-radius:16px;background:rgba(163,219,95,.1);border:1px solid rgba(163,219,95,.3)}
+.language-switch{position:fixed;right:1rem;bottom:1rem;z-index:20;display:flex;gap:.25rem;background:#141c18;border:1px solid #65805b;border-radius:999px;padding:.25rem}.language-switch button{background:transparent;color:#eee;border:0;border-radius:999px;padding:.4rem .65rem;cursor:pointer}.language-switch button[aria-pressed=true]{background:#b8e27f;color:#142016}
 
     .standalone-shell { max-width: 1320px; margin: 0 auto; padding: 28px 22px 48px; }
     .standalone-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
@@ -2885,18 +2922,18 @@ form.card select {
     
     
     <div class="radar-banner-card">
-      <small>АҒЫМДАҒЫ КЕСІНДІ · 2026-11-26</small>
+      <small>АҒЫМДАҒЫ КЕСІНДІ · 2026-12-03</small>
       <div>
         <span class="rag-pill rag-RED">
           <span aria-hidden="true">◆</span>
           Бағдаршам: ҚЫЗЫЛ (RED)
         </span>
       </div>
-      <b>13-апта Live срезі (2026-11-26)</b>
+      <b>13-апта Live срезі (2026-12-03)</b>
       <div class="meta-row">
-        <span>Жабылды: <strong class="tabular-num">10</strong></span>
-        <span>Ашық: <strong class="tabular-num">26</strong></span>
-        <span>I2 кешігу: <strong class="tabular-num">1 күн</strong></span>
+        <span>Жабылды: <strong class="tabular-num">24</strong></span>
+        <span>Ашық: <strong class="tabular-num">12</strong></span>
+        <span>I2 кешігу: <strong class="tabular-num">8 күн</strong></span>
       </div>
     </div>
     
@@ -2949,7 +2986,7 @@ form.card select {
           <section class="radar-kpi-grid">
             <article class="radar-kpi">
               <span>Жабылған тапсырма (Throughput)</span>
-              <strong>10 / 36</strong>
+              <strong>24 / 36</strong>
               <small>Нақты репозиторий кесіндісі</small>
             </article>
             <article class="radar-kpi">
@@ -2963,13 +3000,13 @@ form.card select {
             </article>
             <article class="radar-kpi">
               <span>Ашық MVP P1 / Максималды жас</span>
-              <strong>9 · 70.5 к</strong>
+              <strong>2 · 77.4 к</strong>
               <small>I2 межесі: 2026-11-25</small>
             </article>
             <article class="radar-kpi">
               <span>Трекер ауытқуы / Дербес деректер сүзгісі</span>
-              <strong>5 · 0</strong>
-              <small>Тексерілген өрістер: 44</small>
+              <strong>0 · 0</strong>
+              <small>Тексерілген өрістер: 105</small>
             </article>
           </section>
 
@@ -2987,11 +3024,7 @@ form.card select {
               </div>
               <ul class="radar-reason-list">
                 
-                <li>I2 межесінің жоспарлы күні (2026-11-25) 1 күн бұрын өтті, бірақ 9 MVP P1 тарихы әлі ашық (ең ескісі — 70.4 күн).</li>
-                
-                <li>ЛЗ11 postmortem қорытындысы бойынша ашылған 2 инженерлік әрекет (#34, #35) 15.3 күн бойы жабылмаған.</li>
-                
-                <li>Трекер гигиенасы ауытқуы: 5 тапсырманың (#1, #11, #13, #14, #33) артефактісі docs/ ішінде бар, бірақ GitHub Issues-те әлі open күйінде тұр.</li>
+                <li>I2 межесінің жоспарлы күні (2026-11-25) 8 күн бұрын өтті, бірақ 2 MVP P1 тарихы әлі ашық (ең ескісі — 77.4 күн).</li>
                 
               </ul>
             </article>
@@ -3005,11 +3038,7 @@ form.card select {
               </div>
               <ul class="radar-action-list">
                 
-                <li>Айдос пен Әділбек #34, #35 (startup кезіндегі ДҚ дайындығын тексеру және релиз чек-листін толықтыру) тапсырмаларын I3 алдында жабуы тиіс.</li>
-                
-                <li>Ануар #1, #11, #13, #14, #33 карточкаларына main веткасындағы дайын құжат сілтемелерін тіркеп, DoD бойынша ресми түрде жабады.</li>
-                
-                <li>Демеушімен (оқытушымен) ЛЗ5 мазмұнды өзгерту ережесі бойынша ашық 9 MVP P1 тарихының қайсысы 16.12.2026 (M3) демонстрациясына кіретінін және қайсысы кейінгі релизге жылжитынын бекіту.</li>
+                <li>Демеушімен (оқытушымен) ЛЗ5 мазмұнды өзгерту ережесі бойынша ашық 2 MVP P1 тарихының қайсысы 16.12.2026 (M3) демонстрациясына кіретінін және қайсысы кейінгі релизге жылжитынын бекіту.</li>
                 
               </ul>
             </article>
@@ -3021,7 +3050,7 @@ form.card select {
                 <span class="eyebrow">AGE &amp; BLOCKER RADAR</span>
                 <h2>Тәуекел, ескіру және трекер гигиенасы кестесі</h2>
               </div>
-              <span class="period-chip tabular-num">16 жазба</span>
+              <span class="period-chip tabular-num">2 жазба</span>
             </div>
 
             
@@ -3029,7 +3058,7 @@ form.card select {
             <div tabindex="0" role="region" aria-labelledby="radar-caption-week-13" class="radar-table-wrapper">
               <table class="radar-table" id="radar-table-week-13">
                 <caption id="radar-caption-week-13" class="radar-caption">
-                  13-апта Live срезі (2026-11-26) бойынша ашық және бақылауды қажет ететін GitHub тапсырмалары (баған тақырыбын басып сұрыптаңыз)
+                  13-апта Live срезі (2026-12-03) бойынша ашық және бақылауды қажет ететін GitHub тапсырмалары (баған тақырыбын басып сұрыптаңыз)
                 </caption>
                 <thead>
                   <tr>
@@ -3061,112 +3090,17 @@ form.card select {
                   
                   
                   <tr>
-                    <th scope="row" data-value="7">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/7" target="_blank" rel="noopener noreferrer">#7</a>
-                    </th>
-                    <td>[US-07] Сабақ кестесін жасау</td>
-                    <td><span class="badge pending">MVP P1 (epic:E4)</span></td>
-                    <td data-value="70.4">
-                      <div class="age-meter">
-                        <div class="age-bar crit">
-                          <span style="width: 94%"></span>
-                        </div>
-                        <span>70.4 к</span>
-                      </div>
-                    </td>
-                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
                     <th scope="row" data-value="8">
                       <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/8" target="_blank" rel="noopener noreferrer">#8</a>
                     </th>
                     <td>[US-08] Клиентті сабаққа жазу</td>
                     <td><span class="badge pending">MVP P1 (epic:E4)</span></td>
-                    <td data-value="70.4">
+                    <td data-value="77.4">
                       <div class="age-meter">
                         <div class="age-bar crit">
-                          <span style="width: 94%"></span>
+                          <span style="width: 100%"></span>
                         </div>
-                        <span>70.4 к</span>
-                      </div>
-                    </td>
-                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="9">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/9" target="_blank" rel="noopener noreferrer">#9</a>
-                    </th>
-                    <td>[US-11] Қатысуды белгілеу</td>
-                    <td><span class="badge pending">MVP P1 (epic:E5)</span></td>
-                    <td data-value="70.4">
-                      <div class="age-meter">
-                        <div class="age-bar crit">
-                          <span style="width: 94%"></span>
-                        </div>
-                        <span>70.4 к</span>
-                      </div>
-                    </td>
-                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="23">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/23" target="_blank" rel="noopener noreferrer">#23</a>
-                    </th>
-                    <td>[US-09] Жазылудан бас тарту</td>
-                    <td><span class="badge pending">MVP P1 (epic:E4)</span></td>
-                    <td data-value="56.5">
-                      <div class="age-meter">
-                        <div class="age-bar crit">
-                          <span style="width: 75%"></span>
-                        </div>
-                        <span>56.5 к</span>
-                      </div>
-                    </td>
-                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="24">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/24" target="_blank" rel="noopener noreferrer">#24</a>
-                    </th>
-                    <td>[US-10] Жаттықтырушы тізімі</td>
-                    <td><span class="badge pending">MVP P1 (epic:E5)</span></td>
-                    <td data-value="56.5">
-                      <div class="age-meter">
-                        <div class="age-bar crit">
-                          <span style="width: 75%"></span>
-                        </div>
-                        <span>56.5 к</span>
-                      </div>
-                    </td>
-                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="25">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/25" target="_blank" rel="noopener noreferrer">#25</a>
-                    </th>
-                    <td>[US-12] Базалық көрсеткіштер</td>
-                    <td><span class="badge pending">MVP P1 (epic:E6)</span></td>
-                    <td data-value="56.5">
-                      <div class="age-meter">
-                        <div class="age-bar crit">
-                          <span style="width: 75%"></span>
-                        </div>
-                        <span>56.5 к</span>
+                        <span>77.4 к</span>
                       </div>
                     </td>
                     <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
@@ -3180,186 +3114,15 @@ form.card select {
                     </th>
                     <td>[US-13] Қазақ және орыс тілі</td>
                     <td><span class="badge pending">MVP P1 (epic:E1)</span></td>
-                    <td data-value="56.5">
+                    <td data-value="63.5">
                       <div class="age-meter">
                         <div class="age-bar crit">
-                          <span style="width: 75%"></span>
+                          <span style="width: 85%"></span>
                         </div>
-                        <span>56.5 к</span>
+                        <span>63.5 к</span>
                       </div>
                     </td>
                     <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="27">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/27" target="_blank" rel="noopener noreferrer">#27</a>
-                    </th>
-                    <td>[US-14] Өзгерістер журналын қарау</td>
-                    <td><span class="badge pending">MVP P1 (epic:E6)</span></td>
-                    <td data-value="56.5">
-                      <div class="age-meter">
-                        <div class="age-bar crit">
-                          <span style="width: 75%"></span>
-                        </div>
-                        <span>56.5 к</span>
-                      </div>
-                    </td>
-                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="32">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/32" target="_blank" rel="noopener noreferrer">#32</a>
-                    </th>
-                    <td>[US-19] Броньсыз еркін келуді тіркеу</td>
-                    <td><span class="badge pending">MVP P1 (epic:E5)</span></td>
-                    <td data-value="56.5">
-                      <div class="age-meter">
-                        <div class="age-bar crit">
-                          <span style="width: 75%"></span>
-                        </div>
-                        <span>56.5 к</span>
-                      </div>
-                    </td>
-                    <td>M3 (16.12.2026) көлемінде қалдыру не жылжыту</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="34">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/34" target="_blank" rel="noopener noreferrer">#34</a>
-                    </th>
-                    <td>LZ11: дерекқор дайындығын startup кезінде автоматты тексеру</td>
-                    <td><span class="badge pending">ЛЗ11 Ops әрекеті</span></td>
-                    <td data-value="15.3">
-                      <div class="age-meter">
-                        <div class="age-bar warn">
-                          <span style="width: 20%"></span>
-                        </div>
-                        <span>15.3 к</span>
-                      </div>
-                    </td>
-                    <td>I3 релизіне дейін postmortem әрекетін жабу</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="35">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/35" target="_blank" rel="noopener noreferrer">#35</a>
-                    </th>
-                    <td>LZ11: релиз чек-листіне init-db және health қадамдарын қосу</td>
-                    <td><span class="badge pending">ЛЗ11 Ops әрекеті</span></td>
-                    <td data-value="15.3">
-                      <div class="age-meter">
-                        <div class="age-bar warn">
-                          <span style="width: 20%"></span>
-                        </div>
-                        <span>15.3 к</span>
-                      </div>
-                    </td>
-                    <td>I3 релизіне дейін postmortem әрекетін жабу</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="1">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/1" target="_blank" rel="noopener noreferrer">#1</a>
-                    </th>
-                    <td>FitClub жүйесінің негізгі талаптарын жазу</td>
-                    <td><span class="badge neutral">Трекер гигиенасы</span></td>
-                    <td data-value="70.5">
-                      <div class="age-meter">
-                        <div class="age-bar crit">
-                          <span style="width: 94%"></span>
-                        </div>
-                        <span>70.5 к</span>
-                      </div>
-                    </td>
-                    <td>Дайын құжат сілтемесін тіркеп жабу (docs/requirements/backlog.md)</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="11">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/11" target="_blank" rel="noopener noreferrer">#11</a>
-                    </th>
-                    <td>Жүйенің негізгі пайдаланушы рөлдерін анықтау</td>
-                    <td><span class="badge neutral">Трекер гигиенасы</span></td>
-                    <td data-value="70.4">
-                      <div class="age-meter">
-                        <div class="age-bar crit">
-                          <span style="width: 94%"></span>
-                        </div>
-                        <span>70.4 к</span>
-                      </div>
-                    </td>
-                    <td>Дайын құжат сілтемесін тіркеп жабу (docs/requirements/stakeholders.md)</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="13">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/13" target="_blank" rel="noopener noreferrer">#13</a>
-                    </th>
-                    <td>ADR-001: жеткізу моделін таңдау</td>
-                    <td><span class="badge neutral">Трекер гигиенасы</span></td>
-                    <td data-value="70.4">
-                      <div class="age-meter">
-                        <div class="age-bar crit">
-                          <span style="width: 94%"></span>
-                        </div>
-                        <span>70.4 к</span>
-                      </div>
-                    </td>
-                    <td>Дайын құжат сілтемесін тіркеп жабу (docs/adr/0001-model-postavki.md)</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="14">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/14" target="_blank" rel="noopener noreferrer">#14</a>
-                    </th>
-                    <td>FitClub жобасының тәуекелдерін анықтау</td>
-                    <td><span class="badge neutral">Трекер гигиенасы</span></td>
-                    <td data-value="70.4">
-                      <div class="age-meter">
-                        <div class="age-bar crit">
-                          <span style="width: 94%"></span>
-                        </div>
-                        <span>70.4 к</span>
-                      </div>
-                    </td>
-                    <td>Дайын құжат сілтемесін тіркеп жабу (docs/security/raid-log.md)</td>
-                  </tr>
-                  
-                  
-                  
-                  <tr>
-                    <th scope="row" data-value="33">
-                      <a href="https://github.com/Scr1ptK1ng/fitclub-project/issues/33" target="_blank" rel="noopener noreferrer">#33</a>
-                    </th>
-                    <td>ЛЗ9 — FitClub Flow Board · екі спринт аяқталды</td>
-                    <td><span class="badge neutral">Трекер гигиенасы</span></td>
-                    <td data-value="28.6">
-                      <div class="age-meter">
-                        <div class="age-bar warn">
-                          <span style="width: 38%"></span>
-                        </div>
-                        <span>28.6 к</span>
-                      </div>
-                    </td>
-                    <td>Дайын құжат сілтемесін тіркеп жабу (docs/flow/two-sprint-report.md)</td>
                   </tr>
                   
                 </tbody>
@@ -3582,29 +3345,34 @@ form.card select {
                 <pre>{
   &#34;repository&#34;: &#34;Scr1ptK1ng/fitclub-project&#34;,
   &#34;period&#34;: &#34;week-13&#34;,
-  &#34;window_label&#34;: &#34;13-апта Live срезі (2026-11-26)&#34;,
-  &#34;snapshot_date&#34;: &#34;2026-11-26&#34;,
+  &#34;window_label&#34;: &#34;13-апта Live срезі (2026-12-03)&#34;,
+  &#34;snapshot_date&#34;: &#34;2026-12-03&#34;,
   &#34;execution_mode&#34;: &#34;live_repository_snapshot&#34;,
   &#34;rag_status&#34;: &#34;RED&#34;,
   &#34;rag_label_kk&#34;: &#34;ҚЫЗЫЛ&#34;,
   &#34;rag_reasons&#34;: [
-    &#34;I2 межесінің жоспарлы күні (2026-11-25) 1 күн бұрын өтті, бірақ 9 MVP P1 тарихы әлі ашық (ең ескісі — 70.4 күн).&#34;,
-    &#34;ЛЗ11 postmortem қорытындысы бойынша ашылған 2 инженерлік әрекет (#34, #35) 15.3 күн бойы жабылмаған.&#34;,
-    &#34;Трекер гигиенасы ауытқуы: 5 тапсырманың (#1, #11, #13, #14, #33) артефактісі docs/ ішінде бар, бірақ GitHub Issues-те әлі open күйінде тұр.&#34;
+    &#34;I2 межесінің жоспарлы күні (2026-11-25) 8 күн бұрын өтті, бірақ 2 MVP P1 тарихы әлі ашық (ең ескісі — 77.4 күн).&#34;
   ],
   &#34;metrics&#34;: {
     &#34;total_issues_in_scope&#34;: 36,
-    &#34;closed_count&#34;: 10,
-    &#34;open_count&#34;: 26,
+    &#34;closed_count&#34;: 24,
+    &#34;open_count&#34;: 12,
     &#34;cycle_time_avg_hours&#34;: null,
     &#34;cycle_time_p85_hours&#34;: null,
     &#34;wip_limit&#34;: 1,
     &#34;max_concurrent_wip&#34;: 0,
-    &#34;max_open_age_days&#34;: 70.5,
+    &#34;max_open_age_days&#34;: 77.4,
     &#34;i2_milestone_due&#34;: &#34;2026-11-25&#34;,
-    &#34;i2_overdue_days&#34;: 1
+    &#34;i2_overdue_days&#34;: 8
   },
   &#34;closed_issues&#34;: [
+    {
+      &#34;number&#34;: 1,
+      &#34;title&#34;: &#34;FitClub жүйесінің негізгі талаптарын жазу&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/1&#34;
+    },
     {
       &#34;number&#34;: 2,
       &#34;title&#34;: &#34;[US-02] Клиентті тіркеу&#34;,
@@ -3641,6 +3409,20 @@ form.card select {
       &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/6&#34;
     },
     {
+      &#34;number&#34;: 7,
+      &#34;title&#34;: &#34;[US-07] Сабақ кестесін жасау&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/7&#34;
+    },
+    {
+      &#34;number&#34;: 9,
+      &#34;title&#34;: &#34;[US-11] Қатысуды белгілеу&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/9&#34;
+    },
+    {
       &#34;number&#34;: 10,
       &#34;title&#34;: &#34;Тестілеудің бастапқы сценарийлерін дайындау&#34;,
       &#34;closed_at&#34;: &#34;2026-10-29&#34;,
@@ -3648,11 +3430,32 @@ form.card select {
       &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/10&#34;
     },
     {
+      &#34;number&#34;: 11,
+      &#34;title&#34;: &#34;Жүйенің негізгі пайдаланушы рөлдерін анықтау&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/11&#34;
+    },
+    {
       &#34;number&#34;: 12,
       &#34;title&#34;: &#34;Тапсырыс берушінің талаптарын нақтылау&#34;,
       &#34;closed_at&#34;: &#34;2026-10-29&#34;,
       &#34;cycle_time_hours&#34;: null,
       &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/12&#34;
+    },
+    {
+      &#34;number&#34;: 13,
+      &#34;title&#34;: &#34;ADR-001: жеткізу моделін таңдау&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/13&#34;
+    },
+    {
+      &#34;number&#34;: 14,
+      &#34;title&#34;: &#34;FitClub жобасының тәуекелдерін анықтау&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/14&#34;
     },
     {
       &#34;number&#34;: 15,
@@ -3669,6 +3472,62 @@ form.card select {
       &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/22&#34;
     },
     {
+      &#34;number&#34;: 23,
+      &#34;title&#34;: &#34;[US-09] Жазылудан бас тарту&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/23&#34;
+    },
+    {
+      &#34;number&#34;: 24,
+      &#34;title&#34;: &#34;[US-10] Жаттықтырушы тізімі&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/24&#34;
+    },
+    {
+      &#34;number&#34;: 25,
+      &#34;title&#34;: &#34;[US-12] Базалық көрсеткіштер&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/25&#34;
+    },
+    {
+      &#34;number&#34;: 27,
+      &#34;title&#34;: &#34;[US-14] Өзгерістер журналын қарау&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/27&#34;
+    },
+    {
+      &#34;number&#34;: 32,
+      &#34;title&#34;: &#34;[US-19] Броньсыз еркін келуді тіркеу&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/32&#34;
+    },
+    {
+      &#34;number&#34;: 33,
+      &#34;title&#34;: &#34;ЛЗ9 — FitClub Flow Board · екі спринт аяқталды&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/33&#34;
+    },
+    {
+      &#34;number&#34;: 34,
+      &#34;title&#34;: &#34;LZ11: дерекқор дайындығын startup кезінде автоматты тексеру&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/34&#34;
+    },
+    {
+      &#34;number&#34;: 35,
+      &#34;title&#34;: &#34;LZ11: релиз чек-листіне init-db және health қадамдарын қосу&#34;,
+      &#34;closed_at&#34;: &#34;2026-12-02&#34;,
+      &#34;cycle_time_hours&#34;: null,
+      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/35&#34;
+    },
+    {
       &#34;number&#34;: 36,
       &#34;title&#34;: &#34;LZ11: Uptime Kuma health мониторингі және recovery retest&#34;,
       &#34;closed_at&#34;: &#34;2026-11-11&#34;,
@@ -3680,125 +3539,22 @@ form.card select {
   &#34;blocked_items&#34;: [],
   &#34;aging_mvp_p1&#34;: [
     {
-      &#34;number&#34;: 7,
-      &#34;title&#34;: &#34;[US-07] Сабақ кестесін жасау&#34;,
-      &#34;age_days&#34;: 70.4,
-      &#34;epic&#34;: &#34;epic:E4&#34;,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/7&#34;
-    },
-    {
       &#34;number&#34;: 8,
       &#34;title&#34;: &#34;[US-08] Клиентті сабаққа жазу&#34;,
-      &#34;age_days&#34;: 70.4,
+      &#34;age_days&#34;: 77.4,
       &#34;epic&#34;: &#34;epic:E4&#34;,
       &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/8&#34;
     },
     {
-      &#34;number&#34;: 9,
-      &#34;title&#34;: &#34;[US-11] Қатысуды белгілеу&#34;,
-      &#34;age_days&#34;: 70.4,
-      &#34;epic&#34;: &#34;epic:E5&#34;,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/9&#34;
-    },
-    {
-      &#34;number&#34;: 23,
-      &#34;title&#34;: &#34;[US-09] Жазылудан бас тарту&#34;,
-      &#34;age_days&#34;: 56.5,
-      &#34;epic&#34;: &#34;epic:E4&#34;,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/23&#34;
-    },
-    {
-      &#34;number&#34;: 24,
-      &#34;title&#34;: &#34;[US-10] Жаттықтырушы тізімі&#34;,
-      &#34;age_days&#34;: 56.5,
-      &#34;epic&#34;: &#34;epic:E5&#34;,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/24&#34;
-    },
-    {
-      &#34;number&#34;: 25,
-      &#34;title&#34;: &#34;[US-12] Базалық көрсеткіштер&#34;,
-      &#34;age_days&#34;: 56.5,
-      &#34;epic&#34;: &#34;epic:E6&#34;,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/25&#34;
-    },
-    {
       &#34;number&#34;: 26,
       &#34;title&#34;: &#34;[US-13] Қазақ және орыс тілі&#34;,
-      &#34;age_days&#34;: 56.5,
+      &#34;age_days&#34;: 63.5,
       &#34;epic&#34;: &#34;epic:E1&#34;,
       &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/26&#34;
-    },
-    {
-      &#34;number&#34;: 27,
-      &#34;title&#34;: &#34;[US-14] Өзгерістер журналын қарау&#34;,
-      &#34;age_days&#34;: 56.5,
-      &#34;epic&#34;: &#34;epic:E6&#34;,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/27&#34;
-    },
-    {
-      &#34;number&#34;: 32,
-      &#34;title&#34;: &#34;[US-19] Броньсыз еркін келуді тіркеу&#34;,
-      &#34;age_days&#34;: 56.5,
-      &#34;epic&#34;: &#34;epic:E5&#34;,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/32&#34;
     }
   ],
-  &#34;open_ops_actions&#34;: [
-    {
-      &#34;number&#34;: 34,
-      &#34;title&#34;: &#34;LZ11: дерекқор дайындығын startup кезінде автоматты тексеру&#34;,
-      &#34;age_days&#34;: 15.3,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/34&#34;
-    },
-    {
-      &#34;number&#34;: 35,
-      &#34;title&#34;: &#34;LZ11: релиз чек-листіне init-db және health қадамдарын қосу&#34;,
-      &#34;age_days&#34;: 15.3,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/35&#34;
-    }
-  ],
-  &#34;governance_drift&#34;: [
-    {
-      &#34;number&#34;: 1,
-      &#34;title&#34;: &#34;FitClub жүйесінің негізгі талаптарын жазу&#34;,
-      &#34;age_days&#34;: 70.5,
-      &#34;existing_artifact&#34;: &#34;docs/requirements/backlog.md&#34;,
-      &#34;note_kk&#34;: &#34;ЛЗ4 талаптар мен бэклог құжаты main-де бар&#34;,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/1&#34;
-    },
-    {
-      &#34;number&#34;: 11,
-      &#34;title&#34;: &#34;Жүйенің негізгі пайдаланушы рөлдерін анықтау&#34;,
-      &#34;age_days&#34;: 70.4,
-      &#34;existing_artifact&#34;: &#34;docs/requirements/stakeholders.md&#34;,
-      &#34;note_kk&#34;: &#34;ЛЗ4/ЛЗ5 рөлдер мен RACI матрицасы main-де бар&#34;,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/11&#34;
-    },
-    {
-      &#34;number&#34;: 13,
-      &#34;title&#34;: &#34;ADR-001: жеткізу моделін таңдау&#34;,
-      &#34;age_days&#34;: 70.4,
-      &#34;existing_artifact&#34;: &#34;docs/adr/0001-model-postavki.md&#34;,
-      &#34;note_kk&#34;: &#34;ADR-001 құжаты main-де жарияланған&#34;,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/13&#34;
-    },
-    {
-      &#34;number&#34;: 14,
-      &#34;title&#34;: &#34;FitClub жобасының тәуекелдерін анықтау&#34;,
-      &#34;age_days&#34;: 70.4,
-      &#34;existing_artifact&#34;: &#34;docs/security/raid-log.md&#34;,
-      &#34;note_kk&#34;: &#34;ЛЗ7 RAID тізілімі (24 тәуекел) main-де бар&#34;,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/14&#34;
-    },
-    {
-      &#34;number&#34;: 33,
-      &#34;title&#34;: &#34;ЛЗ9 — FitClub Flow Board · екі спринт аяқталды&#34;,
-      &#34;age_days&#34;: 28.6,
-      &#34;existing_artifact&#34;: &#34;docs/flow/two-sprint-report.md&#34;,
-      &#34;note_kk&#34;: &#34;ЛЗ9 екі спринт есебі аяқталып main-де жарияланған&#34;,
-      &#34;url&#34;: &#34;https://github.com/Scr1ptK1ng/fitclub-project/issues/33&#34;
-    }
-  ],
+  &#34;open_ops_actions&#34;: [],
+  &#34;governance_drift&#34;: [],
   &#34;milestones&#34;: [
     {
       &#34;number&#34;: 1,
@@ -3819,55 +3575,53 @@ form.card select {
   ],
   &#34;recent_commits&#34;: [
     {
-      &#34;sha&#34;: &#34;1ffa6028&#34;,
-      &#34;date&#34;: &#34;2026-11-12T13:57:56Z&#34;,
-      &#34;message&#34;: &#34;Update uat-instructions.md&#34;
+      &#34;sha&#34;: &#34;7d217ff6&#34;,
+      &#34;date&#34;: &#34;2026-12-02T20:30:36Z&#34;,
+      &#34;message&#34;: &#34;feat: complete club operations security CI and product AI&#34;
     },
     {
-      &#34;sha&#34;: &#34;99e80b40&#34;,
-      &#34;date&#34;: &#34;2026-11-12T13:28:22Z&#34;,
-      &#34;message&#34;: &#34;Update uat-scenarios.md&#34;
+      &#34;sha&#34;: &#34;ce13f774&#34;,
+      &#34;date&#34;: &#34;2026-12-02T19:57:03Z&#34;,
+      &#34;message&#34;: &#34;fix: make demo seeding opt-in&#34;
     },
     {
-      &#34;sha&#34;: &#34;a0a2ed1c&#34;,
-      &#34;date&#34;: &#34;2026-11-12T13:26:17Z&#34;,
-      &#34;message&#34;: &#34;Update test-strategy.md&#34;
+      &#34;sha&#34;: &#34;a0fbc5c4&#34;,
+      &#34;date&#34;: &#34;2026-12-02T19:56:21Z&#34;,
+      &#34;message&#34;: &#34;feat: add class schedule and member booking&#34;
     },
     {
-      &#34;sha&#34;: &#34;533a457a&#34;,
-      &#34;date&#34;: &#34;2026-11-12T13:25:57Z&#34;,
-      &#34;message&#34;: &#34;Update uat-scenarios.md&#34;
+      &#34;sha&#34;: &#34;980f14d0&#34;,
+      &#34;date&#34;: &#34;2026-12-02T19:49:06Z&#34;,
+      &#34;message&#34;: &#34;feat: add public FitClub home and clarify demo data&#34;
     },
     {
-      &#34;sha&#34;: &#34;eda1c045&#34;,
-      &#34;date&#34;: &#34;2026-11-12T13:25:27Z&#34;,
-      &#34;message&#34;: &#34;Update uat-protocol.md&#34;
+      &#34;sha&#34;: &#34;5fb7c998&#34;,
+      &#34;date&#34;: &#34;2026-11-26T12:47:11Z&#34;,
+      &#34;message&#34;: &#34;fix(docker): include pm-assistant artifacts and reports in image&#34;
     },
     {
-      &#34;sha&#34;: &#34;fcbde186&#34;,
-      &#34;date&#34;: &#34;2026-11-12T10:52:44Z&#34;,
-      &#34;message&#34;: &#34;Update __init__.py&#34;
+      &#34;sha&#34;: &#34;a6471cd2&#34;,
+      &#34;date&#34;: &#34;2026-11-26T12:36:31Z&#34;,
+      &#34;message&#34;: &#34;Merge feat/LZ13-pm-ai-assistant: LZ13 PM AI assistant and FitClub UI upgrade&#34;
     },
     {
-      &#34;sha&#34;: &#34;e155e70c&#34;,
-      &#34;date&#34;: &#34;2026-11-12T10:52:03Z&#34;,
-      &#34;message&#34;: &#34;Update README.md&#34;
+      &#34;sha&#34;: &#34;f14161ef&#34;,
+      &#34;date&#34;: &#34;2026-11-26T12:36:20Z&#34;,
+      &#34;message&#34;: &#34;feat(ui): redesign FitClub Kazakh workspace forms, churn radar, and member pass&#34;
     },
     {
-      &#34;sha&#34;: &#34;32164437&#34;,
-      &#34;date&#34;: &#34;2026-11-12T10:51:44Z&#34;,
-      &#34;message&#34;: &#34;Update README.md&#34;
+      &#34;sha&#34;: &#34;f83c1c22&#34;,
+      &#34;date&#34;: &#34;2026-11-26T12:36:20Z&#34;,
+      &#34;message&#34;: &#34;feat(pm-ai): add LZ13 PM AI assistant, local LLM audit, and scheduled workflow&#34;
     }
   ],
   &#34;recommended_actions&#34;: [
-    &#34;Айдос пен Әділбек #34, #35 (startup кезіндегі ДҚ дайындығын тексеру және релиз чек-листін толықтыру) тапсырмаларын I3 алдында жабуы тиіс.&#34;,
-    &#34;Ануар #1, #11, #13, #14, #33 карточкаларына main веткасындағы дайын құжат сілтемелерін тіркеп, DoD бойынша ресми түрде жабады.&#34;,
-    &#34;Демеушімен (оқытушымен) ЛЗ5 мазмұнды өзгерту ережесі бойынша ашық 9 MVP P1 тарихының қайсысы 16.12.2026 (M3) демонстрациясына кіретінін және қайсысы кейінгі релизге жылжитынын бекіту.&#34;
+    &#34;Демеушімен (оқытушымен) ЛЗ5 мазмұнды өзгерту ережесі бойынша ашық 2 MVP P1 тарихының қайсысы 16.12.2026 (M3) демонстрациясына кіретінін және қайсысы кейінгі релизге жылжитынын бекіту.&#34;
   ],
   &#34;privacy_gate&#34;: {
     &#34;enabled&#34;: true,
     &#34;law_reference&#34;: &#34;ҚР «Дербес деректер және оларды қорғау туралы» Заңы (Z1300000094)&#34;,
-    &#34;inspected_fields&#34;: 44,
+    &#34;inspected_fields&#34;: 105,
     &#34;redactions_applied&#34;: 0
   }
 }</pre>

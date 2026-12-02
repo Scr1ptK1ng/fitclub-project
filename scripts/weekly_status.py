@@ -511,7 +511,7 @@ def compute_facts(
             rag_label_kk = "САРЫ"
             rag_reasons.append(f"Ашық қалған тапсырмалар саны: {len(open_items)}.")
     else:
-        if i2_overdue_days > 0 and len(aging_mvp_p1) > 3:
+        if i2_overdue_days > 0 and aging_mvp_p1:
             rag_status = "RED"
             rag_label_kk = "ҚЫЗЫЛ"
             rag_reasons.append(
@@ -1107,7 +1107,7 @@ def main(argv: list[str] | None = None) -> int:
     }
 
     if args.facts_only:
-        print(json.dumps(summary_out, ensure_ascii=False))
+        print(json.dumps(summary_out, ensure_ascii=True))
         return 0
 
     try:

@@ -14,3 +14,7 @@
 Өндірістік deployment тіркелмесе, көрсеткіштерге **N/A** қойылады. CI өтуі мен сынақ стендіндегі ЛЗ11 инциденті өндірістік deployment не production failure ретінде саналмайды.
 
 Жақсарту әрекеттері: (1) әр релизге commit SHA, deployment уақыты мен мәртебесін тіркеу; (2) өндірістік инцидентке басталу/қалпына келу уақытын және себеп болған deployment-ті байланыстыру. Осы деректер жиналғанда DORA есептеуі толықтырылады.
+
+## 03.12.2026 нақты тексеру күйі
+
+Жергілікті ортада pytest **24/24**, Ruff, pip-audit, Gitleaks және Docker build өтті; PostgreSQL миграциясы тест контейнерінде exit code 0 берді. [GitHub Actions run 46964123919](https://github.com/Scr1ptK1ng/fitclub-project/actions/runs/46964123919) job басталмай тұрып тоқтады. GitHub check annotation-ындағы нақты себеп: **«The job was not started because your account is locked due to a billing issue.»** Бұл код тестінің нәтижесі емес. Аккаунт иесі GitHub-та осы шектеуді жойғаннан кейін push немесе `workflow_dispatch` арқылы CI-ді қайта қосып, жасыл run сілтемесін осы жерге енгізу қажет.

@@ -1,6 +1,6 @@
 {
   "repository": "Scr1ptK1ng/fitclub-project",
-  "fetched_at": "2026-11-26T11:26:21.574180+00:00",
+  "fetched_at": "2026-12-02T20:34:14.754228+00:00",
   "items": [
     {
       "issue": {
@@ -20,10 +20,10 @@
       "issue": {
         "number": 35,
         "title": "LZ11: релиз чек-листіне init-db және health қадамдарын қосу",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-11-11T15:47:30Z",
-        "updated_at": "2026-11-11T15:47:30Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:32:08Z",
+        "closed_at": "2026-12-02T20:32:08Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/35",
         "labels": [],
         "milestone": null
@@ -34,10 +34,10 @@
       "issue": {
         "number": 34,
         "title": "LZ11: дерекқор дайындығын startup кезінде автоматты тексеру",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-11-11T15:47:25Z",
-        "updated_at": "2026-11-11T15:47:25Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:32:06Z",
+        "closed_at": "2026-12-02T20:32:05Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/34",
         "labels": [],
         "milestone": null
@@ -48,10 +48,10 @@
       "issue": {
         "number": 33,
         "title": "ЛЗ9 — FitClub Flow Board · екі спринт аяқталды",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-10-29T10:18:42Z",
-        "updated_at": "2026-10-29T10:33:23Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:33:42Z",
+        "closed_at": "2026-12-02T20:13:57Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/33",
         "labels": [],
         "milestone": null
@@ -62,10 +62,10 @@
       "issue": {
         "number": 32,
         "title": "[US-19] Броньсыз еркін келуді тіркеу",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-10-01T12:26:36Z",
-        "updated_at": "2026-10-01T12:26:36Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:32:27Z",
+        "closed_at": "2026-12-02T20:32:27Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/32",
         "labels": [
           {
@@ -212,10 +212,10 @@
       "issue": {
         "number": 27,
         "title": "[US-14] Өзгерістер журналын қарау",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-10-01T12:26:28Z",
-        "updated_at": "2026-10-01T12:26:28Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:32:24Z",
+        "closed_at": "2026-12-02T20:32:24Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/27",
         "labels": [
           {
@@ -272,10 +272,10 @@
       "issue": {
         "number": 25,
         "title": "[US-12] Базалық көрсеткіштер",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-10-01T12:26:26Z",
-        "updated_at": "2026-10-01T12:26:26Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:32:22Z",
+        "closed_at": "2026-12-02T20:32:21Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/25",
         "labels": [
           {
@@ -302,10 +302,10 @@
       "issue": {
         "number": 24,
         "title": "[US-10] Жаттықтырушы тізімі",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-10-01T12:26:22Z",
-        "updated_at": "2026-10-01T12:26:22Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:32:16Z",
+        "closed_at": "2026-12-02T20:32:16Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/24",
         "labels": [
           {
@@ -332,10 +332,10 @@
       "issue": {
         "number": 23,
         "title": "[US-09] Жазылудан бас тарту",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-10-01T12:26:20Z",
-        "updated_at": "2026-10-01T12:26:20Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:32:14Z",
+        "closed_at": "2026-12-02T20:32:13Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/23",
         "labels": [
           {
@@ -564,10 +564,10 @@
       "issue": {
         "number": 14,
         "title": "FitClub жобасының тәуекелдерін анықтау",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-09-17T14:19:30Z",
-        "updated_at": "2026-09-17T14:19:30Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:33:40Z",
+        "closed_at": "2026-12-02T20:13:55Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/14",
         "labels": [],
         "milestone": null
@@ -578,10 +578,10 @@
       "issue": {
         "number": 13,
         "title": "ADR-001: жеткізу моделін таңдау",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-09-17T14:19:21Z",
-        "updated_at": "2026-09-17T14:19:21Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:33:38Z",
+        "closed_at": "2026-12-02T20:13:53Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/13",
         "labels": [],
         "milestone": null
@@ -621,10 +621,10 @@
       "issue": {
         "number": 11,
         "title": "Жүйенің негізгі пайдаланушы рөлдерін анықтау",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-09-17T14:19:13Z",
-        "updated_at": "2026-09-17T14:19:13Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:33:36Z",
+        "closed_at": "2026-12-02T20:13:51Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/11",
         "labels": [],
         "milestone": null
@@ -664,10 +664,10 @@
       "issue": {
         "number": 9,
         "title": "[US-11] Қатысуды белгілеу",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-09-17T14:19:07Z",
-        "updated_at": "2026-10-01T12:26:24Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:32:19Z",
+        "closed_at": "2026-12-02T20:32:19Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/9",
         "labels": [
           {
@@ -724,10 +724,10 @@
       "issue": {
         "number": 7,
         "title": "[US-07] Сабақ кестесін жасау",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-09-17T14:18:59Z",
-        "updated_at": "2026-10-01T12:26:15Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:32:11Z",
+        "closed_at": "2026-12-02T20:32:11Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/7",
         "labels": [
           {
@@ -974,10 +974,10 @@
       "issue": {
         "number": 1,
         "title": "FitClub жүйесінің негізгі талаптарын жазу",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-09-17T12:51:41Z",
-        "updated_at": "2026-09-17T12:51:41Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:33:34Z",
+        "closed_at": "2026-12-02T20:13:49Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/1",
         "labels": [],
         "milestone": null
@@ -1004,6 +1004,46 @@
     }
   ],
   "recent_commits": [
+    {
+      "sha": "7d217ff6",
+      "date": "2026-12-02T20:30:36Z",
+      "message": "feat: complete club operations security CI and product AI"
+    },
+    {
+      "sha": "ce13f774",
+      "date": "2026-12-02T19:57:03Z",
+      "message": "fix: make demo seeding opt-in"
+    },
+    {
+      "sha": "a0fbc5c4",
+      "date": "2026-12-02T19:56:21Z",
+      "message": "feat: add class schedule and member booking"
+    },
+    {
+      "sha": "980f14d0",
+      "date": "2026-12-02T19:49:06Z",
+      "message": "feat: add public FitClub home and clarify demo data"
+    },
+    {
+      "sha": "5fb7c998",
+      "date": "2026-11-26T12:47:11Z",
+      "message": "fix(docker): include pm-assistant artifacts and reports in image"
+    },
+    {
+      "sha": "a6471cd2",
+      "date": "2026-11-26T12:36:31Z",
+      "message": "Merge feat/LZ13-pm-ai-assistant: LZ13 PM AI assistant and FitClub UI upgrade"
+    },
+    {
+      "sha": "f14161ef",
+      "date": "2026-11-26T12:36:20Z",
+      "message": "feat(ui): redesign FitClub Kazakh workspace forms, churn radar, and member pass"
+    },
+    {
+      "sha": "f83c1c22",
+      "date": "2026-11-26T12:36:20Z",
+      "message": "feat(pm-ai): add LZ13 PM AI assistant, local LLM audit, and scheduled workflow"
+    },
     {
       "sha": "1ffa6028",
       "date": "2026-11-12T13:57:56Z",
@@ -1038,46 +1078,6 @@
       "sha": "e155e70c",
       "date": "2026-11-12T10:52:03Z",
       "message": "Update README.md"
-    },
-    {
-      "sha": "32164437",
-      "date": "2026-11-12T10:51:44Z",
-      "message": "Update README.md"
-    },
-    {
-      "sha": "53f77db1",
-      "date": "2026-11-12T10:51:06Z",
-      "message": "Update export_flow_metrics.py"
-    },
-    {
-      "sha": "25fcfd68",
-      "date": "2026-11-12T10:49:32Z",
-      "message": "Update work-items.csv"
-    },
-    {
-      "sha": "8ad8f886",
-      "date": "2026-11-12T10:49:17Z",
-      "message": "Update raw-issues-events.json"
-    },
-    {
-      "sha": "17704a9c",
-      "date": "2026-11-12T10:48:57Z",
-      "message": "Update export-summary.json"
-    },
-    {
-      "sha": "ad1b34a0",
-      "date": "2026-11-12T10:48:40Z",
-      "message": "Update daily-cfd.csv"
-    },
-    {
-      "sha": "51d77937",
-      "date": "2026-11-12T10:48:25Z",
-      "message": "Update daily-cfd.csv"
-    },
-    {
-      "sha": "8c3e3e68",
-      "date": "2026-11-12T10:47:50Z",
-      "message": "Update risk.md"
     }
   ]
 }

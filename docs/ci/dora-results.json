@@ -1,9 +1,9 @@
 {
-  "measured_at_utc": "2026-12-02T20:27:20.939113+00:00",
+  "measured_at_utc": "2026-12-02T20:32:39.151565+00:00",
   "source": "https://api.github.com/repos/Scr1ptK1ng/fitclub-project",
   "deployment_count": 0,
   "release_count": 0,
-  "workflow_runs_sample": 1,
+  "workflow_runs_sample": 2,
   "successful_workflow_runs_sample": 0,
   "deployment_frequency_per_week": null,
   "lead_time_hours": null,
