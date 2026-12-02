@@ -1,6 +1,6 @@
 {
   "repository": "Scr1ptK1ng/fitclub-project",
-  "fetched_at": "2026-12-02T20:34:14.754228+00:00",
+  "fetched_at": "2026-12-02T20:35:51.334413+00:00",
   "items": [
     {
       "issue": {
@@ -694,10 +694,10 @@
       "issue": {
         "number": 8,
         "title": "[US-08] Клиентті сабаққа жазу",
-        "state": "open",
+        "state": "closed",
         "created_at": "2026-09-17T14:19:03Z",
-        "updated_at": "2026-10-01T12:26:18Z",
-        "closed_at": null,
+        "updated_at": "2026-12-02T20:35:41Z",
+        "closed_at": "2026-12-02T20:35:41Z",
         "html_url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/8",
         "labels": [
           {
@@ -1005,6 +1005,16 @@
   ],
   "recent_commits": [
     {
+      "sha": "471f3270",
+      "date": "2026-12-02T20:35:28Z",
+      "message": "fix: require paid membership before class booking"
+    },
+    {
+      "sha": "539f88ba",
+      "date": "2026-12-02T20:34:39Z",
+      "message": "docs: refresh issue-backed PM radar and CI evidence"
+    },
+    {
       "sha": "7d217ff6",
       "date": "2026-12-02T20:30:36Z",
       "message": "feat: complete club operations security CI and product AI"
@@ -1068,16 +1078,6 @@
       "sha": "eda1c045",
       "date": "2026-11-12T13:25:27Z",
       "message": "Update uat-protocol.md"
-    },
-    {
-      "sha": "fcbde186",
-      "date": "2026-11-12T10:52:44Z",
-      "message": "Update __init__.py"
-    },
-    {
-      "sha": "e155e70c",
-      "date": "2026-11-12T10:52:03Z",
-      "message": "Update README.md"
     }
   ]
 }

@@ -7,17 +7,17 @@
   "rag_status": "RED",
   "rag_label_kk": "ҚЫЗЫЛ",
   "rag_reasons": [
-    "I2 межесінің жоспарлы күні (2026-11-25) 8 күн бұрын өтті, бірақ 2 MVP P1 тарихы әлі ашық (ең ескісі — 77.4 күн)."
+    "I2 межесінің жоспарлы күні (2026-11-25) 8 күн бұрын өтті, бірақ 1 MVP P1 тарихы әлі ашық (ең ескісі — 63.5 күн)."
   ],
   "metrics": {
     "total_issues_in_scope": 36,
-    "closed_count": 24,
-    "open_count": 12,
+    "closed_count": 25,
+    "open_count": 11,
     "cycle_time_avg_hours": null,
     "cycle_time_p85_hours": null,
     "wip_limit": 1,
     "max_concurrent_wip": 0,
-    "max_open_age_days": 77.4,
+    "max_open_age_days": 63.5,
     "i2_milestone_due": "2026-11-25",
     "i2_overdue_days": 8
   },
@@ -70,6 +70,13 @@
       "closed_at": "2026-12-02",
       "cycle_time_hours": null,
       "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/7"
+    },
+    {
+      "number": 8,
+      "title": "[US-08] Клиентті сабаққа жазу",
+      "closed_at": "2026-12-02",
+      "cycle_time_hours": null,
+      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/8"
     },
     {
       "number": 9,
@@ -195,13 +202,6 @@
   "blocked_items": [],
   "aging_mvp_p1": [
     {
-      "number": 8,
-      "title": "[US-08] Клиентті сабаққа жазу",
-      "age_days": 77.4,
-      "epic": "epic:E4",
-      "url": "https://github.com/Scr1ptK1ng/fitclub-project/issues/8"
-    },
-    {
       "number": 26,
       "title": "[US-13] Қазақ және орыс тілі",
       "age_days": 63.5,
@@ -231,6 +231,16 @@
   ],
   "recent_commits": [
     {
+      "sha": "471f3270",
+      "date": "2026-12-02T20:35:28Z",
+      "message": "fix: require paid membership before class booking"
+    },
+    {
+      "sha": "539f88ba",
+      "date": "2026-12-02T20:34:39Z",
+      "message": "docs: refresh issue-backed PM radar and CI evidence"
+    },
+    {
       "sha": "7d217ff6",
       "date": "2026-12-02T20:30:36Z",
       "message": "feat: complete club operations security CI and product AI"
@@ -259,20 +269,10 @@
       "sha": "a6471cd2",
       "date": "2026-11-26T12:36:31Z",
       "message": "Merge feat/LZ13-pm-ai-assistant: LZ13 PM AI assistant and FitClub UI upgrade"
-    },
-    {
-      "sha": "f14161ef",
-      "date": "2026-11-26T12:36:20Z",
-      "message": "feat(ui): redesign FitClub Kazakh workspace forms, churn radar, and member pass"
-    },
-    {
-      "sha": "f83c1c22",
-      "date": "2026-11-26T12:36:20Z",
-      "message": "feat(pm-ai): add LZ13 PM AI assistant, local LLM audit, and scheduled workflow"
     }
   ],
   "recommended_actions": [
-    "Демеушімен (оқытушымен) ЛЗ5 мазмұнды өзгерту ережесі бойынша ашық 2 MVP P1 тарихының қайсысы 16.12.2026 (M3) демонстрациясына кіретінін және қайсысы кейінгі релизге жылжитынын бекіту."
+    "Демеушімен (оқытушымен) ЛЗ5 мазмұнды өзгерту ережесі бойынша ашық 1 MVP P1 тарихының қайсысы 16.12.2026 (M3) демонстрациясына кіретінін және қайсысы кейінгі релизге жылжитынын бекіту."
   ],
   "privacy_gate": {
     "enabled": true,
