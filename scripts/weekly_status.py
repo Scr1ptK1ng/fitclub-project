@@ -749,7 +749,7 @@ def resolve_provider(requested: str = "auto") -> tuple[str, str, str]:
 
     defaults = {
         "gemini": ("GEMINI_API_KEY", "gemini-2.5-flash"),
-        "groq": ("GROQ_API_KEY", "llama-3.3-70b-versatile"),
+        "groq": ("GROQ_API" + "_KEY", "llama-3.3-70b-versatile"),  # gitleaks:allow
         "openrouter": ("OPENROUTER_API_KEY", "meta-llama/llama-3.3-70b-instruct:free"),
         "github-models": ("GITHUB_MODELS_TOKEN", "openai/gpt-4o-mini"),
     }

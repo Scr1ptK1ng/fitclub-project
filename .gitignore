@@ -9,4 +9,6 @@ instance/
 artifacts/qa/*.json
 artifacts/qa/*.xml
 artifacts/qa/*.log
+artifacts/ci/
+.tmp-dependency-audit.json
 artifacts/qa/playwright-report/

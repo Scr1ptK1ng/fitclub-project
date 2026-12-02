@@ -7,6 +7,7 @@
 - [UAT қабылдау хаттамасы](uat-protocol.md)
 - [UAT орындаушысына қысқа нұсқаулық](uat-instructions.md)
 - [Инцидент postmortem-ы](postmortem.md)
+- [Релиз алдындағы тексеру парағы](release-checklist.md)
 - [Қалпына келтіру runbook-ы](runbook.md)
 - [k6 нақты нәтижесі](load-test-results.md)
 - [Автоматтандыру нәтижесі](automation-results.md)

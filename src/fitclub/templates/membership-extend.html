@@ -12,7 +12,7 @@
 </div>
 
 <div class="form-workspace">
-  <form method="post" action="{{ url_for('web.extend_membership', membership_id=previous.id) }}" class="form-card" aria-labelledby="extend-form-title">
+  <form method="post" action="{{ url_for('web.extend_membership', membership_id=previous.id) }}" class="form-card" aria-labelledby="extend-form-title"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h2 id="extend-form-title" class="visually-hidden">Абонементті ұзарту формасы</h2>
 
     <div class="form-section">

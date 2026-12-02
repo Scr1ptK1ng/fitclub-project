@@ -13,6 +13,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .models import Client, Membership, Payment, TrainingBooking, TrainingSession, User, db
 from .pm_radar import load_pm_radar_context
+from .club_assistant import answer_question
+from .security import limiter, normalize_contact, roles_required
 
 
 web = Blueprint("web", __name__)
@@ -62,7 +64,27 @@ def admin_required(view):
 def index():
     if not session.get("user_id"):
         return render_template("home.html")
-    return redirect(url_for("web.dashboard") if session.get("role") == "admin" else url_for("web.portal"))
+    destinations = {"admin": "web.dashboard", "manager": "operations.reports", "coach": "operations.staff", "client": "web.portal"}
+    return redirect(url_for(destinations.get(session.get("role"), "web.login")))
+
+
+@web.route("/help", methods=["GET", "POST"])
+def club_help():
+    question = request.form.get("question", "").strip() if request.method == "POST" else ""
+    result = answer_question(question) if question else None
+    if result and not result["fallback"] and any(word in question.lower() for word in ("ұсын", "таңда", "қай тариф")):
+        if result["source"] == "membership":
+            from .operations import PLANS
+            import re
+            match = re.search(r"\d+", question)
+            count = int(match.group()) if match else None
+            if count is not None and 0 < count <= 31:
+                plan = PLANS["basic" if count <= 8 else "unlimited"]
+                result = {**result, "answer": f"Айына {count} келу жоспары үшін бастапқы нұсқа: {plan['name']} ({plan['amount']} ₸). Тариф шарттарын клуб әкімшісінен нақтылаңыз."}
+        elif result["source"] in {"schedule", "booking", "availability"}:
+            available = TrainingSession.query.filter(TrainingSession.starts_at > datetime.now(), TrainingSession.booked_count < TrainingSession.capacity).order_by(TrainingSession.starts_at).limit(3).all()
+            result = {**result, "answer": "Алдағы бос сабақтар: " + "; ".join(f"{item.title} — {item.starts_at:%d.%m %H:%M}" for item in available) if available else "Қазір жарияланған бос сабақ жоқ. Кестені кейінірек тексеріңіз."}
+    return render_template("help.html", result=result)
 
 
 @web.get("/schedule")
@@ -91,10 +113,20 @@ def new_training_session():
             capacity = int(request.form.get("capacity", ""))
             if not title or not coach or starts_at <= datetime.now() or duration <= 0 or capacity <= 0:
                 raise ValueError("invalid session")
+            coach_id = request.form.get("coach_user_id", type=int)
+            if coach_id:
+                coach_user = User.query.filter_by(id=coach_id, role="coach", active=True).with_for_update().first()
+                if not coach_user:
+                    raise ValueError("coach")
+            elif not current_app.testing:
+                raise ValueError("coach")
+            existing_sessions = TrainingSession.query.filter_by(coach_user_id=coach_id).all() if coach_id else TrainingSession.query.filter_by(coach=coach).all()
+            if any(item.starts_at < starts_at + timedelta(minutes=duration) and item.starts_at + timedelta(minutes=item.duration_minutes) > starts_at for item in existing_sessions):
+                raise ValueError("overlap")
         except ValueError:
             flash("Атауы, жаттықтырушы, болашақ уақыт, ұзақтығы және орын санын тексеріңіз.", "error")
             return render_template("training-form.html", values=request.form), 400
-        db.session.add(TrainingSession(title=title, coach=coach, starts_at=starts_at, duration_minutes=duration, capacity=capacity))
+        db.session.add(TrainingSession(title=title, coach=coach, coach_user_id=coach_id, starts_at=starts_at, duration_minutes=duration, capacity=capacity))
         db.session.commit()
         flash("Жаттығу кестеге қосылды.", "success")
         return redirect(url_for("web.schedule"))
@@ -105,10 +137,10 @@ def new_training_session():
 def book_training(session_id: int):
     if not session.get("user_id"):
         return redirect(url_for("web.login"))
-    if session.get("role") != "client":
+    if session.get("role") not in {"client", "admin"}:
         return "Forbidden", 403
     user = db.session.get(User, session["user_id"])
-    client = Client.query.filter_by(contact=user.login).first_or_404() if user else None
+    client = db.get_or_404(Client, request.form.get("client_id", type=int)) if session["role"] == "admin" else Client.query.filter_by(contact=user.login).first_or_404()
     training = db.get_or_404(TrainingSession, session_id)
     if training.starts_at <= datetime.now():
         flash("Бұл жаттығуға жазылу аяқталды.", "error")
@@ -144,39 +176,42 @@ def book_training(session_id: int):
 def cancel_training(session_id: int):
     if not session.get("user_id"):
         return redirect(url_for("web.login"))
-    if session.get("role") != "client":
+    if session.get("role") not in {"client", "admin"}:
         return "Forbidden", 403
     user = db.session.get(User, session["user_id"])
-    client = Client.query.filter_by(contact=user.login).first_or_404() if user else None
+    client = db.get_or_404(Client, request.form.get("client_id", type=int)) if session["role"] == "admin" else Client.query.filter_by(contact=user.login).first_or_404()
     booking = TrainingBooking.query.filter_by(session_id=session_id, client_id=client.id, active=True).first()
     if booking and booking.session.starts_at > datetime.now():
-        booking.active = False
-        booking.session.booked_count -= 1
+        changed = TrainingBooking.query.filter_by(id=booking.id, active=True).update({TrainingBooking.active: False})
+        if changed:
+            TrainingSession.query.filter_by(id=session_id).update({TrainingSession.booked_count: TrainingSession.booked_count - 1})
         db.session.commit()
         flash("Жазылу тоқтатылды.", "success")
     return redirect(url_for("web.schedule"))
 
 
 @web.route("/login", methods=["GET", "POST"])
+@limiter.limit("5 per minute", methods=["POST"])
 def login():
     if request.method == "POST":
-        login_value = request.form.get("login", "").strip()
+        login_value = normalize_contact(request.form.get("login", ""))
         password = request.form.get("password", "")
         user = User.query.filter_by(login=login_value, active=True).first()
         if user and check_password_hash(user.password_hash, password):
             session.clear()
             session["user_id"] = user.id
             session["role"] = user.role
-            return redirect(url_for("web.dashboard") if user.role == "admin" else url_for("web.portal"))
+            return redirect(url_for("web.index"))
         flash("Кіру деректері қате.", "error")
     return render_template("login.html")
 
 
 @web.route("/register", methods=["GET", "POST"])
+@limiter.limit("3 per minute", methods=["POST"])
 def register():
     values = {
         "full_name": request.form.get("full_name", "").strip(),
-        "contact": request.form.get("contact", "").strip(),
+        "contact": normalize_contact(request.form.get("contact", "")),
     }
     if request.method == "POST":
         password = request.form.get("password", "")
@@ -207,7 +242,7 @@ def logout():
 
 
 @web.route("/dashboard")
-@admin_required
+@roles_required("admin", "manager")
 def dashboard():
     today = date.today()
     today_label = f"{today.day} {KZ_MONTHS[today.month]} · {today.year}"
@@ -358,7 +393,7 @@ def client_detail(client_id: int):
 @web.route("/clients/new", methods=["GET", "POST"])
 @admin_required
 def new_client():
-    values = {"full_name": request.form.get("full_name", "").strip(), "contact": request.form.get("contact", "").strip()}
+    values = {"full_name": request.form.get("full_name", "").strip(), "contact": normalize_contact(request.form.get("contact", ""))}
     if request.method == "POST":
         if not values["full_name"] or not values["contact"]:
             flash("Аты-жөні мен байланыс міндетті.", "error")

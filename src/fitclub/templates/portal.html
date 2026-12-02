@@ -66,4 +66,5 @@
     {% endfor %}
   </div>
 </section>
+<section class="panel"><h2>Тариф таңдау және ұзарту</h2><p>Демонстрациялық тарифтер. Төлем нақты банк операциясын жасамайды.</p><div class="public-cards">{% for key, plan in plans.items() %}<article><h3>{{ plan.name }}</h3><b>{{ plan.amount }} ₸</b><form method="post" action="{{ url_for('operations.checkout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="plan_id" value="{{ key }}"><input type="hidden" name="request_id" value="{{ new_request_id() }}"><select name="gateway"><option value="kaspi-demo">Kaspi QR · DEMO</option><option value="halyk-demo">Halyk QR · DEMO</option></select><button class="primary" {% if not config.DEMO_PAYMENTS %}disabled{% endif %}>Таңдау / ұзарту</button></form></article>{% endfor %}</div></section>
 {% endblock %}

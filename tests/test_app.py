@@ -55,6 +55,30 @@ class FitClubTestCase(unittest.TestCase):
             db.session.remove()
             db.engine.dispose()
 
+    def test_startup_schema_check(self):
+        ready = self.app.test_cli_runner().invoke(args=["check-db"])
+        self.assertEqual(ready.exit_code, 0)
+        empty_database = Path(self.tempdir.name) / "startup-empty.db"
+        empty_app = create_app({
+            "TESTING": True,
+            "SQLALCHEMY_DATABASE_URI": f"sqlite:///{empty_database.as_posix()}",
+        })
+        missing = empty_app.test_cli_runner().invoke(args=["check-db"])
+        self.assertNotEqual(missing.exit_code, 0)
+        self.assertIn("схемасы дайын емес", missing.output)
+        with empty_app.app_context():
+            db.session.remove()
+            db.engine.dispose()
+
+    def test_public_ai_help_and_private_data(self):
+        self.assertEqual(self.client.get("/help").status_code, 200)
+        response = self.client.post("/help", data={"question": "Абонемент қашан бітеді? +77015550101"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Абонемент мерзімі", response.get_data(as_text=True))
+        self.assertNotIn("+77015550101", response.get_data(as_text=True))
+        unknown = self.client.post("/help", data={"question": "Ауа райы қандай?"})
+        self.assertIn("расталған жауап табылмады", unknown.get_data(as_text=True))
+
     def test_login_success_and_wrong_password_is_generic(self):
         response = self.login("wrong")
         self.assertEqual(response.status_code, 200)

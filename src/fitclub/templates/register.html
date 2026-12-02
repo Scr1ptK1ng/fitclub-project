@@ -21,7 +21,7 @@
       <h2>Тіркелу</h2>
       <p class="muted">Жеке кабинет ашу үшін деректеріңізді енгізіңіз.</p>
 
-      <form method="post" action="{{ url_for('web.register') }}">
+      <form method="post" action="{{ url_for('web.register') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="field">
           <label for="reg-name">Аты-жөні</label>
           <span id="reg-name-hint" class="hint">Толық аты-жөніңіз (бір өрісте).</span>

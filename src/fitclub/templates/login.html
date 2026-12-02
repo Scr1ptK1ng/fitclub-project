@@ -24,7 +24,7 @@
       <h2>Жүйеге кіру</h2>
       <p class="muted">Жұмыс кеңістігіне немесе жеке кабинетке кіру үшін деректеріңізді енгізіңіз.</p>
 
-      <form method="post" action="{{ url_for('web.login') }}">
+      <form method="post" action="{{ url_for('web.login') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="field">
           <label for="login-input">Логин немесе байланыс</label>
           <span id="login-hint" class="hint">Әкімші логині немесе тіркелген email / телефон.</span>

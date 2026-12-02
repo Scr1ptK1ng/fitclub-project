@@ -3,7 +3,9 @@ from __future__ import annotations
 from datetime import UTC, date, datetime
 
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import CheckConstraint, UniqueConstraint
+from sqlalchemy import CheckConstraint, UniqueConstraint, event
+from sqlalchemy.orm import Session
+from flask import has_request_context, session as web_session
 
 
 db = SQLAlchemy()
@@ -65,6 +67,7 @@ class TrainingSession(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(120), nullable=False)
     coach = db.Column(db.String(120), nullable=False)
+    coach_user_id = db.Column(db.Integer, db.ForeignKey("user.id"), index=True)
     starts_at = db.Column(db.DateTime, nullable=False, index=True)
     duration_minutes = db.Column(db.Integer, nullable=False)
     capacity = db.Column(db.Integer, nullable=False)
@@ -88,3 +91,52 @@ class TrainingBooking(db.Model):
     client = db.relationship("Client")
 
     __table_args__ = (UniqueConstraint("session_id", "client_id", name="uq_booking_session_client"),)
+
+
+class Attendance(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    client_id = db.Column(db.Integer, db.ForeignKey("client.id"), nullable=False)
+    membership_id = db.Column(db.Integer, db.ForeignKey("membership.id"), nullable=False)
+    booking_id = db.Column(db.Integer, db.ForeignKey("training_booking.id"), unique=True)
+    actor_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    request_id = db.Column(db.String(80), unique=True, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
+
+
+class AuditEvent(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    actor_id = db.Column(db.Integer)
+    entity = db.Column(db.String(80), nullable=False)
+    entity_id = db.Column(db.Integer)
+    action = db.Column(db.String(40), nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
+
+
+class PurchaseOrder(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    client_id = db.Column(db.Integer, db.ForeignKey("client.id"), nullable=False)
+    plan_id = db.Column(db.String(40), nullable=False)
+    gateway = db.Column(db.String(40), nullable=False)
+    amount = db.Column(db.Numeric(12, 2), nullable=False)
+    request_id = db.Column(db.String(80), unique=True, nullable=False)
+    status = db.Column(db.String(20), default="pending", nullable=False)
+    membership_id = db.Column(db.Integer, db.ForeignKey("membership.id"))
+
+
+# Аудитте құпиясөз, байланыс және төлем деректемелері сақталмайды.
+
+
+@event.listens_for(Session, "after_flush")
+def record_changes(session, context):
+    for collection, action in ((session.new, "жасалды"), (session.dirty, "өзгерді"), (session.deleted, "жойылды")):
+        for obj in list(collection):
+            if isinstance(obj, (Membership, Payment, TrainingSession, TrainingBooking, Attendance, PurchaseOrder)):
+                if action == "өзгерді" and not session.is_modified(obj, include_collections=False):
+                    continue
+                session.add(AuditEvent(actor_id=web_session.get("user_id") if has_request_context() else None, entity=obj.__tablename__, entity_id=obj.id, action=action))
+
+
+@event.listens_for(AuditEvent, "before_update")
+@event.listens_for(AuditEvent, "before_delete")
+def protect_audit(mapper, connection, target):
+    raise ValueError("Аудит жазбасы өзгертілмейді.")

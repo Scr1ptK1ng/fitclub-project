@@ -12,7 +12,7 @@
 </div>
 
 <div class="form-workspace">
-  <form method="post" action="{{ url_for('web.new_membership', client_id=client.id) }}" class="form-card" aria-labelledby="membership-form-title">
+  <form method="post" action="{{ url_for('web.new_membership', client_id=client.id) }}" class="form-card" aria-labelledby="membership-form-title"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h2 id="membership-form-title" class="visually-hidden">Абонемент ашу формасы</h2>
 
     <div class="form-section">

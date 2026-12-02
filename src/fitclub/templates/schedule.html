@@ -13,9 +13,9 @@
     <p>Жаттықтырушы: {{ item.coach }}</p>
     <p>{{ item.duration_minutes }} минут · Бос орын: {{ item.capacity - item.booked_count }} / {{ item.capacity }}</p>
     {% if item.id in booked_ids %}
-      <form action="{{ url_for('web.cancel_training', session_id=item.id) }}" method="post"><button class="secondary-btn" type="submit">Жазылудан бас тарту</button></form>
+      <form action="{{ url_for('web.cancel_training', session_id=item.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary-btn" type="submit">Жазылудан бас тарту</button></form>
     {% elif session.role == 'client' and session.user_id %}
-      {% if item.booked_count < item.capacity %}<form action="{{ url_for('web.book_training', session_id=item.id) }}" method="post"><button class="primary" type="submit">Жазылу</button></form>{% else %}<span class="muted">Орын жоқ</span>{% endif %}
+      {% if item.booked_count < item.capacity %}<form action="{{ url_for('web.book_training', session_id=item.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary" type="submit">Жазылу</button></form>{% else %}<span class="muted">Орын жоқ</span>{% endif %}
     {% elif not session.user_id %}<a class="secondary-btn" href="{{ url_for('web.login') }}">Жазылу үшін кіру</a>{% endif %}
   </article>
   {% else %}

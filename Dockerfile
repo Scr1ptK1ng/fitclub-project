@@ -8,8 +8,11 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY src ./src
+COPY migrations ./migrations
 COPY artifacts/pm-assistant ./artifacts/pm-assistant
 COPY docs/pm-ai/reports ./docs/pm-ai/reports
 
 EXPOSE 5000
-CMD ["python", "-m", "flask", "--app", "fitclub", "run", "--host", "0.0.0.0", "--port", "5000"]
+RUN useradd --create-home fitclub
+USER fitclub
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--access-logfile", "-", "fitclub:create_app()"]

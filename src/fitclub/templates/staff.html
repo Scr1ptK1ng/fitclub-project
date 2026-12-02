@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Қызметкерлер кеңістігі</h1>
+{% if session.role == 'admin' %}
+<section class="panel"><h2>Қызметкер қосу</h2><form method="post" action="{{ url_for('operations.create_staff') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Байланыс<input name="login" required></label><label>Құпиясөз<input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
+<select name="role"><option value="coach">Жаттықтырушы</option><option value="manager">Менеджер</option></select><button class="primary">Сақтау</button></form></section>
+<section class="panel"><h2>Броньсыз келу</h2><form method="post" action="{{ url_for('operations.attend') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="request_id" value="{{ new_request_id() }}"><select name="client_id" required>{% for client in clients %}<option value="{{ client.id }}">{{ client.full_name }}</option>{% endfor %}</select><button class="primary">Залға келді</button></form></section>
+{% endif %}
+<section class="panel"><h2>Сабақтар</h2>{% for item in trainings %}<p><a href="{{ url_for('operations.roster', training_id=item.id) }}">{{ item.title }} · {{ item.starts_at }} · {{ item.coach }}</a></p>
+{% if session.role == 'admin' %}<form method="post" action="{{ url_for('web.book_training', session_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="client_id" required>{% for client in clients %}<option value="{{ client.id }}">{{ client.full_name }}</option>{% endfor %}</select><button class="secondary-btn">Сабаққа жазу</button></form>{% endif %}
+{% else %}<p>Дерек жоқ</p>{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{
+  "cases": 30,
+  "correct": 30,
+  "accuracy": 1.0,
+  "unknown_cases": 4,
+  "unknown_rejected": 4,
+  "latency_median_ms": 0.169,
+  "latency_p95_ms": 0.241,
+  "wrong_cases": []
+}

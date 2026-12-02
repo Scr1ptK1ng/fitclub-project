@@ -5,11 +5,14 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
 import click
-from flask import Flask
+from flask import Flask, session
+from flask_migrate import Migrate
 from werkzeug.security import generate_password_hash
+from sqlalchemy import text
 
 from .models import Client, Membership, Payment, TrainingSession, User, db
 from .routes import web
+from .security import csrf, limiter
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -18,25 +21,86 @@ def create_app(test_config: dict | None = None) -> Flask:
         SECRET_KEY=os.environ.get("FITCLUB_SECRET_KEY", "development-only-change-me"),
         SQLALCHEMY_DATABASE_URI=os.environ.get("FITCLUB_DATABASE_URL", "sqlite:///fitclub.db"),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("FITCLUB_ENV") == "production",
+        MAX_CONTENT_LENGTH=1024 * 1024,
+        RATELIMIT_STORAGE_URI=os.environ.get("FITCLUB_REDIS_URL", "memory://"),
+        DEMO_PAYMENTS=os.environ.get("FITCLUB_DEMO_PAYMENTS", "0") == "1",
         MONTHLY_REVENUE_TARGET=max(1, int(os.environ.get("FITCLUB_MONTHLY_REVENUE_TARGET", "100000"))),
     )
     if test_config:
         app.config.update(test_config)
+        if app.testing:
+            app.config.setdefault("WTF_CSRF_ENABLED", False)
+            app.config.setdefault("RATELIMIT_ENABLED", False)
+    if os.environ.get("FITCLUB_ENV") == "production":
+        if len(app.config["SECRET_KEY"]) < 32 or app.config["SECRET_KEY"] == "development-only-change-me":
+            raise RuntimeError("Өндірістік ортада кездейсоқ, кемінде 32 таңбалық SECRET_KEY қажет.")
+        if not os.environ.get("FITCLUB_REDIS_URL"):
+            raise RuntimeError("Өндірістік ортаға ортақ Redis шектеуі қажет.")
 
     db.init_app(app)
+    csrf.init_app(app)
+    limiter.init_app(app)
+    Migrate(app, db)
     app.register_blueprint(web)
+    from .operations import operations
+    app.register_blueprint(operations)
+
+    @app.before_request
+    def refresh_identity():
+        if session.get("user_id"):
+            user = db.session.get(User, session["user_id"])
+            if not user or not user.active:
+                session.clear()
+            else:
+                session["role"] = user.role
+
+    @app.after_request
+    def security_headers(response):
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "same-origin"
+        response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; frame-ancestors 'none'; form-action 'self'"
+        if app.config["SESSION_COOKIE_SECURE"]:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+        return response
 
     @app.cli.command("init-db")
     def init_db_command() -> None:
-        """Create the schema and the first administrator from environment variables."""
+        """Дерекқор схемасын және алғашқы әкімшіні дайындау."""
         db.create_all()
         login = os.environ.get("FITCLUB_ADMIN_LOGIN")
         password = os.environ.get("FITCLUB_ADMIN_PASSWORD")
         if login and password and not User.query.filter_by(login=login).first():
             db.session.add(User(login=login, password_hash=generate_password_hash(password), role="admin"))
             db.session.commit()
-            click.echo("Administrator created.")
-        click.echo("Database initialized.")
+            click.echo("Әкімші жасалды.")
+        click.echo("Дерекқор дайындалды.")
+
+    @app.cli.command("check-db")
+    def check_db_command() -> None:
+        """Іске қосар алдында міндетті кестелердің дайын екенін тексеру."""
+        try:
+            for table in ("user", "client", "membership", "payment"):
+                db.session.execute(text(f'SELECT 1 FROM "{table}" LIMIT 1'))
+        except Exception as exc:
+            db.session.rollback()
+            raise click.ClickException("Дерекқор схемасы дайын емес. init-db орындаңыз.") from exc
+        click.echo("Дерекқор схемасы дайын.")
+
+    @app.cli.command("init-admin")
+    def init_admin_command() -> None:
+        """Миграциядан кейін алғашқы әкімші аккаунтын жасау."""
+        login = os.environ.get("FITCLUB_ADMIN_LOGIN")
+        password = os.environ.get("FITCLUB_ADMIN_PASSWORD")
+        if not login or not password or len(password) < 12:
+            raise click.ClickException("Әкімші логині және кемінде 12 таңбалық құпиясөзі қажет.")
+        if not User.query.filter_by(login=login).first():
+            db.session.add(User(login=login, password_hash=generate_password_hash(password), role="admin"))
+            db.session.commit()
+        click.echo("Әкімші дайын.")
 
     @app.cli.command("seed-demo")
     def seed_demo_command() -> None:

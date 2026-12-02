@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body class="{% if not session.user_id %}guest{% endif %}">
+  <div class="language-switch" aria-label="Интерфейс тілі"><button type="button" data-language="kk">KZ</button><button type="button" data-language="ru">RU</button></div>
   {% if session.user_id %}
   <aside class="sidebar">
     <a class="brand" href="{{ url_for('web.index') }}">
@@ -14,6 +15,9 @@
       <span>FitClub<small>Операциялық жүйе</small></span>
     </a>
     <nav aria-label="Негізгі мәзір">
+      {% if session.role in ['admin','coach'] %}<a href="{{ url_for('operations.staff') }}">Қызметкерлер кеңістігі</a>{% endif %}
+      {% if session.role in ['admin','manager'] %}<a href="{{ url_for('operations.reports') }}">Клуб көрсеткіштері</a>{% endif %}
+      {% if session.role == 'manager' %}<a href="{{ url_for('operations.audit') }}">Өзгерістер журналы</a>{% endif %}
       {% if session.role == 'admin' %}
       <a class="{% if request.endpoint == 'web.dashboard' %}active{% endif %}"
          {% if request.endpoint == 'web.dashboard' %}aria-current="page"{% endif %}
@@ -25,9 +29,11 @@
          {% if request.endpoint == 'web.pm_radar' %}aria-current="page"{% endif %}
          href="{{ url_for('web.pm_radar') }}"><span>✦</span> AI PM Радар</a>
       <a class="{% if request.endpoint in ['web.schedule','web.new_training_session'] %}active{% endif %}" href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
+      <a class="{% if request.endpoint == 'web.club_help' %}active{% endif %}" href="{{ url_for('web.club_help') }}"><span>?</span> Көмек</a>
       {% else %}
       <a class="active" aria-current="page" href="{{ url_for('web.portal') }}"><span>◎</span> Менің кабинетім</a>
       <a class="{% if request.endpoint == 'web.schedule' %}active{% endif %}" href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
+      <a class="{% if request.endpoint == 'web.club_help' %}active{% endif %}" href="{{ url_for('web.club_help') }}"><span>?</span> Көмек</a>
       {% endif %}
     </nav>
     {% if session.role == 'admin' %}
@@ -38,7 +44,7 @@
     {% endif %}
     <div class="sidebar-footer">
       <span class="status-dot"></span>Демо ортасы · ҚР контуры
-      <form action="{{ url_for('web.logout') }}" method="post">
+      <form action="{{ url_for('web.logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="link-button">Жүйеден шығу</button>
       </form>
     </div>
@@ -57,7 +63,7 @@
           <span>{{ 'Ә' if session.role == 'admin' else 'К' }}</span>
           <div>{{ 'Әкімші' if session.role == 'admin' else 'Клуб мүшесі' }}<small>{{ 'Басқару контуры' if session.role == 'admin' else 'Жеке кабинет' }}</small></div>
         </div>
-        <form class="mobile-logout" action="{{ url_for('web.logout') }}" method="post">
+        <form class="mobile-logout" action="{{ url_for('web.logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="secondary-btn">Шығу</button>
         </form>
       </div>

@@ -1,3 +1,7 @@
 Flask>=3.1,<4
 Flask-SQLAlchemy>=3.1,<4
 psycopg[binary]>=3.2,<4
+Flask-WTF>=1.2,<2
+Flask-Limiter[redis]>=3.12,<5
+Flask-Migrate>=4,<5
+gunicorn>=23,<24

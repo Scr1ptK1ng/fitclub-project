@@ -2876,3 +2876,10 @@ form.card select {
     grid-template-columns: 1fr;
   }
 }
+.assistant-page{max-width:760px;margin:4rem auto;padding:2rem;border:1px solid rgba(255,255,255,.12);border-radius:24px;background:rgba(255,255,255,.04)}
+.assistant-page h1{font-size:clamp(2rem,4vw,3rem);margin:.6rem 0}
+.assistant-form{display:grid;gap:.75rem;margin:2rem 0}
+.assistant-form input{width:100%;padding:1rem;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#15191d;color:#fff;font:inherit}
+.assistant-form button{justify-self:start;border:0;cursor:pointer}
+.assistant-answer{margin-top:1.5rem;padding:1.5rem;border-radius:16px;background:rgba(163,219,95,.1);border:1px solid rgba(163,219,95,.3)}
+.language-switch{position:fixed;right:1rem;bottom:1rem;z-index:20;display:flex;gap:.25rem;background:#141c18;border:1px solid #65805b;border-radius:999px;padding:.25rem}.language-switch button{background:transparent;color:#eee;border:0;border-radius:999px;padding:.4rem .65rem;cursor:pointer}.language-switch button[aria-pressed=true]{background:#b8e27f;color:#142016}

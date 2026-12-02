@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}FitClub · Көмек{% endblock %}
+{% block page_name %}Клуб көмегі{% endblock %}
+{% block content %}
+<section class="assistant-page">
+  <a href="{{ url_for('web.index') }}" class="ghost-action">← Басты бет</a>
+  <span class="eyebrow">ЖЕРГІЛІКТІ AI КӨМЕКШІСІ</span>
+  <h1>Сұрағыңызға жауап табыңыз</h1>
+  <p>Кесте, жазылу, абонемент пен төлем күйі туралы сұраңыз. Жауап клубтың бекітілген анықтамасынан алынады.</p>
+  <form method="post" class="assistant-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="question">Сұрақ</label>
+    <input id="question" name="question" maxlength="500" required placeholder="Мысалы: абонемент мерзімін қайдан көремін?">
+    <button type="submit" class="premium-action">Жауап іздеу</button>
+  </form>
+  <p class="public-note">Аты-жөніңізді, телефонды, ЖСН-ді немесе төлем дерегін жазбаңыз. Сұрақ сыртқы AI қызметіне жіберілмейді және сақталмайды.</p>
+  {% if result %}
+  <div class="assistant-answer" role="status">
+    <span class="eyebrow">{{ 'Нақтылау қажет' if result.fallback else 'Анықтамадан табылды' }}</span>
+    <p>{{ result.answer }}</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

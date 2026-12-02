@@ -1,3 +1,5 @@
 -r requirements.txt
-pytest>=8.4,<9
-playwright>=1.55,<2
+pytest>=8,<10
+ruff>=0.17,<0.18
+pip-audit>=2.9,<3
+playwright>=1.50,<2

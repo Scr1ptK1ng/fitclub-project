@@ -37,7 +37,7 @@
 
 | Әрекет | Иесі | Мерзім | GitHub Issue | Күйі |
 |---|---|---|---|---|
-| DB дайындығын автоматты тексеру | Айдос | 2026-11-18 | [#34](https://github.com/Scr1ptK1ng/fitclub-project/issues/34) | Open |
-| релиз чек-листіне init/health қадамын қосу | Ануар | 2026-11-16 | [#35](https://github.com/Scr1ptK1ng/fitclub-project/issues/35) | Open |
+| DB дайындығын автоматты тексеру | Айдос | 2026-11-18 | [#34](https://github.com/Scr1ptK1ng/fitclub-project/issues/34) | Орындалды: `check-db`, Compose және regression тест |
+| релиз чек-листіне init/health қадамын қосу | Ануар | 2026-11-16 | [#35](https://github.com/Scr1ptK1ng/fitclub-project/issues/35) | Орындалды: [релиз парағы](release-checklist.md) |
 | `/health` мониторингі мен recovery retest | Әділбек | 2026-11-18 | [#36](https://github.com/Scr1ptK1ng/fitclub-project/issues/36) | Done, 2026-11-11 |
 
