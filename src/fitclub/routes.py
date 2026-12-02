@@ -6,7 +6,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from uuid import uuid4
 
-from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 from sqlalchemy import func, or_, text
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -61,7 +61,7 @@ def admin_required(view):
 @web.route("/")
 def index():
     if not session.get("user_id"):
-        return redirect(url_for("web.login"))
+        return render_template("home.html")
     return redirect(url_for("web.dashboard") if session.get("role") == "admin" else url_for("web.portal"))
 
 
@@ -134,13 +134,14 @@ def dashboard():
             expiring_soon.append({"membership": item, "days_left": days_left, "low_visits": low_visits})
         if len(expiring_soon) >= 6:
             break
-    paid_total = db.session.scalar(db.select(func.coalesce(func.sum(Payment.amount), 0)).where(Payment.status == "paid")) or 0
+    month_start = date(today.year, today.month, 1)
+    paid_total = db.session.scalar(db.select(func.coalesce(func.sum(Payment.amount), 0)).where(Payment.status == "paid", Payment.created_at >= month_start)) or 0
     recent_clients = Client.query.order_by(Client.created_at.desc()).limit(5).all()
     unlimited_memberships = sum(1 for item in active_memberships_list if item.unlimited)
     limited_memberships = active_memberships - unlimited_memberships
     membership_total = unlimited_memberships + limited_memberships
     unlimited_percent = round(unlimited_memberships * 100 / membership_total) if membership_total else 0
-    revenue_target = 100000
+    revenue_target = current_app.config["MONTHLY_REVENUE_TARGET"]
     revenue_progress = min(round(float(paid_total) * 100 / revenue_target), 100)
     return render_template(
         "dashboard.html",

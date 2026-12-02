@@ -40,26 +40,7 @@
       <div class="progress-ring-content" aria-hidden="true">{{ ring_progress }}<small>%</small></div>
     </div>
     {% endif %}
-    <div class="pass-qr-box" aria-hidden="true">
-      <svg width="74" height="74" viewBox="0 0 74 74" role="img" aria-label="FitClub цифрлық коды">
-        <rect width="74" height="74" rx="8" fill="#ffffff"/>
-        <rect x="6" y="6" width="20" height="20" rx="4" fill="#091726"/>
-        <rect x="11" y="11" width="10" height="10" rx="2" fill="#0f9d83"/>
-        <rect x="48" y="6" width="20" height="20" rx="4" fill="#091726"/>
-        <rect x="53" y="11" width="10" height="10" rx="2" fill="#0f9d83"/>
-        <rect x="6" y="48" width="20" height="20" rx="4" fill="#091726"/>
-        <rect x="11" y="53" width="10" height="10" rx="2" fill="#0f9d83"/>
-        <rect x="33" y="8" width="7" height="7" rx="1.5" fill="#091726"/>
-        <rect x="33" y="21" width="7" height="12" rx="1.5" fill="#091726"/>
-        <rect x="10" y="33" width="14" height="7" rx="1.5" fill="#091726"/>
-        <rect x="33" y="38" width="16" height="7" rx="1.5" fill="#0f9d83"/>
-        <rect x="53" y="33" width="15" height="7" rx="1.5" fill="#091726"/>
-        <rect x="33" y="51" width="10" height="17" rx="1.5" fill="#091726"/>
-        <rect x="49" y="51" width="19" height="8" rx="1.5" fill="#091726"/>
-        <rect x="55" y="62" width="13" height="6" rx="1.5" fill="#c9a86a"/>
-      </svg>
-      <small>FC-{{ '%04d'|format(client.id) }}</small>
-    </div>
+    <div class="pass-qr-box"><strong>FC-{{ '%04d'|format(client.id) }}</strong><small>Клиент нөмірі · кіру коды емес</small></div>
   </div>
 </section>
 

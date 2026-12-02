@@ -6,6 +6,7 @@ services:
       FITCLUB_SECRET_KEY: ${FITCLUB_SECRET_KEY:?set FITCLUB_SECRET_KEY}
       FITCLUB_ADMIN_LOGIN: ${FITCLUB_ADMIN_LOGIN:-admin}
       FITCLUB_ADMIN_PASSWORD: ${FITCLUB_ADMIN_PASSWORD:?set FITCLUB_ADMIN_PASSWORD}
+      FITCLUB_MONTHLY_REVENUE_TARGET: ${FITCLUB_MONTHLY_REVENUE_TARGET:-100000}
     command: >-
       sh -c "flask --app fitclub init-db && flask --app fitclub seed-demo &&
       flask --app fitclub run --host 0.0.0.0 --port 5000"

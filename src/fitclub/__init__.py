@@ -18,6 +18,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         SECRET_KEY=os.environ.get("FITCLUB_SECRET_KEY", "development-only-change-me"),
         SQLALCHEMY_DATABASE_URI=os.environ.get("FITCLUB_DATABASE_URL", "sqlite:///fitclub.db"),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        MONTHLY_REVENUE_TARGET=max(1, int(os.environ.get("FITCLUB_MONTHLY_REVENUE_TARGET", "100000"))),
     )
     if test_config:
         app.config.update(test_config)

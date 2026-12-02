@@ -86,6 +86,7 @@ class FitClubTestCase(unittest.TestCase):
 
     def test_open_limited_and_unlimited_membership(self):
         self.login()
+        today = date.today()
         self.client.post("/clients/new", data={"full_name": "Аян Серік", "contact": "+77010000000"})
         with self.app.app_context():
             client_id = Client.query.one().id
@@ -94,11 +95,11 @@ class FitClubTestCase(unittest.TestCase):
         })
         self.assertEqual(invalid.status_code, 400)
         limited = self.client.post(f"/clients/{client_id}/memberships/new", data={
-            "starts_on": "2026-11-01", "ends_on": "2026-12-01", "kind": "limited", "remaining_visits": "8"
+            "starts_on": today.isoformat(), "ends_on": (today + timedelta(days=30)).isoformat(), "kind": "limited", "remaining_visits": "8"
         }, follow_redirects=True)
         self.assertIn("Белсенді".encode(), limited.data)
         unlimited = self.client.post(f"/clients/{client_id}/memberships/new", data={
-            "starts_on": "2026-12-02", "ends_on": "2027-01-02", "kind": "unlimited", "remaining_visits": ""
+            "starts_on": (today + timedelta(days=31)).isoformat(), "ends_on": (today + timedelta(days=61)).isoformat(), "kind": "unlimited", "remaining_visits": ""
         }, follow_redirects=True)
         self.assertEqual(unlimited.status_code, 200)
         with self.app.app_context():
@@ -106,6 +107,10 @@ class FitClubTestCase(unittest.TestCase):
             self.assertIsNone(Membership.query.order_by(Membership.id.desc()).first().remaining_visits)
 
     def test_public_registration_creates_client_portal(self):
+        home = self.client.get("/")
+        self.assertEqual(home.status_code, 200)
+        self.assertIn("Жаттығу жолыңыз".encode(), home.data)
+        self.assertIn(b'href="/register"', home.data)
         response = self.client.post("/register", data={
             "full_name": "Жанар Қали", "contact": "zhanar@example.kz", "password": "strong-pass", "confirmation": "strong-pass"
         }, follow_redirects=True)

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}FitClub · Клуб кеңістігі{% endblock %}
+{% block content %}
+<div class="public-home">
+  <header class="public-nav">
+    <a class="brand" href="{{ url_for('web.index') }}"><span class="brand-mark">FC</span><span>FitClub<small>Фитнес кеңістігі</small></span></a>
+    <nav aria-label="Қонақ мәзірі">
+      <a href="#about">Клуб туралы</a>
+      <a href="#features">Мүмкіндіктер</a>
+      <a href="{{ url_for('web.login') }}">Кіру</a>
+      <a class="primary" href="{{ url_for('web.register') }}">Тіркелу</a>
+    </nav>
+  </header>
+  <section class="public-hero">
+    <div>
+      <span class="eyebrow">FITCLUB · БІР КЕҢІСТІК</span>
+      <h1>Жаттығу жолыңыз<br><em>осында басталады.</em></h1>
+      <p>FitClub клуб мүшесіне абонемент мерзімі мен төлем тарихын көруге көмектеседі. Ал клуб қызметкері клиенттерді бір жүйеде басқарады.</p>
+      <div class="hero-actions"><a class="premium-action" href="{{ url_for('web.register') }}">Кабинет ашу →</a><a class="ghost-action" href="#about">Толығырақ</a></div>
+      <p class="public-note">Алдымен танысыңыз. Кіру мен тіркелу тек өзіңіз таңдағанда қажет.</p>
+    </div>
+    <div class="public-feature-card"><span>FITCLUB</span><strong>Сіздің клубыңыз.<br>Сіздің ырғағыңыз.</strong><div>Абонемент · Жеке кабинет · Қызмет</div></div>
+  </section>
+  <section id="about" class="public-section"><span class="eyebrow">КЛУБ ТӘЖІРИБЕСІ</span><h2>Қажетті ақпарат бір жерде</h2><p>Жеке кабинетте абонементтің жарамдылық мерзімін және тіркелген төлемдерді көресіз. Көмек керек болса, клуб әкімшісіне хабарласасыз.</p></section>
+  <section id="features" class="public-cards" aria-label="FitClub мүмкіндіктері">
+    <article><span>01</span><h3>Абонемент</h3><p>Мерзімі мен қалған келу санын кабинеттен қараңыз.</p></article>
+    <article><span>02</span><h3>Төлем тарихы</h3><p>Клуб тіркеген төлемдердің күйін көріңіз.</p></article>
+    <article><span>03</span><h3>Клиент қызметі</h3><p>Әкімші клиент дерегін тез тауып, абонементті рәсімдейді.</p></article>
+  </section>
+  <footer class="public-footer"><span>© FitClub</span><span>Жаттығу кестесі мен онлайн жазылу келесі даму кезеңіне жоспарланған.</span></footer>
+</div>
+{% endblock %}
