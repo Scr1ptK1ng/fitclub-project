@@ -7,12 +7,12 @@ import pytest
 from werkzeug.security import generate_password_hash
 
 from fitclub import create_app
-from fitclub.models import Attendance, AuditEvent, Client, Membership, Payment, TrainingBooking, TrainingSession, User, db
+from fitclub.models import Attendance, AuditEvent, Client, Membership, MembershipFreeze, Payment, PurchaseOrder, TrainingBooking, TrainingSession, TrialRequest, User, db
 
 
 @pytest.fixture
 def app(tmp_path):
-    app = create_app({"TESTING": True, "SECRET_KEY": "test", "DEMO_PAYMENTS": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///" + (tmp_path / "test.db").as_posix()})
+    app = create_app({"TESTING": True, "SECRET_KEY": "test", "DEMO_PAYMENTS": True, "TRIAL_REQUESTS_ENABLED": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///" + (tmp_path / "test.db").as_posix()})
     with app.app_context():
         db.create_all()
         for role in ("admin", "client", "coach", "manager"):
@@ -41,6 +41,46 @@ def test_purchase_idempotency_and_server_price(app):
         assert Payment.query.one().amount == 18000
         assert Membership.query.one().remaining_visits == 8
     assert client.post("/checkout", data={"plan_id": "unlimited", "gateway": "kaspi-demo", "request_id": "unique"}).status_code == 409
+
+
+def test_public_plan_path_and_trial_queue(app):
+    visitor = app.test_client()
+    home = visitor.get("/").get_data(as_text=True)
+    assert "Жаттығу жолыңыз" in home
+    assert "request_id" not in home
+    assert visitor.post("/trial", data={"full_name": "Сынақ", "contact": "trial@example.kz", "direction": "yoga"}).status_code == 400
+    assert visitor.post("/trial", data={"full_name": "Сынақ", "contact": "trial@example.kz", "direction": "yoga", "consent": "yes"}).status_code == 302
+    registered = visitor.post("/register?plan=basic", data={"full_name": "Жаңа Клиент", "contact": "new@example.kz", "password": "strong-pass", "confirmation": "strong-pass", "plan": "basic"})
+    assert registered.status_code == 302
+    assert "/orders/" in registered.location
+    assert "Демо төлемді растау" in visitor.get(registered.location).get_data(as_text=True)
+    confirmed = visitor.post(registered.location)
+    assert confirmed.status_code == 302 and confirmed.location.endswith("/schedule")
+    with app.app_context():
+        assert TrialRequest.query.count() == 1
+        assert PurchaseOrder.query.count() == 1
+        assert Payment.query.count() == 1
+
+
+def test_freeze_once_blocks_booking_and_extends_end_date(app):
+    with app.app_context():
+        membership = Membership(client_id=1, starts_on=date.today(), ends_on=date.today() + timedelta(days=30), unlimited=False, remaining_visits=8)
+        training = TrainingSession(title="Йога", coach="Тест", starts_at=datetime.now() + timedelta(days=2), duration_minutes=60, capacity=8)
+        db.session.add_all([membership, training])
+        db.session.flush()
+        db.session.add(Payment(membership_id=membership.id, amount=18000, status="paid", external_reference="DEMO", request_id="freeze-paid"))
+        db.session.commit()
+        membership_id, training_id, old_end = membership.id, training.id, membership.ends_on
+    client = app.test_client()
+    login(client, "client")
+    assert client.post(f"/memberships/{membership_id}/freeze").status_code == 302
+    assert client.post(f"/memberships/{membership_id}/freeze").status_code == 409
+    client.post(f"/schedule/{training_id}/book")
+    with app.app_context():
+        assert MembershipFreeze.query.count() == 1
+        assert Membership.query.one().ends_on == old_end + timedelta(days=7)
+        assert Membership.query.one().status == "frozen"
+        assert TrainingBooking.query.count() == 0
 
 
 def test_free_visit_once_and_exhaustion(app):

@@ -76,24 +76,7 @@
           <div id="ref-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Сыртқы сілтемені көрсетіңіз.</div>
         </div>
 
-        <div class="field">
-          <label for="pay-request-id">Request ID <span class="req-mark" aria-hidden="true">*</span></label>
-          <span id="pay-req-hint" class="hint">Қайталама төлемнен қорғау кілті.</span>
-          <div class="input-action-row">
-            <input id="pay-request-id"
-                   name="request_id"
-                   type="text"
-                   value="{{ values.request_id }}"
-                   autocorrect="off"
-                   autocapitalize="none"
-                   spellcheck="false"
-                   aria-describedby="pay-req-hint"
-                   data-error="pay-req-err"
-                   required>
-            <button type="button" class="pill-btn" data-gen-id="pay-{{ membership.id }}" data-target="#pay-request-id">↻ Жаңа ID</button>
-          </div>
-          <div id="pay-req-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Request ID енгізіңіз.</div>
-        </div>
+        <input type="hidden" name="request_id" value="{{ values.request_id }}">
       </div>
     </div>
 
@@ -110,7 +93,7 @@
       <p>Карта нөмірі, CVV және басқа карта деректері жиналмайды.</p>
       <ul class="context-list">
         <li>Жүйе тек сома, статус және сыртқы чек сілтемесін тіркейді.</li>
-        <li>Бірегей `request_id` қайталама сұрауда дубль төлем жасауға жол бермейді.</li>
+        <li>Қайта басқанда төлем екі рет тіркелмейді.</li>
       </ul>
     </div>
   </aside>

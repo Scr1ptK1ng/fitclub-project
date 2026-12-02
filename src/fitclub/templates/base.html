@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}FitClub{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='club.css') }}">
 </head>
 <body class="{% if not session.user_id %}guest{% endif %}">
   <div class="language-switch" aria-label="Интерфейс тілі"><button type="button" data-language="kk">KZ</button><button type="button" data-language="ru">RU</button></div>
@@ -12,7 +13,7 @@
   <aside class="sidebar">
     <a class="brand" href="{{ url_for('web.index') }}">
       <span class="brand-mark">FC</span>
-      <span>FitClub<small>Операциялық жүйе</small></span>
+      <span>FitClub<small>{{ 'Жаттығу кеңістігі' if session.role == 'client' else 'Операциялық жүйе' }}</small></span>
     </a>
     <nav aria-label="Негізгі мәзір">
       {% if session.role in ['admin','coach'] %}<a href="{{ url_for('operations.staff') }}">Қызметкерлер кеңістігі</a>{% endif %}
@@ -30,10 +31,13 @@
          href="{{ url_for('web.pm_radar') }}"><span>✦</span> AI PM Радар</a>
       <a class="{% if request.endpoint in ['web.schedule','web.new_training_session'] %}active{% endif %}" href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
       <a class="{% if request.endpoint == 'web.club_help' %}active{% endif %}" href="{{ url_for('web.club_help') }}"><span>?</span> Көмек</a>
-      {% else %}
+      {% elif session.role == 'client' %}
       <a class="active" aria-current="page" href="{{ url_for('web.portal') }}"><span>◎</span> Менің кабинетім</a>
       <a class="{% if request.endpoint == 'web.schedule' %}active{% endif %}" href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
       <a class="{% if request.endpoint == 'web.club_help' %}active{% endif %}" href="{{ url_for('web.club_help') }}"><span>?</span> Көмек</a>
+      {% else %}
+      <a href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
+      <a href="{{ url_for('web.club_help') }}"><span>?</span> Көмек</a>
       {% endif %}
     </nav>
     {% if session.role == 'admin' %}
@@ -54,14 +58,14 @@
     {% if session.user_id %}
     <header class="topbar">
       <div>
-        <span class="eyebrow">ФИТНЕС-КЛУБТЫ БАСҚАРУ</span>
+        <span class="eyebrow">{{ 'МЕНІҢ FITCLUB КЕҢІСТІГІМ' if session.role == 'client' else 'ФИТНЕС-КЛУБТЫ БАСҚАРУ' }}</span>
         <strong>{% block page_name %}Жұмыс кеңістігі{% endblock %}</strong>
       </div>
       <div class="topbar-actions">
         <span class="live-pill"><i></i>ТІКЕЛЕЙ РЕЖИМ</span>
         <div class="user-chip">
-          <span>{{ 'Ә' if session.role == 'admin' else 'К' }}</span>
-          <div>{{ 'Әкімші' if session.role == 'admin' else 'Клуб мүшесі' }}<small>{{ 'Басқару контуры' if session.role == 'admin' else 'Жеке кабинет' }}</small></div>
+          <span>{{ {'admin':'Ә','manager':'М','coach':'Ж','client':'К'}[session.role] }}</span>
+          <div>{{ {'admin':'Әкімші','manager':'Менеджер','coach':'Жаттықтырушы','client':'Клуб мүшесі'}[session.role] }}<small>{{ 'Жеке кабинет' if session.role == 'client' else 'Клуб командасы' }}</small></div>
         </div>
         <form class="mobile-logout" action="{{ url_for('web.logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="secondary-btn">Шығу</button>

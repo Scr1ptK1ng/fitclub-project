@@ -1,6 +1,7 @@
 {% extends 'base.html' %}{% block content %}
 <h1>Қызметкерлер кеңістігі</h1>
 {% if session.role == 'admin' %}
+<section class="panel"><h2>Сынақ жаттығуына өтінімдер</h2>{% for item in trial_requests %}<div class="club-class-row"><div><b>{{ item.full_name }}</b><span>{{ item.contact }} · {{ item.direction }}</span></div><span>{{ 'Қаралды' if item.handled else 'Жаңа өтінім' }}</span>{% if not item.handled %}<form method="post" action="{{ url_for('operations.handle_trial', trial_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary-btn">Қаралды деп белгілеу</button></form>{% endif %}</div>{% else %}<p>Әзірге өтінім жоқ.</p>{% endfor %}</section>
 <section class="panel"><h2>Қызметкер қосу</h2><form method="post" action="{{ url_for('operations.create_staff') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <label>Байланыс<input name="login" required></label><label>Құпиясөз<input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
 <select name="role"><option value="coach">Жаттықтырушы</option><option value="manager">Менеджер</option></select><button class="primary">Сақтау</button></form></section>

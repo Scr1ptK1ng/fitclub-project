@@ -27,6 +27,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         MAX_CONTENT_LENGTH=1024 * 1024,
         RATELIMIT_STORAGE_URI=os.environ.get("FITCLUB_REDIS_URL", "memory://"),
         DEMO_PAYMENTS=os.environ.get("FITCLUB_DEMO_PAYMENTS", "0") == "1",
+        TRIAL_REQUESTS_ENABLED=os.environ.get("FITCLUB_TRIAL_REQUESTS", "0") == "1",
         MONTHLY_REVENUE_TARGET=max(1, int(os.environ.get("FITCLUB_MONTHLY_REVENUE_TARGET", "100000"))),
     )
     if test_config:

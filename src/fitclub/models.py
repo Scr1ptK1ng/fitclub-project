@@ -39,6 +39,7 @@ class Membership(db.Model):
     request_id = db.Column(db.String(80), unique=True, index=True)
     client = db.relationship("Client", back_populates="memberships")
     payments = db.relationship("Payment", back_populates="membership", cascade="all, delete-orphan")
+    freezes = db.relationship("MembershipFreeze", back_populates="membership", order_by="MembershipFreeze.id")
 
     __table_args__ = (
         CheckConstraint("ends_on >= starts_on", name="ck_membership_date_order"),
@@ -47,7 +48,28 @@ class Membership(db.Model):
 
     @property
     def status(self) -> str:
-        return "active" if self.ends_on >= date.today() else "expired"
+        if self.ends_on < date.today():
+            return "expired"
+        if self.starts_on > date.today():
+            return "upcoming"
+        return "frozen" if any(item.starts_on <= date.today() <= item.ends_on for item in self.freezes) else "active"
+
+
+class MembershipFreeze(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    membership_id = db.Column(db.Integer, db.ForeignKey("membership.id"), nullable=False, unique=True)
+    starts_on = db.Column(db.Date, nullable=False)
+    ends_on = db.Column(db.Date, nullable=False)
+    membership = db.relationship("Membership", back_populates="freezes")
+
+
+class TrialRequest(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    full_name = db.Column(db.String(160), nullable=False)
+    contact = db.Column(db.String(120), nullable=False)
+    direction = db.Column(db.String(40), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(UTC))
+    handled = db.Column(db.Boolean, nullable=False, default=False)
 
 
 class Payment(db.Model):
@@ -130,7 +152,7 @@ class PurchaseOrder(db.Model):
 def record_changes(session, context):
     for collection, action in ((session.new, "жасалды"), (session.dirty, "өзгерді"), (session.deleted, "жойылды")):
         for obj in list(collection):
-            if isinstance(obj, (Membership, Payment, TrainingSession, TrainingBooking, Attendance, PurchaseOrder)):
+            if isinstance(obj, (Membership, MembershipFreeze, TrialRequest, Payment, TrainingSession, TrainingBooking, Attendance, PurchaseOrder)):
                 if action == "өзгерді" and not session.is_modified(obj, include_collections=False):
                     continue
                 session.add(AuditEvent(actor_id=web_session.get("user_id") if has_request_context() else None, entity=obj.__tablename__, entity_id=obj.id, action=action))

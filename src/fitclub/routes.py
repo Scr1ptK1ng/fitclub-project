@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from functools import wraps
+from itertools import groupby
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -11,7 +12,7 @@ from sqlalchemy import func, or_, text
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .models import Client, Membership, Payment, TrainingBooking, TrainingSession, User, db
+from .models import Attendance, Client, Membership, MembershipFreeze, Payment, PurchaseOrder, TrainingBooking, TrainingSession, User, db
 from .pm_radar import load_pm_radar_context
 from .club_assistant import answer_question
 from .security import limiter, normalize_contact, roles_required
@@ -62,10 +63,9 @@ def admin_required(view):
 
 @web.route("/")
 def index():
-    if not session.get("user_id"):
-        return render_template("home.html")
-    destinations = {"admin": "web.dashboard", "manager": "operations.reports", "coach": "operations.staff", "client": "web.portal"}
-    return redirect(url_for(destinations.get(session.get("role"), "web.login")))
+    from .operations import PLANS
+    upcoming = TrainingSession.query.filter(TrainingSession.starts_at >= datetime.now()).order_by(TrainingSession.starts_at).limit(3).all()
+    return render_template("home.html", upcoming=upcoming, plans=PLANS)
 
 
 @web.route("/help", methods=["GET", "POST"])
@@ -98,7 +98,8 @@ def schedule():
             client = Client.query.filter_by(contact=user.login).first()
         if client:
             booked_ids = {item.session_id for item in TrainingBooking.query.filter_by(client_id=client.id, active=True).all()}
-    return render_template("schedule.html", sessions=sessions, booked_ids=booked_ids, client=client)
+    days = [(day, list(items)) for day, items in groupby(sessions, key=lambda item: item.starts_at.date())]
+    return render_template("schedule.html", days=days, booked_ids=booked_ids, client=client)
 
 
 @web.route("/schedule/new", methods=["GET", "POST"])
@@ -145,7 +146,7 @@ def book_training(session_id: int):
     if training.starts_at <= datetime.now():
         flash("Бұл жаттығуға жазылу аяқталды.", "error")
         return redirect(url_for("web.schedule"))
-    eligible = Membership.query.join(Payment).filter(Membership.client_id == client.id, Membership.starts_on <= training.starts_at.date(), Membership.ends_on >= training.starts_at.date(), Payment.status == "paid").filter(db.or_(Membership.unlimited.is_(True), Membership.remaining_visits > 0)).first()
+    eligible = Membership.query.join(Payment).filter(Membership.client_id == client.id, Membership.starts_on <= training.starts_at.date(), Membership.ends_on >= training.starts_at.date(), Payment.status == "paid").filter(db.or_(Membership.unlimited.is_(True), Membership.remaining_visits > 0)).filter(~Membership.freezes.any(db.and_(MembershipFreeze.starts_on <= training.starts_at.date(), MembershipFreeze.ends_on >= training.starts_at.date()))).first()
     if not eligible:
         flash("Жазылу үшін жаттығу күнінде жарамды, төленген абонемент қажет.", "error")
         return redirect(url_for("web.schedule"))
@@ -201,7 +202,8 @@ def login():
             session.clear()
             session["user_id"] = user.id
             session["role"] = user.role
-            return redirect(url_for("web.index"))
+            destinations = {"admin": "web.dashboard", "manager": "operations.reports", "coach": "operations.staff", "client": "web.portal"}
+            return redirect(url_for(destinations[user.role]))
         flash("Кіру деректері қате.", "error")
     return render_template("login.html")
 
@@ -209,6 +211,7 @@ def login():
 @web.route("/register", methods=["GET", "POST"])
 @limiter.limit("3 per minute", methods=["POST"])
 def register():
+    selected_plan = request.form.get("plan", request.args.get("plan", ""))
     values = {
         "full_name": request.form.get("full_name", "").strip(),
         "contact": normalize_contact(request.form.get("contact", "")),
@@ -218,21 +221,31 @@ def register():
         confirmation = request.form.get("confirmation", "")
         if not values["full_name"] or not values["contact"]:
             flash("Аты-жөні мен байланыс міндетті.", "error")
-            return render_template("register.html", values=values), 400
+            return render_template("register.html", values=values, selected_plan=selected_plan), 400
         if len(password) < 8 or password != confirmation:
             flash("Құпиясөз кемінде 8 таңба болуы және қайталануы тиіс.", "error")
-            return render_template("register.html", values=values), 400
+            return render_template("register.html", values=values, selected_plan=selected_plan), 400
         if User.query.filter_by(login=values["contact"]).first() or Client.query.filter_by(contact=values["contact"]).first():
             flash("Бұл байланыс бұрын тіркелген.", "error")
-            return render_template("register.html", values=values), 409
-        db.session.add_all([
-            Client(full_name=values["full_name"], contact=values["contact"]),
-            User(login=values["contact"], password_hash=generate_password_hash(password), role="client"),
-        ])
+            return render_template("register.html", values=values, selected_plan=selected_plan), 409
+        account = User(login=values["contact"], password_hash=generate_password_hash(password), role="client")
+        db.session.add_all([Client(full_name=values["full_name"], contact=values["contact"]), account])
         db.session.commit()
-        flash("Тіркелу сәтті аяқталды. Енді жүйеге кіріңіз.", "success")
+        flash("Тіркелу сәтті аяқталды." if selected_plan in {"basic", "unlimited"} else "Тіркелу сәтті аяқталды. Енді жүйеге кіріңіз.", "success")
+        if selected_plan in {"basic", "unlimited"}:
+            session.clear()
+            session["user_id"] = account.id
+            session["role"] = "client"
+            if current_app.config["DEMO_PAYMENTS"]:
+                from .operations import PLANS
+
+                order = PurchaseOrder(client_id=Client.query.filter_by(contact=values["contact"]).first().id, plan_id=selected_plan, amount=PLANS[selected_plan]["amount"], gateway="kaspi-demo", request_id=uuid4().hex)
+                db.session.add(order)
+                db.session.commit()
+                return redirect(url_for("operations.order", order_id=order.id))
+            return redirect(url_for("web.portal", plan=selected_plan, _anchor="tariffs"))
         return redirect(url_for("web.login"))
-    return render_template("register.html", values=values)
+    return render_template("register.html", values=values, selected_plan=selected_plan)
 
 
 @web.post("/logout")
@@ -306,7 +319,10 @@ def portal():
     user = db.session.get(User, session["user_id"])
     client = Client.query.filter_by(contact=user.login).first_or_404()
     memberships = Membership.query.filter_by(client_id=client.id).order_by(Membership.ends_on.desc()).all()
-    current = memberships[0] if memberships else None
+    attendance = Attendance.query.filter_by(client_id=client.id).order_by(Attendance.created_at.desc()).limit(5).all()
+    upcoming = TrainingSession.query.filter(TrainingSession.starts_at >= datetime.now()).order_by(TrainingSession.starts_at).limit(4).all()
+    booked = {item.session_id for item in TrainingBooking.query.filter_by(client_id=client.id, active=True).all()}
+    current = next((item for item in memberships if item.starts_on <= today <= item.ends_on), memberships[0] if memberships else None)
     days_remaining = max((current.ends_on - today).days, 0) if current and current.ends_on >= today else 0
     total_days = max((current.ends_on - current.starts_on).days, 1) if current else 30
     ring_progress = min(max(round(days_remaining * 100 / total_days), 0), 100) if current and current.status == "active" else 0
@@ -314,6 +330,10 @@ def portal():
         "portal.html",
         client=client,
         memberships=memberships,
+        attendance=attendance,
+        attendance_count=Attendance.query.filter_by(client_id=client.id).count(),
+        upcoming=upcoming,
+        booked=booked,
         today=today,
         days_remaining=days_remaining,
         total_days=total_days,

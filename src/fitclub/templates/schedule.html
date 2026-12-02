@@ -2,25 +2,26 @@
 {% block title %}Жаттығулар · FitClub{% endblock %}
 {% block page_name %}Жаттығулар кестесі{% endblock %}
 {% block content %}
-{% if not session.user_id %}<header class="public-nav"><a class="brand" href="{{ url_for('web.index') }}"><span class="brand-mark">FC</span><span>FitClub<small>Фитнес кеңістігі</small></span></a><nav aria-label="Қонақ мәзірі"><a href="{{ url_for('web.index') }}">Басты бет</a><a href="{{ url_for('web.login') }}">Кіру</a><a class="primary" href="{{ url_for('web.register') }}">Тіркелу</a></nav></header>{% endif %}
-<div class="schedule-content">
-<div class="page-heading"><div><span class="eyebrow">FITCLUB</span><h1>Жаттығулар кестесі</h1><p>Алдағы топтық жаттығулар және бос орындар.</p></div>{% if session.role == 'admin' %}<a class="primary" href="{{ url_for('web.new_training_session') }}">＋ Жаттығу қосу</a>{% endif %}</div>
-<section class="training-grid">
-  {% for item in sessions %}
-  <article class="panel training-card">
-    <span class="eyebrow">{{ item.starts_at.strftime('%d.%m.%Y · %H:%M') }}</span>
-    <h2>{{ item.title }}</h2>
-    <p>Жаттықтырушы: {{ item.coach }}</p>
-    <p>{{ item.duration_minutes }} минут · Бос орын: {{ item.capacity - item.booked_count }} / {{ item.capacity }}</p>
-    {% if item.id in booked_ids %}
-      <form action="{{ url_for('web.cancel_training', session_id=item.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary-btn" type="submit">Жазылудан бас тарту</button></form>
-    {% elif session.role == 'client' and session.user_id %}
-      {% if item.booked_count < item.capacity %}<form action="{{ url_for('web.book_training', session_id=item.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary" type="submit">Жазылу</button></form>{% else %}<span class="muted">Орын жоқ</span>{% endif %}
-    {% elif not session.user_id %}<a class="secondary-btn" href="{{ url_for('web.login') }}">Жазылу үшін кіру</a>{% endif %}
-  </article>
-  {% else %}
-  <div class="panel empty-state"><b>Әзірге жаттығу жарияланбады</b><span>Кестені клуб әкімшісі толтырады.</span></div>
-  {% endfor %}
-</section>
+{% if not session.user_id %}<header class="club-nav"><a class="club-logo" href="{{ url_for('web.index') }}"><span>F<span>·</span>C</span><b>FitClub</b></a><nav aria-label="Қонақ мәзірі"><a href="{{ url_for('web.index') }}">Басты бет</a></nav><div class="club-nav-actions"><a href="{{ url_for('web.login') }}">Кіру</a><a class="club-nav-cta" href="{{ url_for('web.register') }}">Тіркелу</a></div></header>{% endif %}
+<div class="club-schedule schedule-content">
+  <div class="page-heading"><div><span class="eyebrow">FITCLUB · ТІРІ КЕСТЕ</span><h1>Өзіңізге ыңғайлы сабақты таңдаңыз</h1><p>Уақытты, жаттықтырушыны және бос орындарды бір жерден көріңіз.</p></div>{% if session.role == 'admin' %}<a class="primary" href="{{ url_for('web.new_training_session') }}">＋ Жаттығу қосу</a>{% endif %}</div>
+  <div class="club-schedule-cover"><div><span class="club-kicker">ҚОЗҒАЛЫСҚА УАҚЫТ ТАБЫҢЫЗ</span><h2>Бір сабақтан бастаңыз.</h2><p>Жазылу үшін белсенді абонемент қажет. Сурет — демонстрациялық.</p></div></div>
+  {% for day, items in days %}
+  <section class="club-schedule-day" aria-label="{{ day.strftime('%d.%m.%Y') }}">
+    <div class="club-schedule-date"><strong>{{ day.strftime('%d.%m') }}</strong><span>{{ day.strftime('%Y') }}</span></div>
+    <div class="club-schedule-classes">
+      {% for item in items %}<article class="club-schedule-card panel">
+        <div class="club-schedule-time"><strong>{{ item.starts_at.strftime('%H:%M') }}</strong><span>{{ item.duration_minutes }} минут</span></div>
+        <div class="club-schedule-detail"><h3>{{ item.title }}</h3><span>Жаттықтырушы: {{ item.coach }}</span></div>
+        <div class="club-schedule-spots"><strong>{{ item.capacity - item.booked_count }}</strong><span>{{ item.capacity }} орыннан бос</span></div>
+        <div class="club-schedule-action">
+        {% if item.id in booked_ids %}<form action="{{ url_for('web.cancel_training', session_id=item.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary-btn" type="submit">Жазылудан бас тарту</button></form>
+        {% elif session.role == 'client' and session.user_id %}{% if item.booked_count < item.capacity %}<form action="{{ url_for('web.book_training', session_id=item.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary" type="submit">Жазылу →</button></form>{% else %}<span class="muted">Орын жоқ</span>{% endif %}
+        {% elif not session.user_id %}<a class="secondary-btn" href="{{ url_for('web.login') }}">Жазылу үшін кіру</a>{% endif %}
+        </div>
+      </article>{% endfor %}
+    </div>
+  </section>
+  {% else %}<div class="panel empty-state"><b>Әзірге жаттығу жарияланбады</b><span>Кестені клуб әкімшісі толтырады.</span></div>{% endfor %}
 </div>
 {% endblock %}

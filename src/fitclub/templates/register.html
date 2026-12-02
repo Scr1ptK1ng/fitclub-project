@@ -22,6 +22,7 @@
       <p class="muted">Жеке кабинет ашу үшін деректеріңізді енгізіңіз.</p>
 
       <form method="post" action="{{ url_for('web.register') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if selected_plan in ['basic', 'unlimited'] %}<input type="hidden" name="plan" value="{{ selected_plan }}"><p class="club-selection-note">Тариф таңдалды. Аккаунт ашылған соң демо төлемді растауға өтесіз.</p>{% endif %}
         <div class="field">
           <label for="reg-name">Аты-жөні</label>
           <span id="reg-name-hint" class="hint">Толық аты-жөніңіз (бір өрісте).</span>

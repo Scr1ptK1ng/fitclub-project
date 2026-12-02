@@ -7,8 +7,8 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash
 
-from .models import Attendance, AuditEvent, Client, Membership, Payment, PurchaseOrder, TrainingBooking, TrainingSession, User, db
-from .security import normalize_contact, roles_required
+from .models import Attendance, AuditEvent, Client, Membership, MembershipFreeze, Payment, PurchaseOrder, TrainingBooking, TrainingSession, TrialRequest, User, db
+from .security import limiter, normalize_contact, roles_required
 
 operations = Blueprint("operations", __name__)
 PLANS = {
@@ -22,13 +22,55 @@ def current_client():
     return Client.query.filter_by(contact=user.login).first_or_404()
 
 
+@operations.post("/trial")
+@limiter.limit("3 per hour")
+def request_trial():
+    if not current_app.config["TRIAL_REQUESTS_ENABLED"]:
+        abort(503)
+    name = request.form.get("full_name", "").strip()[:160]
+    contact = normalize_contact(request.form.get("contact", ""))[:120]
+    direction = request.form.get("direction", "")
+    if not name or not contact or direction not in {"strength", "yoga", "boxing", "functional"} or request.form.get("consent") != "yes":
+        abort(400)
+    db.session.add(TrialRequest(full_name=name, contact=contact, direction=direction))
+    db.session.commit()
+    flash("Өтінім қабылданды. Бұл демо орта: нақты клубтан қоңырау түспейді.", "success")
+    return redirect(url_for("web.index", _anchor="trial"))
+
+
+@operations.post("/trial/<int:trial_id>/handled")
+@roles_required("admin")
+def handle_trial(trial_id):
+    item = db.get_or_404(TrialRequest, trial_id)
+    item.handled = True
+    db.session.commit()
+    return redirect(url_for("operations.staff"))
+
+
+@operations.post("/memberships/<int:membership_id>/freeze")
+@roles_required("client")
+def freeze_membership(membership_id):
+    client = current_client()
+    membership = Membership.query.filter_by(id=membership_id, client_id=client.id).with_for_update().first_or_404()
+    if membership.status != "active" or membership.freezes or not Payment.query.filter_by(membership_id=membership.id, status="paid").first():
+        abort(409)
+    if TrainingBooking.query.join(TrainingSession).filter(TrainingBooking.client_id == client.id, TrainingBooking.active.is_(True), TrainingSession.starts_at >= datetime.now(), TrainingSession.starts_at < datetime.now() + timedelta(days=7)).first():
+        abort(409, description="Алдағы жеті күнге жазылған сабақты алдымен тоқтатыңыз.")
+    today = date.today()
+    membership.ends_on += timedelta(days=7)
+    db.session.add(MembershipFreeze(membership_id=membership.id, starts_on=today, ends_on=today + timedelta(days=6)))
+    db.session.commit()
+    flash("Абонемент жеті күнге мұздатылды; аяқталу мерзімі жеті күнге ұзартылды.", "success")
+    return redirect(url_for("web.portal"))
+
+
 @operations.get("/staff")
 @roles_required("admin", "coach")
 def staff():
     query = TrainingSession.query
     if session["role"] == "coach":
         query = query.filter_by(coach_user_id=session["user_id"])
-    return render_template("staff.html", trainings=query.order_by(TrainingSession.starts_at.desc()).limit(100).all(), clients=Client.query.all() if session["role"] == "admin" else [], coaches=User.query.filter_by(role="coach", active=True).all())
+    return render_template("staff.html", trainings=query.order_by(TrainingSession.starts_at.desc()).limit(100).all(), clients=Client.query.all() if session["role"] == "admin" else [], coaches=User.query.filter_by(role="coach", active=True).all(), trial_requests=TrialRequest.query.order_by(TrialRequest.id.desc()).limit(30).all() if session["role"] == "admin" else [])
 
 
 @operations.post("/staff/users")
@@ -89,7 +131,7 @@ def attend():
         return redirect(url_for("operations.staff"))
     if booking and Attendance.query.filter_by(booking_id=booking.id).first():
         return redirect(url_for("operations.roster", training_id=booking.session_id))
-    membership = Membership.query.filter(Membership.client_id == client_id, Membership.starts_on <= when, Membership.ends_on >= when).filter(db.or_(Membership.unlimited.is_(True), Membership.remaining_visits > 0)).order_by(Membership.ends_on).with_for_update().first()
+    membership = Membership.query.filter(Membership.client_id == client_id, Membership.starts_on <= when, Membership.ends_on >= when).filter(db.or_(Membership.unlimited.is_(True), Membership.remaining_visits > 0)).filter(~Membership.freezes.any(db.and_(MembershipFreeze.starts_on <= when, MembershipFreeze.ends_on >= when))).order_by(Membership.ends_on).with_for_update().first()
     if not membership:
         abort(409, description="Жарамды абонемент немесе келу қалдығы жоқ.")
     if not membership.unlimited:
@@ -174,7 +216,7 @@ def order(order_id):
             changed = PurchaseOrder.query.filter_by(id=order.id, status="pending").update({PurchaseOrder.status: "paid"})
             if not changed:
                 db.session.rollback()
-                return redirect(url_for("web.portal"))
+                return redirect(url_for("web.schedule"))
             plan = PLANS[order.plan_id]
             latest = db.session.scalar(db.select(func.max(Membership.ends_on)).where(Membership.client_id == client.id))
             start = max(date.today(), latest + timedelta(days=1)) if latest else date.today()
@@ -184,7 +226,8 @@ def order(order_id):
             db.session.add(Payment(membership=membership, amount=order.amount, status="paid", external_reference="DEMO-" + order.gateway + "-" + str(order.id), request_id="order-" + order.request_id))
             order.membership_id = membership.id
             db.session.commit()
-        return redirect(url_for("web.portal"))
+        flash("Демо төлем расталды. Енді кестеден сабақ таңдаңыз.", "success")
+        return redirect(url_for("web.schedule"))
     return render_template("order.html", order=order)
 
 

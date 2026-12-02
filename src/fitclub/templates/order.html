@@ -1,1 +1,7 @@
-{% extends 'base.html' %}{% block content %}<section class="panel"><h1>Демо төлем</h1><p>Бұл банкке ақша жібермейтін сынақ шлюзі. Карта деректері сұралмайды.</p><h2>{{ 'Kaspi QR' if order.gateway == 'kaspi-demo' else 'Halyk QR' }} · DEMO</h2><p>{{ order.amount }} ₸ · № {{ order.id }}</p><p>Күйі: {{ order.status }}</p>{% if order.status == 'pending' %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary">Демо төлемді растау</button></form>{% endif %}<a href="{{ url_for('web.portal') }}">Кабинетке оралу</a></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Тарифті растау · FitClub{% endblock %}
+{% block page_name %}Тарифті растау{% endblock %}
+{% block content %}
+<div class="club-journey"><span class="done">1 · Тариф таңдалды</span><span class="done">2 · Демо растау</span><span>3 · Сабаққа жазылу</span></div>
+<section class="club-order panel"><span class="eyebrow">СЫНАҚ РЕЖИМІ</span><h1>Тариф дайын</h1><p>Төмендегі растау тек демо абонемент ашады. Kaspi немесе Halyk арқылы нақты ақша аударылмайды, карта деректері сұралмайды.</p><div class="club-order-total"><span>{{ plans[order.plan_id].name }}</span><strong>{{ '{:,.0f}'.format(order.amount).replace(',', ' ') }} ₸</strong></div><p>Таңдалған нұсқа: {{ 'Kaspi QR' if order.gateway == 'kaspi-demo' else 'Halyk QR' }} · DEMO</p>{% if order.status == 'pending' %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="club-button">Демо төлемді растау →</button></form>{% else %}<a class="club-button" href="{{ url_for('web.schedule') }}">Сабақ таңдауға өту →</a>{% endif %}<a class="club-text-link" href="{{ url_for('web.portal') }}">Кабинетке қайту</a></section>
+{% endblock %}

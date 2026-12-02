@@ -8,6 +8,7 @@ services:
       FITCLUB_ADMIN_PASSWORD: ${FITCLUB_ADMIN_PASSWORD:?set FITCLUB_ADMIN_PASSWORD}
       FITCLUB_MONTHLY_REVENUE_TARGET: ${FITCLUB_MONTHLY_REVENUE_TARGET:-100000}
       FITCLUB_DEMO_PAYMENTS: "1"
+      FITCLUB_TRIAL_REQUESTS: "1"
     command: >-
       sh -c "flask --app fitclub init-db &&
       flask --app fitclub check-db &&

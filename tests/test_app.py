@@ -247,7 +247,7 @@ class FitClubTestCase(unittest.TestCase):
             ("/clients/new", "Клиентті тіркеу"),
             (f"/clients/{client_id}", "Аружан Нұрлан"),
             (f"/clients/{client_id}/memberships/new", "Абонемент түрі"),
-            (f"/memberships/{membership_id}/extend", "Жаңа ID"),
+            (f"/memberships/{membership_id}/extend", "Қайта басқанда абонемент екі рет жасалмайды"),
             (f"/memberships/{membership_id}/payments/new", "Төлем күйі"),
             ("/clients?status=active", "Аружан Нұрлан"),
             ("/clients?status=pending", "Аружан Нұрлан"),

@@ -51,26 +51,7 @@
       </div>
     </div>
 
-    <div class="form-section">
-      <div class="field">
-        <label for="ext-request-id">Request ID (идемпотенттік кілті) <span class="req-mark" aria-hidden="true">*</span></label>
-        <span id="ext-req-hint" class="hint">Бір сұрау қайта жіберілсе, екінші абонемент жасалмайды.</span>
-        <div class="input-action-row">
-          <input id="ext-request-id"
-                 name="request_id"
-                 type="text"
-                 value="{{ values.request_id }}"
-                 autocorrect="off"
-                 autocapitalize="none"
-                 spellcheck="false"
-                 aria-describedby="ext-req-hint"
-                 data-error="ext-req-err"
-                 required>
-          <button type="button" class="pill-btn" data-gen-id="ext-{{ previous.id }}" data-target="#ext-request-id">↻ Жаңа ID</button>
-        </div>
-        <div id="ext-req-err" class="error-msg"><span role="img" aria-label="Қате">❌</span> Request ID толтырыңыз.</div>
-      </div>
-    </div>
+    <input type="hidden" name="request_id" value="{{ values.request_id }}">
 
     <div class="form-actions">
       <a class="secondary-btn" href="{{ url_for('web.client_detail', client_id=previous.client.id) }}">Болдырмау</a>
@@ -85,7 +66,7 @@
       <p>Қолданыстағы мерзім: {{ previous.starts_on }} — {{ previous.ends_on }}</p>
       <ul class="context-list">
         <li>Ұзарту бұрынғы кезеңді өшірмейді, жаңа тарихи жазба қосады.</li>
-        <li>Желі үзілісінде қайта басудан `request_id` қорғайды.</li>
+        <li>Қайта басқанда абонемент екі рет жасалмайды.</li>
       </ul>
     </div>
   </aside>
