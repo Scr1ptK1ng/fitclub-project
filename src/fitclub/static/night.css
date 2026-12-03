@@ -84,7 +84,7 @@ a { color: var(--night-accent); }
 .club-hero {
   display: flex; align-items: center; position: relative;
   min-height: clamp(500px, 34vw, 560px);
-  padding: 0; background: #0a0e0f; color: #fff; isolation: isolate;
+  padding: 0; background: #0a0e0f; color: #fff; isolation: isolate; overflow: hidden;
 }
 .club-hero-image {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -120,7 +120,11 @@ a { color: var(--night-accent); }
 .club-hero .club-button-outline { border-color: #d4dcd4aa; color: #fff!important; background: #0c1111a8; }
 .club-hero .club-button-outline:hover { background: #e8eee925; }
 .club-scroll { bottom: 24px; color: #fff!important; }
-.club-marquee { display: none; }
+.club-marquee {
+  display: block; padding: 11px 0; border-block: 1px solid #d2f567;
+  background: var(--night-accent); color: #0b1111;
+}
+.club-marquee > div { font-size: clamp(17px, 2vw, 25px); letter-spacing: .03em; }
 
 /* Әр бағытқа өз суреті берілді; бұл нақты жаттықтырушының фотосы емес. */
 #directions { padding: 0; }
@@ -445,9 +449,16 @@ body.client-page:is(.theme-sand,.theme-ocean) .club-portal-highlights article:fi
 @media (prefers-reduced-motion: no-preference) {
   .club-hero-copy { animation: night-arrive .7s ease-out both; }
   @keyframes night-arrive { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .club-hero-image { animation: night-hero-breathe 12s ease-in-out infinite alternate; }
+  @keyframes night-hero-breathe { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .club-scroll span { display: inline-block; animation: night-scroll-hint 1.8s ease-in-out infinite; }
+  @keyframes night-scroll-hint { 50% { transform: translateY(7px); } }
   .club-direction, .club-plan, .club-schedule-card { transition: border-color .25s ease, background-color .25s ease; }
   .club-plan:hover, .club-schedule-card:hover { border-color: #97ae5f; box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .club-hero-copy, .club-hero-image { animation: none!important; }
+  .club-site *, .club-site *::before, .club-site *::after { animation: none!important; transition: none!important; }
+}
+body.motion-off .club-site *, body.motion-off .club-site *::before, body.motion-off .club-site *::after {
+  animation: none!important; transition: none!important;
 }
