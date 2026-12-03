@@ -133,7 +133,7 @@ class FitClubTestCase(unittest.TestCase):
     def test_public_registration_creates_client_portal(self):
         home = self.client.get("/")
         self.assertEqual(home.status_code, 200)
-        self.assertIn("Жаттығу жолыңыз".encode(), home.data)
+        self.assertIn("Қозғалыс".encode(), home.data)
         self.assertIn(b'href="/register"', home.data)
         response = self.client.post("/register", data={
             "full_name": "Жанар Қали", "contact": "zhanar@example.kz", "password": "strong-pass", "confirmation": "strong-pass"

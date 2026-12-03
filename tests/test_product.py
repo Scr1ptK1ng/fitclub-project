@@ -46,7 +46,7 @@ def test_purchase_idempotency_and_server_price(app):
 def test_public_plan_path_and_trial_queue(app):
     visitor = app.test_client()
     home = visitor.get("/").get_data(as_text=True)
-    assert "Жаттығу жолыңыз" in home
+    assert "Қозғалыс" in home
     assert "request_id" not in home
     assert visitor.post("/trial", data={"full_name": "Сынақ", "contact": "trial@example.kz", "direction": "yoga"}).status_code == 400
     assert visitor.post("/trial", data={"full_name": "Сынақ", "contact": "trial@example.kz", "direction": "yoga", "consent": "yes"}).status_code == 302

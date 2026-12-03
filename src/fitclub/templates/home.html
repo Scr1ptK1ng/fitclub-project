@@ -12,9 +12,10 @@
 
   <section class="club-hero" aria-label="FitClub клубы">
     <div class="club-hero-image"></div><div class="club-hero-shade"></div>
-    <div class="club-hero-copy"><span class="club-kicker">FITCLUB · ЖАТТЫҒУ КЕҢІСТІГІ</span><h1>Жаттығу жолыңыз<br><em>осында басталады.</em></h1><p>Өзіңізге сай бағытты таңдаңыз. Кестені және тарифтерді тіркелмей-ақ көріңіз — жеке кабинет кейін қажет болады.</p><div class="club-hero-actions"><a class="club-button" href="#trial">Сынақ жаттығуына өтінім →</a><a class="club-button-outline" href="{{ url_for('web.schedule') }}">Кестені көру</a></div><small>Көрнекі суреттер мен тарифтер — демонстрациялық үлгі.</small></div>
+    <div class="club-hero-copy"><span class="club-kicker">FITCLUB / ЖАТТЫҒУ КЕҢІСТІГІ</span><h1>Қозғалыс<br><em>сені өзгертеді.</em></h1><p>Күш, тепе-теңдік және қарқын. Өзіңе жақын бағытты тауып, кестеден бос орынды бірден көр.</p><div class="club-hero-actions"><a class="club-button" href="{{ url_for('web.schedule') }}">Сабақтарды көру <span aria-hidden="true">↗</span></a><a class="club-button-outline" href="#trial">Сынақ жаттығуы <span aria-hidden="true">↗</span></a></div><small>Көрнекі суреттер мен тарифтер — демонстрациялық үлгі.</small></div>
     <a class="club-scroll" href="#directions">ТӨМЕН ҚАРАҢЫЗ <span>↓</span></a>
   </section>
+  <div class="club-marquee" aria-hidden="true"><div>FITCLUB <span>✳</span> ҚОЗҒАЛЫС <span>✳</span> КҮШ <span>✳</span> ТЕПЕ-ТЕҢДІК <span>✳</span> ӨЗ ЫРҒАҒЫҢ <span>✳</span> FITCLUB <span>✳</span> ҚОЗҒАЛЫС <span>✳</span> КҮШ <span>✳</span> ТЕПЕ-ТЕҢДІК <span>✳</span> ӨЗ ЫРҒАҒЫҢ <span>✳</span></div></div>
 
   <section id="directions" class="club-section"><div class="club-section-head"><div><span class="club-kicker">ӨЗ ЫРҒАҒЫҢЫЗДЫ ТАБЫҢЫЗ</span><h2>Қай бағыт сізге жақын?</h2></div><p>Бағыттар клуб концепциясын көрсетеді. Нақты ашылған сабақтар мен бос орындар кестеде беріледі.</p></div><div class="club-directions">
     <a href="{{ url_for('web.schedule') }}" class="club-direction"><span>01 / ҚУАТ</span><h3>Күш жаттығулары</h3><p>Жеке мақсатқа сай қарқын мен жүйелі жаттығу.</p><b>Кестені көру ↗</b></a>
