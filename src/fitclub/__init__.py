@@ -7,6 +7,7 @@ from decimal import Decimal
 import click
 from flask import Flask, session
 from flask_migrate import Migrate
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash
 from sqlalchemy import text
 
@@ -17,19 +18,23 @@ from .security import csrf, limiter
 
 def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__)
+    on_render = os.environ.get("RENDER") == "true"
+    default_demo_flag = "1" if on_render else "0"
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("FITCLUB_SECRET_KEY", "development-only-change-me"),
         SQLALCHEMY_DATABASE_URI=os.environ.get("FITCLUB_DATABASE_URL", "sqlite:///fitclub.db"),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
-        SESSION_COOKIE_SECURE=os.environ.get("FITCLUB_ENV") == "production",
+        SESSION_COOKIE_SECURE=os.environ.get("FITCLUB_ENV") == "production" or on_render,
         MAX_CONTENT_LENGTH=1024 * 1024,
         RATELIMIT_STORAGE_URI=os.environ.get("FITCLUB_REDIS_URL", "memory://"),
-        DEMO_PAYMENTS=os.environ.get("FITCLUB_DEMO_PAYMENTS", "0") == "1",
-        TRIAL_REQUESTS_ENABLED=os.environ.get("FITCLUB_TRIAL_REQUESTS", "0") == "1",
+        DEMO_PAYMENTS=os.environ.get("FITCLUB_DEMO_PAYMENTS", default_demo_flag) == "1",
+        TRIAL_REQUESTS_ENABLED=os.environ.get("FITCLUB_TRIAL_REQUESTS", default_demo_flag) == "1",
         MONTHLY_REVENUE_TARGET=max(1, int(os.environ.get("FITCLUB_MONTHLY_REVENUE_TARGET", "100000"))),
     )
+    if on_render or os.environ.get("FITCLUB_ENV") == "production":
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     if test_config:
         app.config.update(test_config)
         if app.testing:

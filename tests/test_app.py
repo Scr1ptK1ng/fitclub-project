@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import json
+import os
 import tempfile
 import unittest
+import urllib.error
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from unittest import mock
 
 from werkzeug.security import generate_password_hash
 
@@ -284,6 +288,48 @@ class FitClubTestCase(unittest.TestCase):
         self.assertEqual(portal_res.status_code, 200)
         self.assertIn("Лимитсіз абонемент".encode(), portal_res.data)
         self.assertIn("<progress".encode(), portal_res.data)
+
+    def test_groq_club_assistant_redacts_pii_and_falls_back_on_error(self):
+        captured: dict[str, object] = {}
+
+        class _FakeGroqResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self) -> bytes:
+                return json.dumps(
+                    {
+                        "model": "llama-3.3-70b-versatile",
+                        "choices": [{"message": {"content": "Сіздің ДСИ (ИМТ) = 18.5. Кешкі йога сабағына жазылуды ұсынамын."}}],
+                    }
+                ).encode("utf-8")
+
+        def _fake_urlopen(req, timeout=12):
+            captured["body"] = json.loads(req.data.decode("utf-8"))
+            return _FakeGroqResp()
+
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "gsk_test_fake_key"}):
+            with mock.patch("urllib.request.urlopen", side_effect=_fake_urlopen):
+                res = self.client.post(
+                    "/help",
+                    data={"question": "Бойым 180 салмағым 60 +77015550101 user@test.kz 990101300123 сабақ ұсын"},
+                )
+            self.assertEqual(res.status_code, 200)
+            html = res.get_data(as_text=True)
+            self.assertIn("Groq AI (llama-3.3-70b-versatile)", html)
+            self.assertIn("18.5", html)
+            sent_user_msg = captured["body"]["messages"][1]["content"]
+            self.assertNotIn("+77015550101", sent_user_msg)
+            self.assertNotIn("user@test.kz", sent_user_msg)
+            self.assertNotIn("990101300123", sent_user_msg)
+
+            with mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError("offline")):
+                fallback_res = self.client.post("/help", data={"question": "Абонемент қашан бітеді?"})
+            self.assertEqual(fallback_res.status_code, 200)
+            self.assertIn("Абонемент мерзімі", fallback_res.get_data(as_text=True))
 
 
 if __name__ == "__main__":

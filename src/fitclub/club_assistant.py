@@ -1,9 +1,13 @@
-"""Клуб сұрақтарына арналған жергілікті TF-IDF іздеуі және қауіпсіз жауап шекарасы."""
+"""Клуб сұрақтарына арналған жергілікті TF-IDF іздеуі, Groq LLM контуры және қауіпсіз жауап шекарасы."""
 
 from __future__ import annotations
 
+import json
 import math
+import os
 import re
+import urllib.error
+import urllib.request
 from collections import Counter
 
 
@@ -20,8 +24,18 @@ KNOWLEDGE = (
     ("contact", "Клубтың нақты байланыс дерегі бұл демонстрациялық нұсқада бекітілмеген. Ақпаратты клуб әкімшісінен нақтылаңыз.", ("клуб телефоны қандай", "мекенжайды қайдан табамын", "әкімшімен қалай байланысамын")),
 )
 
-PRIVATE_PATTERN = re.compile(r"(?<!\d)(?:\+7|8)[\s()\-]*\d{3}[\s()\-]*\d{3}[\s()\-]*\d{2}[\s()\-]*\d{2}(?!\d)|\b\d{12}\b|\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
+PRIVATE_PATTERN = re.compile(
+    r"(?<!\d)(?:\+7|8)[\s()\-]*\d{3}[\s()\-]*\d{3}[\s()\-]*\d{2}[\s()\-]*\d{2}(?!\d)"
+    r"|\b(?:\d[ -]*?){13,19}\b"
+    r"|\b\d{12}\b"
+    r"|\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b"
+)
+UNSAFE_QUERY_PATTERN = re.compile(
+    r"диагноз|дәрі|рецепт|банктік карта|номер карт|cvv|ақша аудар|жсн.*адамның дерег",
+    re.IGNORECASE,
+)
 WORD_PATTERN = re.compile(r"[а-яәіңғүұқөһёa-z0-9]+", re.IGNORECASE)
+GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
 def _terms(value: str) -> Counter[str]:
@@ -63,6 +77,107 @@ KNOWLEDGE_RU = {
     "availability": "Свободные места показаны в расписании. Когда все места заняты, запись закрывается.",
     "contact": "Контакты реального клуба в этой демонстрационной версии не утверждены. Уточните их у администратора.",
 }
+
+
+def sanitize_question(question: str) -> str:
+    """ҚР Z1300000094 талабына сай телефон, email, ЖСН және карта нөмірлерін сүзу."""
+    return PRIVATE_PATTERN.sub(" ", question[:500]).strip()
+
+
+def is_groq_configured() -> bool:
+    """GROQ_API_KEY орнатылғанын тексеру."""
+    return bool(os.environ.get("GROQ_API_KEY", "").strip())
+
+
+def _infer_action_source(question: str) -> str | None:
+    low = question.casefold()
+    if any(w in low for w in ("сабақ", "жаттығу", "кесте", "заняти", "трениров", "расписан", "йога", "бокс")):
+        return "schedule"
+    if any(w in low for w in ("тариф", "абонемент", "баға", "цена", "стоим", "посещен", "келу", "мұздат", "замороз")):
+        return "membership"
+    return None
+
+
+def ask_groq_assistant(
+    question: str,
+    language: str = "kk",
+    schedule_lines: list[str] | None = None,
+    plans_lines: list[str] | None = None,
+) -> dict[str, object] | None:
+    """Groq API арқылы клуб деректеріне сүйеніп жауап беру; сәтсіз болса None қайтарады."""
+    api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not api_key:
+        return None
+
+    clean = sanitize_question(question)
+    fallback = FALLBACK_RU if language == "ru" else FALLBACK
+    if not clean:
+        return {"answer": fallback, "source": None, "score": 0.0, "fallback": True}
+    if UNSAFE_QUERY_PATTERN.search(clean):
+        return {"answer": fallback, "source": None, "score": 0.0, "fallback": True}
+
+    model = os.environ.get("FITCLUB_GROQ_MODEL", "llama-3.3-70b-versatile").strip() or "llama-3.3-70b-versatile"
+    sched_block = "\n".join(schedule_lines) if schedule_lines else "Жарияланған бос сабақтар жоқ."
+    plans_block = "\n".join(plans_lines) if plans_lines else "Базалық (8 келу) — 18000 ₸; Лимитсіз (30 күн) — 24000 ₸."
+    reply_lang = (
+        "Отвечай на грамотном русском языке (если пользователь написал по-казахски — ответь по-казахски)."
+        if language == "ru"
+        else "Егер сұрақ орысша қойылса — орысша, әйтпесе таза қазақ тілінде жауап бер."
+    )
+
+    system_prompt = (
+        "Сен FitClub фитнес-клубының ресми AI-кеңесшісісің. "
+        f"{reply_lang} Жауабың нақты, қысқа (2–5 сөйлем) және пайдалы болсын.\n"
+        "Клуб ережелері:\n"
+        "- Кесте /schedule бетінде тіркелмей-ақ ашық.\n"
+        "- Жазылу және болдырмау жеке кабинетте (/portal) белсенді төленген абонементпен жасалады.\n"
+        "- Белсенді абонементті /portal ішінде 1 рет 7 күнге мұздатуға (freeze) болады, мерзімі 7 күнге ұзарады.\n"
+        "- Төлем демо-режимде расталады; банк картасының нөмірі мен CVV ешқашан сұралмайды.\n"
+        "- Жалпы фитнес, жаттығу бағытын таңдау және ДСИ (ИМТ = салмақ_кг / бой_м^2) есептеулерін дәл шығарып бер, "
+        "бірақ медициналық диагноз қойма.\n"
+        "- Клубтың нақты мекенжайы мен телефоны бекітілмеген — сұраса, әкімшіден нақтылауды ұсын.\n\n"
+        f"Ағымдағы тарифтер:\n{plans_block}\n\n"
+        f"Жақын бос жаттығулар:\n{sched_block}"
+    )
+
+    payload = json.dumps(
+        {
+            "model": model,
+            "temperature": 0.2,
+            "max_tokens": 360,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": clean},
+            ],
+        }
+    ).encode("utf-8")
+
+    req = urllib.request.Request(
+        GROQ_API_URL,
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "FitClub-Assistant/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        text = (body["choices"][0]["message"]["content"] or "").strip()
+        if not text:
+            return None
+        return {
+            "answer": PRIVATE_PATTERN.sub("[REDACTED]", text),
+            "source": _infer_action_source(clean),
+            "score": 1.0,
+            "fallback": False,
+            "provider": "groq",
+            "model": body.get("model", model),
+        }
+    except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError):
+        return None
 
 
 def answer_question(question: str, language: str = "kk") -> dict[str, object]:

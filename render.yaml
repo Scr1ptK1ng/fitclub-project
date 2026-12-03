@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: fitclub-project
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: FITCLUB_SECRET_KEY
+        generateValue: true
+      - key: FITCLUB_DATABASE_URL
+        value: sqlite:////data/fitclub.db
+      - key: FITCLUB_ADMIN_LOGIN
+        value: admin
+      - key: FITCLUB_ADMIN_PASSWORD
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: FITCLUB_GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: FITCLUB_DEMO_PAYMENTS
+        value: "1"
+      - key: FITCLUB_TRIAL_REQUESTS
+        value: "1"
+      - key: FITCLUB_SEED_DEMO
+        value: "1"
+      - key: WEB_CONCURRENCY
+        value: "2"

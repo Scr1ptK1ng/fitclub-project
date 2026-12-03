@@ -1,5 +1,5 @@
 # fitclub-project
-Фитнес-клубты басқару жүйесі. Жергілікті демо: `docker compose -f compose.demo.yaml up --build`. Өндірістік құрастыру: `docker compose up --build` (PostgreSQL, Redis, миграция, Gunicorn). Құпия мәндер `.env` арқылы беріледі; репозиторийге салынбайды.
+Фитнес-клубты басқару жүйесі. Жергілікті демо: `docker compose -f compose.demo.yaml up --build`. Өндірістік құрастыру: `docker compose up --build` (PostgreSQL, Redis, миграция, Gunicorn). Render.com тегін жариялауы `render.yaml` Blueprint арқылы қолдау табады (`GROQ_API_KEY` қосылса, `/help` бетінде `llama-3.3-70b-versatile` іске қосылады). Құпия мәндер `.env` арқылы беріледі; репозиторийге салынбайды.
 
 ## Course artifacts
 
