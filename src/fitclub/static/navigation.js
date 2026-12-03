@@ -22,9 +22,11 @@ if (siteMenu) {
 const clientNavigation = document.querySelector('body.client-page #site-navigation');
 if (clientNavigation) {
   const updateClientNavigation = () => {
+    const currentHash = location.pathname === '/portal' && ['#bookings', '#tariffs'].includes(location.hash)
+      ? location.hash : '';
     clientNavigation.querySelectorAll('a').forEach((link) => {
       const target = new URL(link.href);
-      const active = target.pathname === location.pathname && target.hash === location.hash;
+      const active = target.pathname === location.pathname && target.hash === currentHash;
       link.classList.toggle('active', active);
       if (active) link.setAttribute('aria-current', target.hash ? 'location' : 'page');
       else link.removeAttribute('aria-current');
