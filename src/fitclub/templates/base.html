@@ -10,13 +10,13 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='experience.css') }}">
 </head>
 {% set auth_screen = request.endpoint in ['web.login', 'web.register'] %}
-<body class="{% if not session.user_id %}guest{% endif %} {% if auth_screen %}auth-page{% elif session.user_id and request.endpoint != 'web.index' %}app-page {{ session.role }}-page{% endif %}">
+<body class="{% if not session.user_id %}guest{% endif %} {% if auth_screen %}auth-page{% elif session.user_id and request.endpoint != 'web.index' %}app-page {{ session.role }}-page{% endif %} {% if session.role == 'client' %}theme-{{ session.get('display_theme', 'forest') }}{% if session.get('motion_enabled') == false %} motion-off{% endif %}{% endif %}">
   <div class="language-switch" aria-label="Интерфейс тілі"><button type="button" data-language="kk">KZ</button><button type="button" data-language="ru">RU</button></div>
   {% if session.user_id and not auth_screen and request.endpoint != 'web.index' %}
   <aside class="sidebar">
     <a class="brand" href="{{ url_for('web.index') }}">
       <span class="brand-mark">FC</span>
-      <span>FitClub<small>{{ 'Жаттығу кеңістігі' if session.role == 'client' else 'Операциялық жүйе' }}</small></span>
+      <span>FitClub{% if session.role == 'client' %}<small>Жаттығу кеңістігі</small>{% endif %}</span>
     </a>
     <button class="sidebar-menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false">Мәзір <span aria-hidden="true">☰</span></button>
     <nav id="site-navigation" aria-label="Негізгі мәзір">
@@ -32,6 +32,7 @@
          href="{{ url_for('web.pm_radar') }}"><span>✦</span> AI PM Радар</a>
       {% elif session.role == 'client' %}
       <a class="{% if request.endpoint == 'web.portal' %}active{% endif %}" {% if request.endpoint == 'web.portal' %}aria-current="page"{% endif %} href="{{ url_for('web.portal') }}"><span>◎</span> Менің кабинетім</a>
+      <a class="{% if request.endpoint == 'web.portal_settings' %}active{% endif %}" {% if request.endpoint == 'web.portal_settings' %}aria-current="page"{% endif %} href="{{ url_for('web.portal_settings') }}"><span>◉</span> Баптаулар</a>
       {% endif %}
       <a class="{% if request.endpoint in ['web.schedule','web.new_training_session'] %}active{% endif %}" href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
       {% if session.role in ['admin','coach'] %}<a class="{% if request.endpoint in ['operations.staff','operations.roster'] %}active{% endif %}" href="{{ url_for('operations.staff') }}"><span>▤</span> Қызметкерлер кеңістігі</a>{% endif %}
@@ -39,14 +40,8 @@
       {% if session.role == 'manager' %}<a class="{% if request.endpoint == 'operations.audit' %}active{% endif %}" href="{{ url_for('operations.audit') }}"><span>◇</span> Өзгерістер журналы</a>{% endif %}
       <a class="{% if request.endpoint == 'web.club_help' %}active{% endif %}" href="{{ url_for('web.club_help') }}"><span>?</span> Көмек</a>
     </nav>
-    {% if session.role == 'admin' %}
-    <div class="premium-badge">
-      <span>✦</span>
-      <div><b>FitClub Басқару</b><small>Клуб пен AI контуры</small></div>
-    </div>
-    {% endif %}
     <div class="sidebar-footer">
-      <span class="status-dot"></span>Демо ортасы · ҚР контуры
+      {% if session.role != 'admin' %}<span class="status-dot"></span>Демо ортасы{% endif %}
       <form action="{{ url_for('web.logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="link-button">Жүйеден шығу</button>
       </form>
@@ -56,12 +51,12 @@
   <div class="page-shell">
     {% if session.user_id and not auth_screen and request.endpoint != 'web.index' %}
     <header class="topbar">
-      <div>
-        <span class="eyebrow">{{ 'МЕНІҢ FITCLUB КЕҢІСТІГІМ' if session.role == 'client' else 'ФИТНЕС-КЛУБТЫ БАСҚАРУ' }}</span>
+      {% if session.role != 'admin' %}<div>
+        {% if session.role == 'client' %}<span class="eyebrow">МЕНІҢ FITCLUB КЕҢІСТІГІМ</span>{% endif %}
         <strong>{% block page_name %}Жұмыс кеңістігі{% endblock %}</strong>
-      </div>
+      </div>{% endif %}
       <div class="topbar-actions">
-        <span class="live-pill"><i></i>ТІКЕЛЕЙ РЕЖИМ</span>
+        {% if session.role == 'client' %}<a class="topbar-settings" href="{{ url_for('web.portal_settings') }}">Баптаулар</a>{% endif %}
         <div class="user-chip">
           <span>{{ {'admin':'Ә','manager':'М','coach':'Ж','client':'К'}[session.role] }}</span>
           <div>{{ {'admin':'Әкімші','manager':'Менеджер','coach':'Жаттықтырушы','client':'Клуб мүшесі'}[session.role] }}<small>{{ 'Жеке кабинет' if session.role == 'client' else 'Клуб командасы' }}</small></div>

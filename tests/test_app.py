@@ -242,8 +242,8 @@ class FitClubTestCase(unittest.TestCase):
             membership_id = membership.id
 
         for path, snippet in [
-            ("/dashboard", "Клуб жұмысы."),
-            ("/dashboard", "<progress"),
+            ("/dashboard", "Басқару панелі"),
+            ("/dashboard", "Назар аударатын абонементтер"),
             ("/clients/new", "Клиентті тіркеу"),
             (f"/clients/{client_id}", "Аружан Нұрлан"),
             (f"/clients/{client_id}/memberships/new", "Абонемент түрі"),

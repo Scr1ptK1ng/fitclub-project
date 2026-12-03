@@ -8,10 +8,11 @@
     <h1>{{ client.full_name }}</h1>
     <p>Жаттығулар, абонемент және келулеріңіз — бір жерде.</p>
   </div>
-  <a class="primary" href="{{ url_for('web.schedule') }}">Жаттығулар кестесі →</a>
+  <div class="portal-heading-actions"><a class="primary" href="{{ url_for('web.schedule') }}">Жаттығулар кестесі →</a><a class="portal-settings-link" href="{{ url_for('web.portal_settings') }}">Кабинетті баптау</a></div>
 </div>
 {% if not memberships %}<div class="club-journey"><span class="done">1 · Тарифті таңдаңыз</span><span>2 · Демо төлемді растаңыз</span><span>3 · Сабаққа жазылыңыз</span></div>{% endif %}
-<section class="club-portal-highlights"><article><span>МЕНІҢ КЕЛУЛЕРІМ</span><strong>{{ attendance_count }}</strong><small>Тіркелген зал және топтық келулер</small></article><article><span>АЛДАҒЫ САБАҚТАР</span><strong>{{ booked|length }}</strong><small>Белсенді жазылулар</small></article><article><span>АБОНЕМЕНТ</span><strong>{{ days_remaining }}</strong><small>Қалған күн</small></article></section>
+<section class="club-portal-highlights"><article><span>МЕНІҢ КЕЛУЛЕРІМ</span><strong data-count="{{ attendance_count }}">{{ attendance_count }}</strong><small>Тіркелген зал және топтық келулер</small></article><article><span>АЛДАҒЫ САБАҚТАР</span><strong data-count="{{ booked|length }}">{{ booked|length }}</strong><small>Белсенді жазылулар</small></article><article><span>АБОНЕМЕНТ</span><strong data-count="{{ days_remaining }}">{{ days_remaining }}</strong><small>Қалған күн</small></article></section>
+<p class="portal-preference">Қалаған бағыт: <strong>{{ preferred_direction_label }}</strong> · <a href="{{ url_for('web.portal_settings') }}">Өзгерту</a></p>
 
 {% set current = memberships|first %}
 <section class="digital-pass">

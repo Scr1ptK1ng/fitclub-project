@@ -35,6 +35,19 @@ KZ_MONTHS = {
     12: "ЖЕЛТОҚСАН",
 }
 
+CLIENT_THEMES = {"forest": "Орман", "sand": "Құм", "ocean": "Көк"}
+CLIENT_DIRECTIONS = {"all": "Барлық бағыт", "strength": "Күш", "yoga": "Йога", "boxing": "Бокс", "functional": "Функционалдық"}
+DIRECTION_WORDS = {
+    "strength": ("күш", "сил"),
+    "yoga": ("йога", "стретч"),
+    "boxing": ("бокс",),
+    "functional": ("функционал",),
+}
+
+
+def preferred_training(item: TrainingSession, direction: str) -> bool:
+    return any(word in item.title.casefold() for word in DIRECTION_WORDS.get(direction, ()))
+
 
 @web.get("/health")
 def health():
@@ -202,6 +215,11 @@ def login():
             session.clear()
             session["user_id"] = user.id
             session["role"] = user.role
+            if user.role == "client":
+                client = Client.query.filter_by(contact=user.login).first()
+                if client:
+                    session["display_theme"] = client.display_theme
+                    session["motion_enabled"] = client.motion_enabled
             destinations = {"admin": "web.dashboard", "manager": "operations.reports", "coach": "operations.staff", "client": "web.portal"}
             return redirect(url_for(destinations[user.role]))
         flash("Кіру деректері қате.", "error")
@@ -236,6 +254,8 @@ def register():
             session.clear()
             session["user_id"] = account.id
             session["role"] = "client"
+            session["display_theme"] = "forest"
+            session["motion_enabled"] = True
             if current_app.config["DEMO_PAYMENTS"]:
                 from .operations import PLANS
 
@@ -260,11 +280,10 @@ def dashboard():
     today = date.today()
     today_label = f"{today.day} {KZ_MONTHS[today.month]} · {today.year}"
     client_count = db.session.scalar(db.select(func.count(Client.id))) or 0
-    active_memberships_list = (
-        Membership.query.filter(Membership.ends_on >= today)
-        .order_by(Membership.ends_on.asc())
-        .all()
-    )
+    active_memberships_list = [
+        item for item in Membership.query.filter(Membership.starts_on <= today, Membership.ends_on >= today)
+        .order_by(Membership.ends_on.asc()).all() if item.status == "active"
+    ]
     active_memberships = len(active_memberships_list)
     expiring_soon = []
     for item in active_memberships_list:
@@ -277,12 +296,6 @@ def dashboard():
     month_start = date(today.year, today.month, 1)
     paid_total = db.session.scalar(db.select(func.coalesce(func.sum(Payment.amount), 0)).where(Payment.status == "paid", Payment.created_at >= month_start)) or 0
     recent_clients = Client.query.order_by(Client.created_at.desc()).limit(5).all()
-    unlimited_memberships = sum(1 for item in active_memberships_list if item.unlimited)
-    limited_memberships = active_memberships - unlimited_memberships
-    membership_total = unlimited_memberships + limited_memberships
-    unlimited_percent = round(unlimited_memberships * 100 / membership_total) if membership_total else 0
-    revenue_target = current_app.config["MONTHLY_REVENUE_TARGET"]
-    revenue_progress = min(round(float(paid_total) * 100 / revenue_target), 100)
     return render_template(
         "dashboard.html",
         today=today,
@@ -293,11 +306,6 @@ def dashboard():
         paid_total=paid_total,
         pending_payments=Payment.query.filter_by(status="pending").count(),
         recent_clients=recent_clients,
-        unlimited_memberships=unlimited_memberships,
-        limited_memberships=limited_memberships,
-        unlimited_percent=unlimited_percent,
-        revenue_target=revenue_target,
-        revenue_progress=revenue_progress,
     )
 
 
@@ -320,7 +328,10 @@ def portal():
     client = Client.query.filter_by(contact=user.login).first_or_404()
     memberships = Membership.query.filter_by(client_id=client.id).order_by(Membership.ends_on.desc()).all()
     attendance = Attendance.query.filter_by(client_id=client.id).order_by(Attendance.created_at.desc()).limit(5).all()
-    upcoming = TrainingSession.query.filter(TrainingSession.starts_at >= datetime.now()).order_by(TrainingSession.starts_at).limit(4).all()
+    upcoming = TrainingSession.query.filter(TrainingSession.starts_at >= datetime.now()).order_by(TrainingSession.starts_at).limit(12).all()
+    if client.preferred_direction != "all":
+        upcoming.sort(key=lambda item: (not preferred_training(item, client.preferred_direction), item.starts_at))
+    upcoming = upcoming[:4]
     booked = {item.session_id for item in TrainingBooking.query.filter_by(client_id=client.id, active=True).all()}
     current = next((item for item in memberships if item.starts_on <= today <= item.ends_on), memberships[0] if memberships else None)
     days_remaining = max((current.ends_on - today).days, 0) if current and current.ends_on >= today else 0
@@ -338,7 +349,31 @@ def portal():
         days_remaining=days_remaining,
         total_days=total_days,
         ring_progress=ring_progress,
+        preferred_direction_label=CLIENT_DIRECTIONS.get(client.preferred_direction, CLIENT_DIRECTIONS["all"]),
     )
+
+
+@web.route("/portal/settings", methods=["GET", "POST"])
+@roles_required("client")
+def portal_settings():
+    user = db.session.get(User, session["user_id"])
+    client = Client.query.filter_by(contact=user.login).first_or_404()
+    if request.method == "POST":
+        theme = request.form.get("theme", "")
+        direction = request.form.get("direction", "")
+        motion = request.form.get("motion", "")
+        if theme not in CLIENT_THEMES or direction not in CLIENT_DIRECTIONS or motion not in {"on", "off"}:
+            flash("Баптаулардағы мәндерді қайта таңдаңыз.", "error")
+            return render_template("portal-settings.html", client=client, themes=CLIENT_THEMES, directions=CLIENT_DIRECTIONS), 400
+        client.display_theme = theme
+        client.preferred_direction = direction
+        client.motion_enabled = motion == "on"
+        db.session.commit()
+        session["display_theme"] = theme
+        session["motion_enabled"] = client.motion_enabled
+        flash("Баптаулар сақталды.", "success")
+        return redirect(url_for("web.portal_settings"))
+    return render_template("portal-settings.html", client=client, themes=CLIENT_THEMES, directions=CLIENT_DIRECTIONS)
 
 
 @web.route("/clients")

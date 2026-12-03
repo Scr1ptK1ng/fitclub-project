@@ -159,6 +159,35 @@ def test_navigation_only_shows_authorized_audit(app):
     assert 'href="/audit"' in browser.get("/reports").get_data(as_text=True)
 
 
+def test_client_preferences_persist_and_order_suggestions(app):
+    with app.app_context():
+        db.session.add_all([
+            TrainingSession(title="Күш жаттығуы", coach="А", starts_at=datetime.now() + timedelta(days=1), duration_minutes=60, capacity=10),
+            TrainingSession(title="Йога", coach="Б", starts_at=datetime.now() + timedelta(days=2), duration_minutes=60, capacity=10),
+        ])
+        db.session.commit()
+    browser = app.test_client()
+    login(browser, "client")
+    assert browser.get("/portal/settings").status_code == 200
+    response = browser.post("/portal/settings", data={"theme": "ocean", "direction": "yoga", "motion": "off"})
+    assert response.status_code == 302
+    with app.app_context():
+        saved = Client.query.filter_by(contact="client").one()
+        assert (saved.display_theme, saved.preferred_direction, saved.motion_enabled) == ("ocean", "yoga", False)
+    portal = browser.get("/portal").get_data(as_text=True)
+    assert "theme-ocean motion-off" in portal
+    assert portal.index("<h3>Йога</h3>") < portal.index("<h3>Күш жаттығуы</h3>")
+    browser.post("/logout")
+    login(browser, "client")
+    assert "theme-ocean motion-off" in browser.get("/portal").get_data(as_text=True)
+    assert browser.post("/portal/settings", data={"theme": "unknown", "direction": "all", "motion": "on"}).status_code == 400
+    with app.app_context():
+        assert Client.query.filter_by(contact="client").one().display_theme == "ocean"
+    browser.post("/logout")
+    login(browser, "admin")
+    assert browser.get("/portal/settings").status_code == 403
+
+
 def test_csrf_and_rate_limit(tmp_path):
     app = create_app({"TESTING": True, "WTF_CSRF_ENABLED": True, "RATELIMIT_ENABLED": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///" + (tmp_path / "secure.db").as_posix()})
     with app.app_context():

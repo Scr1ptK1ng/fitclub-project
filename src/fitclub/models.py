@@ -23,6 +23,9 @@ class Client(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     full_name = db.Column(db.String(160), nullable=False, index=True)
     contact = db.Column(db.String(120), nullable=False, unique=True, index=True)
+    display_theme = db.Column(db.String(20), nullable=False, default="forest")
+    preferred_direction = db.Column(db.String(20), nullable=False, default="all")
+    motion_enabled = db.Column(db.Boolean, nullable=False, default=True)
     created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(UTC))
     memberships = db.relationship("Membership", back_populates="client", cascade="all, delete-orphan")
 

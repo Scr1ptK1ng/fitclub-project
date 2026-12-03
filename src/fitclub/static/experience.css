@@ -113,7 +113,7 @@ body.client-page .page-heading {
   border-radius: 20px;
   display: flex;
   align-items: end;
-  background: linear-gradient(90deg, #10221af5, #10221ab0 58%, #10221a40), url('/static/images/club-hero.png') center 47% / cover;
+  background: linear-gradient(90deg, #10221ae8, #10221aab 42%, #10221a12 88%), url('/static/images/club-hero.png') center 47% / cover;
   color: #fff;
   box-shadow: 0 22px 48px #172d1c25;
 }
@@ -175,3 +175,123 @@ body.app-page .club-mini-classes article:hover .club-mini-photo { filter: satura
   html { scroll-behavior: auto; }
   .club-marquee > div, .club-hero-image { animation: none; }
 }
+
+/* Клиент баптаулары мен таңдалған көрініс. */
+.topbar-settings { color: #295c40; font-size: 13px; font-weight: 800; }
+.portal-heading-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.portal-settings-link { color: #fff; font-size: 13px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.portal-preference { margin: 0 0 22px; color: #63756a; font-size: 13px; }
+.portal-preference a { color: #24583a; font-weight: 800; text-decoration: underline; }
+.settings-heading { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 27px; }
+.settings-heading h1 { margin: 0 0 8px; font-size: clamp(29px, 3vw, 42px); letter-spacing: -.05em; }
+.settings-heading p { margin: 0; color: #63756a; }
+.settings-heading a { color: #285c40; font-weight: 800; font-size: 13px; }
+.client-settings { max-width: 960px; display: grid; gap: 16px; }
+.settings-fieldset { margin: 0; padding: 26px; background: #fff; border: 1px solid #d9e3d5; border-radius: 18px; min-width: 0; }
+.settings-fieldset legend { float: left; width: 100%; padding: 0; margin-bottom: 6px; color: #172b20; font-size: 20px; font-weight: 800; }
+.settings-fieldset p { clear: both; margin: 0 0 19px; color: #63756a; font-size: 13px; }
+.theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.theme-option { display: grid; gap: 9px; padding: 12px; border: 2px solid #dce5d8; border-radius: 13px; cursor: pointer; }
+.theme-option:has(input:checked) { border-color: #2b6748; box-shadow: 0 0 0 3px #b3dbac66; }
+.theme-option input { position: absolute; opacity: 0; }
+.theme-option:has(input:focus-visible) { outline: 3px solid #a4cb54; outline-offset: 3px; }
+.theme-option strong { padding: 0 4px 3px; font-size: 13px; }
+.theme-preview { display: grid; grid-template-columns: 55px 1fr; grid-template-rows: 42px 32px; gap: 8px; padding: 9px; height: 104px; border-radius: 9px; background: #f2f0e9; }
+.theme-preview i { grid-row: 1 / 3; border-radius: 5px; background: #10221a; }
+.theme-preview b { border-radius: 5px; background: #d5f28b; }
+.theme-preview small { border-radius: 5px; background: #fff; }
+.theme-swatch-sand .theme-preview { background: #f8f0e5; }
+.theme-swatch-sand .theme-preview i { background: #593c30; }
+.theme-swatch-sand .theme-preview b { background: #f0c88e; }
+.theme-swatch-ocean .theme-preview { background: #edf4f7; }
+.theme-swatch-ocean .theme-preview i { background: #173b4d; }
+.theme-swatch-ocean .theme-preview b { background: #a8e1ec; }
+.direction-options { display: flex; flex-wrap: wrap; gap: 9px; }
+.direction-options label { cursor: pointer; }
+.direction-options input { position: absolute; opacity: 0; }
+.direction-options span { display: inline-flex; align-items: center; min-height: 41px; padding: 9px 15px; border-radius: 99px; border: 1px solid #cbd8ca; color: #34493b; font-size: 13px; font-weight: 700; }
+.direction-options input:checked + span { background: #193b29; border-color: #193b29; color: #fff; }
+.direction-options input:focus-visible + span { outline: 3px solid #a4cb54; outline-offset: 3px; }
+.settings-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 17px; padding: 6px 0 25px; }
+.settings-actions span { color: #63756a; font-size: 12px; }
+
+body.client-page.theme-sand { --experience-forest: #593c30; --experience-lime: #f0c88e; --paper: #f8f0e5; --brand-color: #955b3e; background: #f8f0e5; }
+body.client-page.theme-ocean { --experience-forest: #173b4d; --experience-lime: #a8e1ec; --paper: #edf4f7; --brand-color: #245b73; background: #edf4f7; }
+body.client-page:is(.theme-sand, .theme-ocean) .sidebar { background: var(--experience-forest); border-color: var(--experience-forest); }
+body.client-page:is(.theme-sand, .theme-ocean) .brand-mark { background: var(--experience-lime); color: var(--experience-forest); }
+body.client-page:is(.theme-sand, .theme-ocean) .sidebar nav a.active { background: #ffffff20; border-color: #ffffff35; box-shadow: inset 3px 0 var(--experience-lime); }
+body.client-page:is(.theme-sand, .theme-ocean) .page-heading { background: linear-gradient(90deg, color-mix(in srgb, var(--experience-forest) 91%, transparent), color-mix(in srgb, var(--experience-forest) 55%, transparent) 42%, color-mix(in srgb, var(--experience-forest) 8%, transparent) 88%), url('/static/images/club-hero.png') center 47% / cover; }
+body.client-page:is(.theme-sand, .theme-ocean) .page-heading :is(.eyebrow, .portal-settings-link) { color: var(--experience-lime); }
+body.client-page:is(.theme-sand, .theme-ocean) .page-heading .primary { background: var(--experience-lime); color: var(--experience-forest); }
+body.client-page:is(.theme-sand, .theme-ocean) .digital-pass { background: var(--experience-forest); }
+body.client-page:is(.theme-sand, .theme-ocean) .club-portal-highlights article:first-child { background: var(--experience-lime); border-color: var(--experience-lime); }
+body.client-page:is(.theme-sand, .theme-ocean) .club-portal-highlights article:nth-child(2) { background: var(--experience-forest); border-color: var(--experience-forest); }
+body.client-page:is(.theme-sand, .theme-ocean) .club-text-link { color: var(--experience-forest); }
+body.client-page:is(.theme-sand, .theme-ocean) .club-schedule-cover { background: linear-gradient(90deg, color-mix(in srgb, var(--experience-forest) 95%, transparent), color-mix(in srgb, var(--experience-forest) 55%, transparent)), url('/static/images/club-hero.png') center 43% / cover; }
+body.client-page:is(.theme-sand, .theme-ocean) .club-schedule-date,
+body.client-page:is(.theme-sand, .theme-ocean) .club-schedule-spots strong { color: var(--experience-forest); }
+body.client-page:is(.theme-sand, .theme-ocean) .settings-fieldset { border-color: #cbd8d5; }
+body.client-page:is(.theme-sand, .theme-ocean) .theme-option:has(input:checked) { border-color: var(--experience-forest); }
+body.client-page:is(.theme-sand, .theme-ocean) .direction-options input:checked + span { background: var(--experience-forest); border-color: var(--experience-forest); }
+
+/* Әкімшіге арналған ықшам жұмыс көрінісі. */
+body.app-page.admin-page { background: #f5f6f4; }
+body.app-page.admin-page .sidebar { background: #fff; border-right: 1px solid #e0e5df; box-shadow: none; }
+body.app-page.admin-page .sidebar .brand { color: #183225; }
+body.app-page.admin-page .sidebar .brand small { color: #718073; }
+body.app-page.admin-page .sidebar nav a { color: #43594a; }
+body.app-page.admin-page .sidebar nav a:hover,
+body.app-page.admin-page .sidebar nav a.active { background: #edf3eb; border-color: transparent; color: #1a4d31; box-shadow: inset 3px 0 #356b4b; }
+body.app-page.admin-page .sidebar-footer { color: #6b7d6d; }
+body.app-page.admin-page .sidebar-footer .link-button { color: #2f6242; }
+body.app-page.admin-page .topbar { background: #fff; justify-content: flex-end; }
+body.app-page.admin-page .user-chip small { display: none; }
+body.app-page.admin-page .page-shell main { max-width: 1510px; }
+body.app-page.admin-page .workspace-heading .eyebrow,
+body.app-page.admin-page .workspace-heading p,
+body.app-page.admin-page .workspace-panel > .eyebrow { display: none; }
+.admin-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+.admin-heading h1 { margin: 0 0 5px; font-size: clamp(27px, 2.6vw, 36px); letter-spacing: -.05em; }
+.admin-heading span { color: #728073; font-size: 13px; }
+.admin-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 19px; }
+.admin-summary article { display: flex; flex-direction: column; justify-content: space-between; min-height: 122px; padding: 20px; background: #fff; border: 1px solid #e0e5df; border-radius: 12px; }
+.admin-summary span { color: #637567; font-size: 13px; }
+.admin-summary strong { font-size: clamp(26px, 2.4vw, 36px); letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.admin-columns { display: grid; grid-template-columns: 1.18fr .82fr; gap: 16px; }
+body.app-page.admin-page .admin-panel { padding: 0; border-radius: 12px; box-shadow: none; overflow: hidden; }
+.admin-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 15px; padding: 22px 22px 14px; border-bottom: 1px solid #e5eae4; }
+.admin-panel-head h2 { font-size: 18px; margin: 0; letter-spacing: -.025em; }
+.admin-panel-head a, .admin-list-row > a { font-size: 12px; color: #246142; font-weight: 800; }
+.admin-list-row { display: flex; align-items: center; gap: 12px; padding: 15px 22px; border-bottom: 1px solid #edf0ec; }
+.admin-list-row:last-child { border-bottom: 0; }
+.admin-list-row > div { flex: 1; min-width: 0; }
+.admin-list-row strong { display: block; font-size: 13px; }
+.admin-list-row span:not(.badge), .admin-list-row time { display: block; color: #66766a; font-size: 11px; margin-top: 4px; }
+.admin-list-row .badge { white-space: nowrap; }
+.admin-empty { margin: 0; padding: 25px 22px; color: #718073; font-size: 13px; }
+
+@media (max-width: 1050px) { .admin-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin-columns { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .settings-heading { display: block; }
+  .settings-heading a { display: inline-block; margin-top: 14px; }
+  .settings-fieldset { padding: 20px; }
+  .theme-options { grid-template-columns: 1fr; }
+  .theme-option { grid-template-columns: 125px 1fr; align-items: center; }
+  .theme-preview { width: 125px; }
+  body.app-page.admin-page .sidebar { background: #fff; }
+  body.app-page.admin-page .sidebar-menu-toggle { color: #28583d; border-color: #a5bca9; }
+  .admin-heading { align-items: start; }
+  .admin-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 470px) { .admin-summary { gap: 8px; } .admin-summary article { padding: 16px; } .admin-list-row { flex-wrap: wrap; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  body.client-page:not(.motion-off) .page-heading { animation: portal-open .7s cubic-bezier(.2,.75,.2,1) both; }
+  body.client-page:not(.motion-off) .club-portal-highlights article { animation: portal-card .65s cubic-bezier(.2,.75,.2,1) both; }
+  body.client-page:not(.motion-off) .club-portal-highlights article:nth-child(1) { animation-delay: .12s; }
+  body.client-page:not(.motion-off) .club-portal-highlights article:nth-child(2) { animation-delay: .23s; }
+  body.client-page:not(.motion-off) .club-portal-highlights article:nth-child(3) { animation-delay: .34s; }
+  @keyframes portal-open { from { opacity: 0; transform: translateY(20px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes portal-card { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+}
+body.client-page.motion-off *, body.client-page.motion-off *::before, body.client-page.motion-off *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

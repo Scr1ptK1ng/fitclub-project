@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Кабинет баптаулары · FitClub{% endblock %}
+{% block page_name %}Баптаулар{% endblock %}
+{% block content %}
+<div class="settings-heading">
+  <div><h1>Кабинет баптаулары</h1><p>Көріністі және өзіңізге қызық жаттығуларды таңдаңыз.</p></div>
+  <a href="{{ url_for('web.portal') }}">← Кабинетке қайту</a>
+</div>
+<form class="client-settings" method="post" data-preferences-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset class="settings-fieldset">
+    <legend>Түс тақырыбы</legend>
+    <p>Таңдаған түсіңіз жеке кабинетте және жаттығулар бетінде сақталады.</p>
+    <div class="theme-options">
+      {% for key, label in themes.items() %}
+      <label class="theme-option theme-swatch-{{ key }}"><input type="radio" name="theme" value="{{ key }}" {% if client.display_theme == key %}checked{% endif %}><span class="theme-preview" aria-hidden="true"><i></i><b></b><small></small></span><strong>{{ label }}</strong></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <fieldset class="settings-fieldset">
+    <legend>Қалаған жаттығу бағыты</legend>
+    <p>Таңдалған бағыттағы сабақтар кабинеттегі ұсыныстарда алдымен көрсетіледі.</p>
+    <div class="direction-options">
+      {% for key, label in directions.items() %}
+      <label><input type="radio" name="direction" value="{{ key }}" {% if client.preferred_direction == key %}checked{% endif %}><span>{{ label }}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <fieldset class="settings-fieldset">
+    <legend>Қозғалыс әсерлері</legend>
+    <p>Бөлімдер ашылғанда және сандар жаңарғанда көрсетілетін әсерлер.</p>
+    <div class="direction-options">
+      <label><input type="radio" name="motion" value="on" {% if client.motion_enabled %}checked{% endif %}><span>Қосу</span></label>
+      <label><input type="radio" name="motion" value="off" {% if not client.motion_enabled %}checked{% endif %}><span>Өшіру</span></label>
+    </div>
+  </fieldset>
+  <div class="settings-actions"><button class="primary" type="submit">Баптауларды сақтау</button><span>Жүйедегі қозғалысты азайту таңдауы да ескеріледі.</span></div>
+</form>
+{% endblock %}
