@@ -1,13 +1,13 @@
 {
-  "measured_at_utc": "2026-12-02T20:35:55.150221+00:00",
+  "measured_at_utc": "2026-12-03T18:47:16.411334+00:00",
   "source": "https://api.github.com/repos/Scr1ptK1ng/fitclub-project",
-  "deployment_count": 0,
+  "deployment_count": 2,
   "release_count": 0,
-  "workflow_runs_sample": 4,
-  "successful_workflow_runs_sample": 0,
+  "workflow_runs_sample": 18,
+  "successful_workflow_runs_sample": 4,
   "deployment_frequency_per_week": null,
   "lead_time_hours": null,
   "change_failure_rate": null,
   "time_to_restore_hours": null,
-  "note": "Өндірістік deployment жоқ болса, төрт DORA көрсеткіші есептелмейді. CI run өндірістік релиз емес."
+  "note": "Deployment мәртебелерін және инцидент журналын қолмен растау қажет."
 }
