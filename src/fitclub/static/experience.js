@@ -1,4 +1,10 @@
 // Клиент таңдаған тақырып пен қозғалыс әсерін сақталған баптаумен сәйкестендіру.
+const publicNavigation = document.querySelector('.club-nav');
+const languageSwitch = document.querySelector('.language-switch');
+if (publicNavigation && languageSwitch) {
+  publicNavigation.insertBefore(languageSwitch, publicNavigation.querySelector('.club-nav-actions'));
+}
+
 const settingsForm = document.querySelector('[data-preferences-form]');
 if (settingsForm) {
   settingsForm.querySelectorAll('input[name="theme"]').forEach((input) => {

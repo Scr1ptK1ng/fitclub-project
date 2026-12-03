@@ -8,7 +8,7 @@
     <h1>{{ client.full_name }}</h1>
     <p>Жаттығулар, абонемент және келулеріңіз — бір жерде.</p>
   </div>
-  <div class="portal-heading-actions">{% if current and current.status == 'active' %}<a class="primary" href="{{ url_for('web.schedule') }}">Сабақ таңдау →</a><a class="portal-settings-link" href="#bookings">Жазылуларым</a>{% else %}<a class="primary" href="#tariffs">Тариф таңдау →</a><a class="portal-settings-link" href="{{ url_for('web.schedule') }}">Сабақтарды көру</a>{% endif %}</div>
+  <div class="portal-heading-actions">{% if current and current.status == 'active' %}<a class="primary" href="{{ url_for('web.schedule') }}">Сабақ таңдау →</a><a class="portal-settings-link" href="#bookings">Жазылуларым</a>{% else %}<a class="primary" href="#tariffs">Тариф таңдау →</a><a class="portal-settings-link" href="{{ url_for('web.schedule') }}">Сабақтарды көру</a>{% endif %}<a class="portal-settings-link" href="{{ url_for('web.club_help') }}">Көмекшіге сұрақ қою →</a></div>
 </div>
 {% if not memberships %}<div class="club-journey"><span class="done">1 · Тарифті таңдаңыз</span><span>2 · Демо төлемді растаңыз</span><span>3 · Сабаққа жазылыңыз</span></div>{% endif %}
 <section class="club-portal-highlights"><article><span>МЕНІҢ КЕЛУЛЕРІМ</span><strong data-count="{{ attendance_count }}">{{ attendance_count }}</strong><small>Тіркелген зал және топтық келулер</small></article><article><span>АЛДАҒЫ САБАҚТАР</span><strong data-count="{{ booked|length }}">{{ booked|length }}</strong><small>Белсенді жазылулар</small></article><article><span>АБОНЕМЕНТ</span><strong data-count="{{ days_remaining }}">{{ days_remaining }}</strong><small>Қалған күн</small></article></section>

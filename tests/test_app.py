@@ -79,6 +79,24 @@ class FitClubTestCase(unittest.TestCase):
         unknown = self.client.post("/help", data={"question": "Ауа райы қандай?"})
         self.assertIn("расталған жауап табылмады", unknown.get_data(as_text=True))
 
+    def test_help_uses_actual_schedule_for_russian_evening_question(self):
+        tomorrow_evening = (datetime.now() + timedelta(days=1)).replace(hour=18, minute=0, second=0, microsecond=0)
+        with self.app.app_context():
+            db.session.add_all([
+                TrainingSession(title="Кешкі йога", coach="Тест", starts_at=tomorrow_evening, duration_minutes=60, capacity=8),
+                TrainingSession(title="Таңғы бокс", coach="Тест", starts_at=tomorrow_evening.replace(hour=9), duration_minutes=60, capacity=8),
+            ])
+            db.session.commit()
+        response = self.client.post("/help", data={"question": "Какие занятия есть завтра вечером?"})
+        body = response.get_data(as_text=True)
+        self.assertIn("Кешкі йога", body)
+        self.assertNotIn("Таңғы бокс", body)
+        russian = self.client.post("/help", data={"question": "Какие занятия есть завтра вечером?", "language": "ru"})
+        russian_body = russian.get_data(as_text=True)
+        self.assertIn("Кешкі йога", russian_body)
+        self.assertIn("свободных мест", russian_body)
+        self.assertNotIn("Таңғы бокс", russian_body)
+
     def test_login_success_and_wrong_password_is_generic(self):
         response = self.login("wrong")
         self.assertEqual(response.status_code, 200)

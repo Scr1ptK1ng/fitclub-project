@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='club.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='unified.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='experience.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='night.css', v='6') }}">
 </head>
 {% set auth_screen = request.endpoint in ['web.login', 'web.register'] %}
 <body class="{% if not session.user_id %}guest{% endif %} {% if auth_screen %}auth-page{% elif session.user_id and request.endpoint != 'web.index' %}app-page {{ session.role }}-page{% endif %} {% if session.role == 'client' %}theme-{{ session.get('display_theme', 'forest') }}{% if session.get('motion_enabled') == false %} motion-off{% endif %}{% endif %}">
@@ -76,8 +77,8 @@
       {% block content %}{% endblock %}
     </main>
   </div>
-  <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='ui.js', v='5') }}" defer></script>
   <script src="{{ url_for('static', filename='navigation.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='experience.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='experience.js', v='2') }}" defer></script>
 </body>
 </html>

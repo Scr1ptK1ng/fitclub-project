@@ -36,7 +36,7 @@ KZ_MONTHS = {
     12: "ЖЕЛТОҚСАН",
 }
 
-CLIENT_THEMES = {"forest": "Орман", "sand": "Құм", "ocean": "Көк"}
+CLIENT_THEMES = {"forest": "Түнгі лайм", "sand": "Қола", "ocean": "Мұз"}
 CLIENT_DIRECTIONS = {"all": "Барлық бағыт", "strength": "Күш", "yoga": "Йога", "boxing": "Бокс", "functional": "Функционалдық"}
 DIRECTION_WORDS = {
     "strength": ("күш", "сил"),
@@ -85,8 +85,41 @@ def index():
 @web.route("/help", methods=["GET", "POST"])
 def club_help():
     question = request.form.get("question", "").strip() if request.method == "POST" else ""
-    result = answer_question(question) if question else None
-    if result and not result["fallback"] and any(word in question.lower() for word in ("ұсын", "таңда", "қай тариф")):
+    language = "ru" if request.form.get("language") == "ru" else "kk"
+    result = answer_question(question, language) if question else None
+    normalized = question.casefold()
+    asks_about_classes = any(word in normalized for word in ("сабақ", "жаттығу", "кесте", "заняти", "трениров", "расписан"))
+    asks_for_list = any(word in normalized for word in ("қандай", "қай", "алдағы", "бос", "какие", "сегодня", "завтра", "вечер", "свободн", "ближайш", "бүгін", "ертең", "кешке"))
+    if result and (not result["fallback"] or asks_about_classes and asks_for_list) and asks_about_classes and asks_for_list:
+        now = datetime.now()
+        available = TrainingSession.query.filter(
+            TrainingSession.starts_at > now,
+            TrainingSession.booked_count < TrainingSession.capacity,
+        ).order_by(TrainingSession.starts_at).all()
+        if any(word in normalized for word in ("завтра", "ертең")):
+            available = [item for item in available if item.starts_at.date() == (now + timedelta(days=1)).date()]
+        elif any(word in normalized for word in ("сегодня", "бүгін")):
+            available = [item for item in available if item.starts_at.date() == now.date()]
+        if any(word in normalized for word in ("вечер", "кешке")):
+            available = [item for item in available if item.starts_at.hour >= 17]
+        available = available[:3]
+        result = {
+            "answer": (
+                ("Ближайшие занятия со свободными местами: " if language == "ru" else "Алдағы бос сабақтар: ")
+                + "; ".join(
+                    f"{item.title} — {item.starts_at:%d.%m %H:%M} "
+                    + (f"({item.capacity - item.booked_count} свободных мест)" if language == "ru" else f"({item.capacity - item.booked_count} бос орын)")
+                    for item in available
+                )
+            ) if available else (
+                "На это время свободных занятий нет. Проверьте расписание позже."
+                if language == "ru" else "Бұл уақытқа жарияланған бос сабақ жоқ. Кестені кейінірек тексеріңіз."
+            ),
+            "source": "schedule",
+            "score": 1.0,
+            "fallback": False,
+        }
+    elif result and not result["fallback"] and any(word in normalized for word in ("ұсын", "таңда", "қай тариф", "подбери тариф", "какой тариф")):
         if result["source"] == "membership":
             from .operations import PLANS
             import re
@@ -94,11 +127,21 @@ def club_help():
             count = int(match.group()) if match else None
             if count is not None and 0 < count <= 31:
                 plan = PLANS["basic" if count <= 8 else "unlimited"]
-                result = {**result, "answer": f"Айына {count} келу жоспары үшін бастапқы нұсқа: {plan['name']} ({plan['amount']} ₸). Тариф шарттарын клуб әкімшісінен нақтылаңыз."}
+                result = {**result, "answer": (
+                    f"Для {count} посещений в месяц подойдёт демо тариф {plan['name']} ({plan['amount']} ₸). Условия уточните у клуба."
+                    if language == "ru" else
+                    f"Айына {count} келу жоспары үшін бастапқы нұсқа: {plan['name']} ({plan['amount']} ₸). Тариф шарттарын клуб әкімшісінен нақтылаңыз."
+                )}
         elif result["source"] in {"schedule", "booking", "availability"}:
             available = TrainingSession.query.filter(TrainingSession.starts_at > datetime.now(), TrainingSession.booked_count < TrainingSession.capacity).order_by(TrainingSession.starts_at).limit(3).all()
-            result = {**result, "answer": "Алдағы бос сабақтар: " + "; ".join(f"{item.title} — {item.starts_at:%d.%m %H:%M}" for item in available) if available else "Қазір жарияланған бос сабақ жоқ. Кестені кейінірек тексеріңіз."}
-    return render_template("help.html", result=result)
+            result = {**result, "answer": (
+                ("Ближайшие свободные занятия: " if language == "ru" else "Алдағы бос сабақтар: ")
+                + "; ".join(f"{item.title} — {item.starts_at:%d.%m %H:%M}" for item in available)
+            ) if available else (
+                "Сейчас свободных занятий нет. Проверьте расписание позже."
+                if language == "ru" else "Қазір жарияланған бос сабақ жоқ. Кестені кейінірек тексеріңіз."
+            )}
+    return render_template("help.html", result=result, language=language)
 
 
 @web.get("/schedule")
