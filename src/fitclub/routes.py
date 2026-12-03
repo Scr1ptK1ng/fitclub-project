@@ -7,6 +7,7 @@ from functools import wraps
 from itertools import groupby, islice
 from pathlib import Path
 from uuid import uuid4
+from urllib.parse import urlsplit
 
 from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 from sqlalchemy import func, or_, text
@@ -63,6 +64,17 @@ def covers_training(membership: Membership, training: TrainingSession) -> bool:
     return membership.starts_on <= day <= membership.ends_on and not any(
         freeze.starts_on <= day <= freeze.ends_on for freeze in membership.freezes
     )
+
+
+def authentication_destination() -> str:
+    destination = request.form.get("next", request.args.get("next", ""))
+    try:
+        parsed = urlsplit(destination)
+    except ValueError:
+        return ""
+    if parsed.scheme or parsed.netloc or parsed.path not in {"/schedule", "/portal"}:
+        return ""
+    return parsed.geturl()
 
 
 @web.get("/health")
@@ -148,7 +160,7 @@ def club_help():
             result = {
                 "answer": (
                     ("Ближайшие занятия со свободными местами: " if language == "ru" else "Алдағы бос сабақтар: ")
-                    + "; ".join(
+                    + "\n".join(
                         f"{item.title} — {item.starts_at:%d.%m %H:%M} "
                         + (f"({item.capacity - item.booked_count} свободных мест)" if language == "ru" else f"({item.capacity - item.booked_count} бос орын)")
                         for item in available
@@ -177,7 +189,7 @@ def club_help():
                 available = TrainingSession.query.filter(TrainingSession.starts_at > datetime.now(), TrainingSession.booked_count < TrainingSession.capacity).order_by(TrainingSession.starts_at).limit(3).all()
                 result = {**result, "answer": (
                     ("Ближайшие свободные занятия: " if language == "ru" else "Алдағы бос сабақтар: ")
-                    + "; ".join(f"{item.title} — {item.starts_at:%d.%m %H:%M}" for item in available)
+                    + "\n".join(f"{item.title} — {item.starts_at:%d.%m %H:%M}" for item in available)
                 ) if available else (
                     "Сейчас свободных занятий нет. Проверьте расписание позже."
                     if language == "ru" else "Қазір жарияланған бос сабақ жоқ. Кестені кейінірек тексеріңіз."
@@ -323,6 +335,7 @@ def cancel_training(session_id: int):
 @web.route("/login", methods=["GET", "POST"])
 @limiter.limit("5 per minute", methods=["POST"])
 def login():
+    next_page = authentication_destination()
     if request.method == "POST":
         login_value = normalize_contact(request.form.get("login", ""))
         password = request.form.get("password", "")
@@ -337,14 +350,17 @@ def login():
                     session["display_theme"] = client.display_theme
                     session["motion_enabled"] = client.motion_enabled
             destinations = {"admin": "web.dashboard", "manager": "operations.reports", "coach": "operations.staff", "client": "web.portal"}
+            if user.role == "client" and next_page:
+                return redirect(next_page)
             return redirect(url_for(destinations[user.role]))
         flash("Кіру деректері қате.", "error")
-    return render_template("login.html")
+    return render_template("login.html", next_page=next_page)
 
 
 @web.route("/register", methods=["GET", "POST"])
 @limiter.limit("3 per minute", methods=["POST"])
 def register():
+    next_page = authentication_destination()
     selected_plan = request.form.get("plan", request.args.get("plan", ""))
     values = {
         "full_name": request.form.get("full_name", "").strip(),
@@ -354,17 +370,17 @@ def register():
         password = request.form.get("password", "")
         if selected_plan and selected_plan not in {"basic", "unlimited"}:
             flash("Тарифті қайта таңдаңыз.", "error")
-            return render_template("register.html", values=values, selected_plan=selected_plan), 400
+            return render_template("register.html", values=values, selected_plan=selected_plan, next_page=next_page), 400
         contact_is_valid = len(values["contact"]) <= 80 and bool(re.fullmatch(r"\+7\d{10}|[^@\s]+@[^@\s]+\.[^@\s]+", values["contact"]))
         if not 2 <= len(values["full_name"]) <= 160 or not contact_is_valid:
             flash("Аты-жөніңізді және дұрыс телефон нөмірін не email енгізіңіз.", "error")
-            return render_template("register.html", values=values, selected_plan=selected_plan), 400
+            return render_template("register.html", values=values, selected_plan=selected_plan, next_page=next_page), 400
         if len(password) < 8:
             flash("Құпиясөз кемінде 8 таңбадан тұруы тиіс.", "error")
-            return render_template("register.html", values=values, selected_plan=selected_plan), 400
+            return render_template("register.html", values=values, selected_plan=selected_plan, next_page=next_page), 400
         if User.query.filter_by(login=values["contact"]).first() or Client.query.filter_by(contact=values["contact"]).first():
             flash("Бұл байланыс бұрын тіркелген.", "error")
-            return render_template("register.html", values=values, selected_plan=selected_plan), 409
+            return render_template("register.html", values=values, selected_plan=selected_plan, next_page=next_page), 409
         account = User(login=values["contact"], password_hash=generate_password_hash(password), role="client")
         client = Client(full_name=values["full_name"], contact=values["contact"])
         db.session.add_all([client, account])
@@ -380,7 +396,7 @@ def register():
         except IntegrityError:
             db.session.rollback()
             flash("Бұл байланыс бұрын тіркелген.", "error")
-            return render_template("register.html", values=values, selected_plan=selected_plan), 409
+            return render_template("register.html", values=values, selected_plan=selected_plan, next_page=next_page), 409
         session.clear()
         session["user_id"] = account.id
         session["role"] = "client"
@@ -391,8 +407,8 @@ def register():
             return redirect(url_for("operations.order", order_id=order.id))
         if selected_plan:
             return redirect(url_for("web.portal", plan=selected_plan, _anchor="tariffs"))
-        return redirect(url_for("web.portal"))
-    return render_template("register.html", values=values, selected_plan=selected_plan)
+        return redirect(next_page or url_for("web.portal"))
+    return render_template("register.html", values=values, selected_plan=selected_plan, next_page=next_page)
 
 
 @web.post("/logout")

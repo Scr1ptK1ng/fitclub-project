@@ -3,8 +3,8 @@
 {% block content %}
 <section class="auth-layout register-layout">
   <div class="auth-visual register-visual">
-    <div class="auth-visual-top"><div class="brand light"><span class="brand-mark">FC</span><span>FitClub<small>Жаттығу кеңістігі</small></span></div><a class="auth-back" href="{{ url_for('web.index') }}">← Басты бет</a></div>
-    <div><span class="eyebrow">FITCLUB</span><h1>Бастау оңай.</h1><p>Кабинетіңізді ашыңыз. Тариф пен жаттығуды өзіңізге ыңғайлы уақытта таңдайсыз.</p></div>
+    <div class="auth-visual-top"><div class="brand light"><span class="brand-mark">FC</span><span>FitClub<small>Жаттығу кеңістігі</small></span></div><a class="auth-back" href="{{ url_for('web.index') }}">← Басты бет</a>{{ language_control() }}</div>
+    <div><span class="eyebrow">FITCLUB</span><h1>Бастау оңай.</h1><p>{% if selected_plan %}Кабинетіңізді ашып, таңдаған тарифіңізге өтіңіз.{% else %}Кабинетіңізді ашыңыз. Тарифті кейін де таңдауға болады.{% endif %}</p></div>
     <div class="visual-quote">Кестені тіркелмей де көруге болады.</div>
   </div>
 
@@ -18,14 +18,14 @@
       <div class="register-plan" aria-label="Таңдалған тариф"><span>ТАҢДАЛҒАН ТАРИФ</span><strong>{{ plans[selected_plan].name }}</strong><b>{{ '{:,.0f}'.format(plans[selected_plan].amount).replace(',', ' ') }} ₸</b><small>Келесі бетте демо төлемді растайсыз. Нақты ақша алынбайды.</small></div>
       {% endif %}
 
-      <form method="post" action="{{ url_for('web.register') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <form method="post" action="{{ url_for('web.register') }}"><input type="hidden" name="next" value="{{ next_page }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {% if selected_plan in ['basic', 'unlimited'] %}<input type="hidden" name="plan" value="{{ selected_plan }}">{% endif %}
         <div class="field"><label for="reg-name">Аты-жөніңіз</label><input id="reg-name" name="full_name" type="text" value="{{ values.full_name }}" autocomplete="name" maxlength="160" placeholder="Аян Серік" required></div>
         <div class="field"><label for="reg-contact">Телефон немесе email</label><input id="reg-contact" name="contact" type="text" value="{{ values.contact }}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="+7 700 000 00 00 немесе email" required><span class="hint">Осы дерекпен кейін кіресіз.</span></div>
         <div class="field"><label for="reg-pw">Құпиясөз</label><div class="password-wrap"><input id="reg-pw" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Кемінде 8 таңба" required><button type="button" class="pw-toggle" data-toggle-pw="all" aria-pressed="false" aria-describedby="reg-pw-warn">Көрсету</button></div><span id="reg-pw-warn" class="visually-hidden">Ескерту: таңбалар экранда ашық көрінеді.</span></div>
         <button type="submit" class="primary wide">{{ 'Кабинет ашып, тарифке өту →' if selected_plan in ['basic', 'unlimited'] else 'Кабинет ашу →' }}</button>
       </form>
-      <p class="auth-link">Аккаунтыңыз бар ма? <a href="{{ url_for('web.login') }}">Кіру</a></p>
+      <p class="auth-link">Аккаунтыңыз бар ма? <a href="{{ url_for('web.login', next=next_page or (url_for('web.portal', plan=selected_plan, _anchor='tariffs') if selected_plan in ['basic', 'unlimited'] else None)) }}">Кіру</a></p>
     </div>
   </div>
 </section>

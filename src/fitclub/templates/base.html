@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='club.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='unified.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='experience.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='night.css', v='7') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='night.css', v='8') }}">
 </head>
 {% set auth_screen = request.endpoint in ['web.login', 'web.register'] %}
+{% macro language_control() %}<div class="language-switch" aria-label="Интерфейс тілі"><button type="button" data-language="kk">KZ</button><button type="button" data-language="ru">RU</button></div>{% endmacro %}
 <body class="{% if not session.user_id %}guest{% endif %} {% if auth_screen %}auth-page{% elif session.user_id and request.endpoint != 'web.index' %}app-page {{ session.role }}-page{% endif %} {% if session.role == 'client' %}theme-{{ session.get('display_theme', 'forest') }}{% if session.get('motion_enabled') == false %} motion-off{% endif %}{% endif %}">
-  <div class="language-switch" aria-label="Интерфейс тілі"><button type="button" data-language="kk">KZ</button><button type="button" data-language="ru">RU</button></div>
   {% if session.user_id and not auth_screen and request.endpoint != 'web.index' %}
   <aside class="sidebar">
     <a class="brand" href="{{ url_for('web.index') }}">
@@ -58,7 +58,7 @@
         {% if session.role == 'client' %}<span class="eyebrow">МЕНІҢ FITCLUB КЕҢІСТІГІМ</span>{% endif %}
         <strong>{% block page_name %}Жұмыс кеңістігі{% endblock %}</strong>
       </div>{% endif %}
-      <div class="topbar-actions">
+      <div class="topbar-actions">{{ language_control() }}
         {% if session.role == 'client' %}<a class="topbar-settings" href="{{ url_for('web.portal_settings') }}">Баптаулар</a>{% endif %}
         <div class="user-chip">
           <span>{{ {'admin':'Ә','manager':'М','coach':'Ж','client':'К'}[session.role] }}</span>
@@ -77,8 +77,8 @@
       {% block content %}{% endblock %}
     </main>
   </div>
-  <script src="{{ url_for('static', filename='ui.js', v='5') }}" defer></script>
+  <script src="{{ url_for('static', filename='ui.js', v='6') }}" defer></script>
   <script src="{{ url_for('static', filename='navigation.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='experience.js', v='2') }}" defer></script>
+  <script src="{{ url_for('static', filename='experience.js', v='3') }}" defer></script>
 </body>
 </html>

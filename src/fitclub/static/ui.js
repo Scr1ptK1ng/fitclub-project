@@ -455,15 +455,82 @@ Object.assign(ru, {
   'Демо төлем: нақты банк операциясы жасалмайды.':'Демо оплата: реальной банковской операции нет.',
   'Түнгі лайм':'Ночной лайм', 'Қола':'Бронза', 'Мұз':'Лёд'
 });
-function applyLanguage(lang){
-  document.documentElement.lang=lang;
-  document.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===lang)));
-  document.querySelectorAll('body *').forEach(el=>{
-    for(const node of el.childNodes){if(node.nodeType===Node.TEXT_NODE){const value=node.textContent.trim();if(ru[value])node.textContent=node.textContent.replace(value,lang==='ru'?ru[value]:value);else if(lang==='kk'){const original=Object.keys(ru).find(k=>ru[k]===value);if(original)node.textContent=node.textContent.replace(value,original)}
-      if(lang==='ru')node.textContent=node.textContent.replace(/^\s*Жаттықтырушы:/,'Тренер:').replace(/(\d+) бос орын/g,'$1 свободных мест').replace(/(\d+) орыннан бос/g,'$1 мест всего').replace(/(\d+) минут/g,'$1 минут');
-      else node.textContent=node.textContent.replace(/^\s*Тренер:/,'Жаттықтырушы:').replace(/(\d+) свободных мест/g,'$1 бос орын').replace(/(\d+) мест всего/g,'$1 орыннан бос');
-    }}
-    for(const attribute of ['placeholder','title','aria-label']){const value=el.getAttribute(attribute);if(!value)continue;const original=Object.keys(ru).find(k=>ru[k]===value);if(lang==='ru'&&ru[value])el.setAttribute(attribute,ru[value]);if(lang==='kk'&&original)el.setAttribute(attribute,original)}
+Object.assign(ru, {
+  "Кабинетіңізді ашып, таңдаған тарифіңізге өтіңіз.": "Создайте кабинет и перейдите к выбранному тарифу.",
+  "Кабинетіңізді ашыңыз. Тарифті кейін де таңдауға болады.": "Создайте кабинет. Тариф можно выбрать позже.",
+  "Жазылу үшін белсенді абонемент қажет.": "Для записи нужен действующий абонемент.",
+  "Бос орын": "Свободные места",
+  "Жарамды абонемент қажет": "Нужен действующий абонемент",
+  "Клиент нөмірі · кіру коды емес": "Номер клиента · не код входа",
+  "Лимитсіз": "Безлимитный",
+  "Төлем:": "Оплата:",
+  "ШЕКТЕУСІЗ": "БЕЗЛИМИТНЫЙ",
+  "1 · Тариф таңдалды": "1 · Тариф выбран",
+  "2 · Демо растау": "2 · Демо подтверждение",
+  "3 · Сабаққа жазылу": "3 · Запись на занятие",
+  "Төмендегі растау тек демо абонемент ашады. Kaspi немесе Halyk арқылы нақты ақша аударылмайды, карта деректері сұралмайды.": "Подтверждение открывает демонстрационный абонемент. Деньги через Kaspi или Halyk не переводятся, данные карты не запрашиваются.",
+  "Таңдалған нұсқа:": "Выбранный способ:",
+  "Басталу күні": "Дата начала",
+  "Аяқталу күні": "Дата окончания",
+  "Тарифті растау": "Подтверждение тарифа",
+  "Жаттығулар кестесі": "Расписание тренировок",
+  "GROQ AI КӨМЕКШІСІ": "GROQ AI ПОМОЩНИК",
+  "Жеке деректерді жазбаңыз: телефон, email және ЖСН автоматты түрде сүзіледі, сұрақ дерекқорда сақталмайды.": "Не указывайте личные данные. Телефон, email и ИИН фильтруются автоматически. Вопрос не сохраняется в базе.",
+  "ҚОЗҒАЛЫС": "ДВИЖЕНИЕ",
+  "КҮШ": "СИЛА",
+  "ТЕПЕ-ТЕҢДІК": "БАЛАНС",
+  "ӨЗ ЫРҒАҒЫҢ": "ТВОЙ РИТМ",
+  "Кіру деректері қате.": "Неверные данные для входа.",
+  "Жаттығуға жазылдыңыз.": "Вы записаны на тренировку.",
+  "Жазылу тоқтатылды.": "Запись отменена.",
+  "Демо төлем расталды. Енді кестеден сабақ таңдаңыз.": "Демо оплата подтверждена. Выберите занятие в расписании.",
+  "Менің жазылуларым": "Мои записи",
+  "Баптаулар сақталды.": "Настройки сохранены.",
+  "Абонемент кезеңінен қалған уақыт": "Оставшееся время действия абонемента",
+  "Жарамдылық кезеңі:": "Период действия:"
+});
+const reverseTranslations = Object.fromEntries(Object.entries(ru).map(([key, value]) => [value, key]));
+const languageSources = new WeakMap();
+const translatedNodes = new WeakMap();
+const languageAttributes = new WeakMap();
+function applyLanguage(lang) {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-language]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.language === lang));
+  });
+  document.querySelectorAll('body *:not(script):not(style)').forEach(element => {
+    for (const node of element.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE) continue;
+      if (!languageSources.has(node) || node.textContent !== translatedNodes.get(node)) {
+        const value = node.textContent.trim();
+        languageSources.set(node, node.textContent.replace(value, reverseTranslations[value] || value));
+      }
+      const source = languageSources.get(node);
+      const value = source.trim();
+      let translated = source;
+      if (lang === 'ru') {
+        if (ru[value]) translated = source.replace(value, ru[value]);
+        translated = translated
+          .replace(/Жаттықтырушы:/g, 'Тренер:')
+          .replace(/(\d+) бос орын/g, '$1 свободных мест')
+          .replace(/(\d+) минут/g, '$1 минут')
+          .replace(/(\d+) келу қалды/g, 'Осталось посещений: $1')
+          .replace(/(\d+) келу/g, '$1 посещений');
+      }
+      if (node.textContent !== translated) node.textContent = translated;
+      translatedNodes.set(node, translated);
+    }
+    let originals = languageAttributes.get(element);
+    if (!originals) {
+      originals = {};
+      for (const attribute of ['placeholder', 'title', 'aria-label']) {
+        originals[attribute] = element.getAttribute(attribute);
+      }
+      languageAttributes.set(element, originals);
+    }
+    for (const [attribute, original] of Object.entries(originals)) {
+      if (original) element.setAttribute(attribute, lang === 'ru' ? (ru[original] || original) : original);
+    }
   });
 }
 document.querySelectorAll('[data-language]').forEach(button=>button.addEventListener('click',()=>{localStorage.setItem('fitclub-language',button.dataset.language);applyLanguage(button.dataset.language)}));
@@ -479,7 +546,7 @@ if (assistantForm) {
   assistantForm.addEventListener('submit', syncAssistantLanguage);
   document.querySelectorAll('[data-assistant-question]').forEach((button) => {
     button.addEventListener('click', () => {
-      questionInput.value = button.dataset.assistantQuestion;
+      questionInput.value = languageInput.value === 'ru' ? button.dataset.assistantQuestionRu : button.dataset.assistantQuestion;
       syncAssistantLanguage();
       assistantForm.requestSubmit();
     });

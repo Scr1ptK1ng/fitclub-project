@@ -16,3 +16,20 @@ if (siteMenu) {
     if (event.key === 'Escape') closeMenu();
   });
 }
+
+
+// A portal anchor is one destination within the client navigation.
+const clientNavigation = document.querySelector('body.client-page #site-navigation');
+if (clientNavigation) {
+  const updateClientNavigation = () => {
+    clientNavigation.querySelectorAll('a').forEach((link) => {
+      const target = new URL(link.href);
+      const active = target.pathname === location.pathname && target.hash === location.hash;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', target.hash ? 'location' : 'page');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  updateClientNavigation();
+  window.addEventListener('hashchange', updateClientNavigation);
+}

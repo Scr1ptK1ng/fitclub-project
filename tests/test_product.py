@@ -160,6 +160,33 @@ def test_booking_requires_paid_membership(app):
         assert TrainingBooking.query.count() == 1
 
 
+def test_authentication_preserves_selected_class(app):
+    browser = app.test_client()
+    destination = "/schedule?direction=yoga#training-7"
+    response = browser.post("/login", data={
+        "login": "client", "password": "password12345", "next": destination,
+    })
+    assert response.location == destination
+    browser.post("/logout")
+    response = browser.post("/register", data={
+        "full_name": "New Client", "contact": "selected-class@example.org",
+        "password": "test-password", "next": destination,
+    })
+    assert response.location == destination
+
+
+@pytest.mark.parametrize("destination", [
+    "https://example.org/schedule", "//example.org/schedule",
+    "/staff", "/clients", "http://[",
+])
+def test_authentication_rejects_unapproved_destinations(app, destination):
+    browser = app.test_client()
+    response = browser.post("/login", data={
+        "login": "client", "password": "password12345", "next": destination,
+    })
+    assert response.location.endswith("/portal")
+
+
 def test_schedule_filters_before_limit_and_portal_uses_training_date(app):
     now = datetime.now()
     with app.app_context():

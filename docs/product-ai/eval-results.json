@@ -4,42 +4,42 @@
   "accuracy": 0.8333,
   "unknown_cases": 4,
   "unknown_rejected": 4,
-  "latency_median_ms": 0.197,
-  "latency_p95_ms": 0.423,
+  "latency_median_ms": 0.336,
+  "latency_p95_ms": 0.38,
   "wrong_cases": [
     {
       "expected": "schedule",
       "actual": null,
       "correct": false,
-      "latency_ms": 0.423,
+      "latency_ms": 0.377,
       "question": "Аккаунт ашпай сабақтардың уақытын білуге бола ма?"
     },
     {
       "expected": "booking",
       "actual": null,
       "correct": false,
-      "latency_ms": 0.358,
+      "latency_ms": 0.348,
       "question": "Топтық жаттығуға қатысу үшін не істеуім керек?"
     },
     {
       "expected": "cancel",
       "actual": "availability",
       "correct": false,
-      "latency_ms": 0.207,
+      "latency_ms": 0.328,
       "question": "Жазылған жаттығуымды қалай алып тастаймын?"
     },
     {
       "expected": "membership",
       "actual": "login",
       "correct": false,
-      "latency_ms": 0.205,
+      "latency_ms": 0.334,
       "question": "Жеке кабинетте қалған келуім көріне ме?"
     },
     {
       "expected": "login",
       "actual": null,
       "correct": false,
-      "latency_ms": 0.159,
+      "latency_ms": 0.288,
       "question": "Профиліме қайта кіру жолын айтыңыз"
     }
   ]

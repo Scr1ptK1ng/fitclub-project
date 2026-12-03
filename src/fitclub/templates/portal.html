@@ -11,8 +11,7 @@
   <div class="portal-heading-actions">{% if current and current.status == 'active' %}<a class="primary" href="{{ url_for('web.schedule') }}">Сабақ таңдау →</a><a class="portal-settings-link" href="#bookings">Жазылуларым</a>{% else %}<a class="primary" href="#tariffs">Тариф таңдау →</a><a class="portal-settings-link" href="{{ url_for('web.schedule') }}">Сабақтарды көру</a>{% endif %}<a class="portal-settings-link" href="{{ url_for('web.club_help') }}">Көмекшіге сұрақ қою →</a></div>
 </div>
 {% if not memberships %}<div class="club-journey"><span class="done">1 · Тарифті таңдаңыз</span><span>2 · Демо төлемді растаңыз</span><span>3 · Сабаққа жазылыңыз</span></div>{% endif %}
-<section class="club-portal-highlights"><article><span>МЕНІҢ КЕЛУЛЕРІМ</span><strong data-count="{{ attendance_count }}">{{ attendance_count }}</strong><small>Тіркелген зал және топтық келулер</small></article><article><span>АЛДАҒЫ САБАҚТАР</span><strong data-count="{{ booked|length }}">{{ booked|length }}</strong><small>Белсенді жазылулар</small></article><article><span>АБОНЕМЕНТ</span><strong data-count="{{ days_remaining }}">{{ days_remaining }}</strong><small>Қалған күн</small></article></section>
-<p class="portal-preference">Қалаған бағыт: <strong>{{ preferred_direction_label }}</strong> · <a href="{{ url_for('web.portal_settings') }}">Өзгерту</a></p>
+
 
 <section id="bookings" class="club-portal-section portal-bookings"><div class="club-section-head"><div><span class="club-kicker">МЕНІҢ ЖОСПАРЫМ</span><h2>Алдағы жазылуларым</h2></div><a class="club-text-link" href="{{ url_for('web.schedule') }}">Кестеден сабақ таңдау ↗</a></div>
   {% if booked_rows %}<div class="portal-booking-list">{% for booking in booked_rows %}<article class="portal-booking-row"><div class="portal-booking-date"><strong>{{ booking.session.starts_at.strftime('%d') }}</strong><span>{{ booking.session.starts_at.strftime('%m.%Y') }}</span></div><div class="portal-booking-detail"><strong>{{ booking.session.title }}</strong><span>{{ booking.session.starts_at.strftime('%H:%M') }} · {{ booking.session.duration_minutes }} минут · {{ booking.session.coach }}</span></div><form method="post" action="{{ url_for('web.cancel_training', session_id=booking.session_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="return_to" value="portal"><button class="secondary-btn">Жазылудан бас тарту</button></form></article>{% endfor %}</div>
@@ -24,7 +23,7 @@
     <span class="eyebrow">КЛУБ МҮШЕСІНІҢ ЦИФРЛЫҚ КАРТАСЫ</span>
     {% if current %}
     <h2>{{ 'Лимитсіз абонемент' if current.unlimited else 'Лимитті абонемент' }}</h2>
-    <p>Жарамдылық кезеңі: {{ current.starts_on }} — {{ current.ends_on }}</p>
+    <p><span>Жарамдылық кезеңі:</span> {{ current.starts_on.strftime('%d.%m.%Y') }} — {{ current.ends_on.strftime('%d.%m.%Y') }}</p>
     <span class="badge {{ current.status }}">{{ {'active':'Белсенді','expired':'Аяқталған','frozen':'Мұздатылған','upcoming':'Кейін басталады'}[current.status] }}</span>
     <div class="pass-meta-strip">
       <div class="pass-stat-chip">Қалған күн: <strong>{{ days_remaining }}</strong></div>
@@ -52,11 +51,16 @@
   </div>
 </section>
 
+<section class="club-portal-section"><div class="club-section-head"><div><span class="club-kicker">СІЗГЕ ЫҢҒАЙЛЫ УАҚЫТ</span><h2>Жақын күндердегі сабақтар</h2></div><a class="club-text-link" href="{{ url_for('web.schedule') }}">Толық кесте ↗</a></div><div class="club-mini-classes">{% for item in upcoming %}<article><div class="club-mini-photo {{ 'yoga' if 'Йога' in item.title or 'Стретчинг' in item.title else 'boxing' if 'Бокс' in item.title else 'strength' }}" aria-hidden="true"></div><small>Бағыттың көрнекі суреті · нақты жаттықтырушы емес</small><time>{{ item.starts_at.strftime('%d.%m · %H:%M') }}</time><h3>{{ item.title }}</h3><p>Жаттықтырушы: {{ item.coach }} · {{ item.capacity - item.booked_count }} бос орын</p>{% if item.id in booked %}<a class="club-booked" href="#bookings">Сіз жазылдыңыз · көру</a>{% elif item.id in bookable_ids and item.booked_count < item.capacity %}<form method="post" action="{{ url_for('web.book_training', session_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="return_to" value="portal"><button class="club-text-link">Жазылу →</button></form>{% elif item.booked_count >= item.capacity %}<span class="muted">Орын жоқ</span>{% else %}<a href="#tariffs">Алдымен тариф таңдаңыз →</a>{% endif %}</article>{% else %}<p>Жаңа сабақтар жарияланғанда осы жерде көрсетіледі.</p>{% endfor %}</div></section>
+
+<section class="club-portal-highlights"><article><span>МЕНІҢ КЕЛУЛЕРІМ</span><strong data-count="{{ attendance_count }}">{{ attendance_count }}</strong><small>Тіркелген зал және топтық келулер</small></article><article><span>АЛДАҒЫ САБАҚТАР</span><strong data-count="{{ booked|length }}">{{ booked|length }}</strong><small>Белсенді жазылулар</small></article><article><span>АБОНЕМЕНТ</span><strong data-count="{{ days_remaining }}">{{ days_remaining }}</strong><small>Қалған күн</small></article></section>
+<p class="portal-preference">Қалаған бағыт: <strong>{{ preferred_direction_label }}</strong> · <a href="{{ url_for('web.portal_settings') }}">Өзгерту</a></p>
+
 {% if current and current.status == 'active' and not current.freezes and current.payments|selectattr('status','equalto','paid')|list %}
 <section class="club-freeze panel"><div><span class="eyebrow">ҮЗІЛІС ҚАЖЕТ ПЕ?</span><h2>Абонементті уақытша тоқтату</h2><p>Демо ережесі: бір рет 7 күнге мұздатуға болады. Аяқталу мерзімі 7 күнге ұзарады. Алдағы 7 күнге жазылған сабақты алдымен тоқтатыңыз.</p></div><form method="post" action="{{ url_for('operations.freeze_membership', membership_id=current.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary-btn">7 күнге мұздату</button></form></section>
 {% elif current and current.status == 'frozen' %}<p class="club-selection-note">Абонемент уақытша мұздатылған. Мұздату аяқталғанша сабаққа жазылу тоқтатылады.</p>{% endif %}
 
-<section class="club-portal-section"><div class="club-section-head"><div><span class="club-kicker">СІЗГЕ ЫҢҒАЙЛЫ УАҚЫТ</span><h2>Жақын күндердегі сабақтар</h2></div><a class="club-text-link" href="{{ url_for('web.schedule') }}">Толық кесте ↗</a></div><div class="club-mini-classes">{% for item in upcoming %}<article><div class="club-mini-photo {{ 'yoga' if 'Йога' in item.title or 'Стретчинг' in item.title else 'boxing' if 'Бокс' in item.title else 'strength' }}" aria-hidden="true"></div><small>Бағыттың көрнекі суреті · нақты жаттықтырушы емес</small><time>{{ item.starts_at.strftime('%d.%m · %H:%M') }}</time><h3>{{ item.title }}</h3><p>Жаттықтырушы: {{ item.coach }} · {{ item.capacity - item.booked_count }} бос орын</p>{% if item.id in booked %}<a class="club-booked" href="#bookings">Сіз жазылдыңыз · көру</a>{% elif item.id in bookable_ids and item.booked_count < item.capacity %}<form method="post" action="{{ url_for('web.book_training', session_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="return_to" value="portal"><button class="club-text-link">Жазылу →</button></form>{% elif item.booked_count >= item.capacity %}<span class="muted">Орын жоқ</span>{% else %}<a href="#tariffs">Алдымен тариф таңдаңыз →</a>{% endif %}</article>{% else %}<p>Жаңа сабақтар жарияланғанда осы жерде көрсетіледі.</p>{% endfor %}</div></section>
+
 
 <section class="club-portal-section"><div class="club-section-head"><div><span class="club-kicker">ЖЕКЕ ЫРҒАҚ</span><h2>Соңғы келулерім</h2></div></div><div class="club-visit-list">{% for visit in attendance %}<div><span>{{ visit.created_at.strftime('%d.%m.%Y') }}</span><b>{{ 'Топтық сабақ' if visit.booking_id else 'Залға еркін келу' }}</b><span>Тіркелді ✓</span></div>{% else %}<p>Алғашқы келуіңіз тіркелгенде тарих осы жерде пайда болады.</p>{% endfor %}</div></section>
 
@@ -70,9 +74,9 @@
       <span></span>
       <section>
         <b>{{ item.starts_on }} — {{ item.ends_on }}</b>
-        <p>{{ 'Лимитсіз' if item.unlimited else item.remaining_visits|string + ' келу' }} · {{ {'active':'Белсенді','expired':'Аяқталған','frozen':'Мұздатылған','upcoming':'Кейін басталады'}[item.status] }}</p>
+        <p><span>{{ 'Лимитсіз' if item.unlimited else item.remaining_visits|string + ' келу' }}</span> · <span>{{ {'active':'Белсенді','expired':'Аяқталған','frozen':'Мұздатылған','upcoming':'Кейін басталады'}[item.status] }}</span></p>
         {% for payment in item.payments %}
-        <small class="tabular-num">Төлем: {{ payment.amount }} ₸ · {{ 'Төленді' if payment.status == 'paid' else ('Күтілуде' if payment.status == 'pending' else 'Болдырылмады') }}</small>
+        <small class="tabular-num"><span>Төлем:</span> {{ payment.amount }} ₸ · <span>{{ 'Төленді' if payment.status == 'paid' else ('Күтілуде' if payment.status == 'pending' else 'Болдырылмады') }}</span></small>
         {% endfor %}
       </section>
     </div>

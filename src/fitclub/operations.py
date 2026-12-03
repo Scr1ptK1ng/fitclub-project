@@ -242,7 +242,14 @@ def order(order_id):
             db.session.commit()
         flash("Демо төлем расталды. Енді кестеден сабақ таңдаңыз.", "success")
         return redirect(url_for("web.schedule"))
-    return render_template("order.html", order=order)
+    if order.membership_id:
+        membership = db.session.get(Membership, order.membership_id)
+        starts_on, ends_on = membership.starts_on, membership.ends_on
+    else:
+        latest = db.session.scalar(db.select(func.max(Membership.ends_on)).where(Membership.client_id == client.id))
+        starts_on = max(date.today(), latest + timedelta(days=1)) if latest else date.today()
+        ends_on = starts_on + timedelta(days=PLANS[order.plan_id]["days"] - 1)
+    return render_template("order.html", order=order, starts_on=starts_on, ends_on=ends_on)
 
 
 @operations.app_context_processor

@@ -462,3 +462,126 @@ body.client-page:is(.theme-sand,.theme-ocean) .club-portal-highlights article:fi
 body.motion-off .club-site *, body.motion-off .club-site *::before, body.motion-off .club-site *::after {
   animation: none!important; transition: none!important;
 }
+
+/* Client flow corrections and motion, using the existing night palette. */
+.language-switch {
+  position: static;
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+  border-color: var(--night-line);
+  border-radius: 6px;
+}
+.language-switch button,
+.club-nav .language-switch button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px;
+}
+.auth-visual-top { gap: 12px; flex-wrap: wrap; }
+.auth-visual-top .auth-back { margin-left: auto; }
+.topbar-actions { flex-wrap: wrap; gap: 12px; }
+.club-nav-actions > a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px; }
+.pass-qr-box, .pass-qr-box strong, .pass-qr-box small { color: #15221b; }
+.pass-qr-box small { font-size: 11px; letter-spacing: .03em; }
+.club-order p { color: var(--night-muted); }
+.club-order { margin: 24px auto; padding: 28px; }
+.club-order h1 { font-size: clamp(28px, 3vw, 36px); }
+.club-order-total { margin: 18px 0; padding: 16px 0; }
+.club-order form { margin: 18px 0 14px; }
+.club-journey span { background: var(--night-panel); color: var(--night-muted); border: 1px solid var(--night-line); }
+.club-journey .done { color: #e6f6df; border-color: #526b49; }
+.order-period { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 16px 0; }
+.order-period dt { color: var(--night-muted); font-size: 13px; }
+.order-period dd { margin: 5px 0 0; font-weight: 700; }
+.schedule-access-note { color: var(--night-muted); font-size: 14px; margin: -8px 0 20px; }
+.schedule-filter-bar { margin-top: 20px; }
+.club-schedule-spots strong small { color: var(--night-muted); font-size: 14px; font-weight: 500; }
+.club-schedule-card { scroll-margin-top: 24px; }
+.club-schedule-card:target { border-color: var(--night-accent); box-shadow: 0 0 0 2px #d2f52b33; }
+body.client-page .page-heading { min-height: 0; padding: 26px 30px; }
+.club-portal-section { padding: 24px 0; }
+.club-portal-highlights article { padding: 18px; }
+.club-freeze { margin-top: 24px; }
+body.app-page .assistant-page, .assistant-page { margin: 20px auto; padding: 28px; }
+.assistant-page h1 { font-size: clamp(26px, 3vw, 36px); line-height: 1.15; margin: 18px 0 12px; }
+.assistant-page > p { margin-bottom: 16px; }
+.assistant-form { margin: 20px 0; gap: 10px; }
+.assistant-suggestions { margin-top: 16px; }
+.assistant-answer { scroll-margin-top: 24px; }
+.assistant-answer p { white-space: pre-line; }
+.assistant-page .public-note { font-size: 13px; color: var(--night-muted); }
+.is-submitting { cursor: progress; }
+.is-submitting::after {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 10px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready .reveal.in-view {
+    transition: opacity .42s ease var(--reveal-delay, 0ms), transform .42s cubic-bezier(.2,.7,.2,1) var(--reveal-delay, 0ms);
+  }
+  .auth-card, .club-order, .flash { animation: client-enter .35s ease-out both; }
+  .club-button, .primary, .secondary-btn, .schedule-filter, .assistant-suggestions button {
+    transition: transform .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .club-button:active, .primary:active, .secondary-btn:active { transform: translateY(1px) scale(.99); }
+  .is-submitting::after { animation: client-spin .75s linear infinite; }
+  .club-schedule-card:target { animation: client-highlight 1.2s ease-out; }
+  @keyframes client-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes client-spin { to { transform: rotate(360deg); } }
+  @keyframes client-highlight { from { box-shadow: 0 0 0 5px #d2f56766; } to { box-shadow: 0 0 0 2px #d2f52b33; } }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .club-button:hover, .primary:hover { transform: translateY(-2px); box-shadow: 0 4px 18px #d2f5671a; }
+  .club-direction:hover { transform: translateY(-3px); }
+  .club-direction { transition: transform .25s ease, border-color .25s ease; }
+}
+body.motion-off *, body.motion-off *::before, body.motion-off *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+body.motion-off .reveal { opacity: 1 !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .motion-ready .reveal { opacity: 1 !important; transform: none !important; }
+}
+@media (max-width: 760px) {
+  body.client-page .page-heading { padding: 22px; }
+  body.client-page .page-heading h1 { font-size: 28px; }
+  .portal-heading-actions { gap: 10px; }
+  .portal-heading-actions .portal-settings-link { display: none; }
+  .club-portal-section .club-section-head h2 { font-size: 26px; }
+  .guest .schedule-content { padding-top: 24px; }
+  .schedule-content .page-heading { margin-bottom: 18px; }
+  .schedule-content .page-heading h1 { font-size: 28px; }
+  .schedule-count { margin: 18px 0; }
+  .schedule-filter-bar { gap: 12px; }
+  .club-schedule-day { margin-top: 20px; }
+  .auth-visual { min-height: 180px; }
+  .auth-visual-top .brand small { display: none; }
+  body.app-page .assistant-page, .assistant-page { padding: 20px; margin: 16px auto; }
+}
+@media (max-width: 530px) {
+  .club-nav { gap: 6px; padding: 8px 12px; }
+  .club-nav-actions { gap: 0; }
+  .club-nav-actions > a:not(.club-nav-cta) { font-size: 12px; padding: 8px 6px; }
+  .club-nav .language-switch button { min-width: 34px; min-height: 40px; }
+  .club-mobile-menu summary { min-height: 44px; display: flex; align-items: center; }
+  .topbar { gap: 10px; flex-wrap: wrap; }
+  .topbar-actions { gap: 8px; }
+  .auth-visual-top .brand { gap: 8px; }
+  .auth-visual-top .auth-back { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .club-nav { flex-wrap: wrap; }
+  .club-nav-actions { width: 100%; justify-content: flex-end; }
+  .club-mobile-menu[open] .club-mobile-links { top: 100%; }
+}

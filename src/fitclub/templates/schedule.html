@@ -2,24 +2,24 @@
 {% block title %}Жаттығулар · FitClub{% endblock %}
 {% block page_name %}Жаттығулар кестесі{% endblock %}
 {% block content %}
-{% if not session.user_id %}<header class="club-nav"><a class="club-logo" href="{{ url_for('web.index') }}"><span>F<span>·</span>C</span><b>FitClub</b></a><nav aria-label="Қонақ мәзірі"><a href="{{ url_for('web.index') }}">Басты бет</a></nav><div class="club-nav-actions"><a href="{{ url_for('web.login') }}">Кіру</a><a class="club-nav-cta" href="{{ url_for('web.register') }}">Тіркелу</a></div></header>{% endif %}
+{% if not session.user_id %}<header class="club-nav"><a class="club-logo" href="{{ url_for('web.index') }}"><span>F<span>·</span>C</span><b>FitClub</b></a><nav aria-label="Қонақ мәзірі"><a href="{{ url_for('web.index') }}">Басты бет</a></nav>{{ language_control() }}<div class="club-nav-actions"><a href="{{ url_for('web.login') }}">Кіру</a><a class="club-nav-cta" href="{{ url_for('web.register') }}">Тіркелу</a></div></header>{% endif %}
 <div class="club-schedule schedule-content">
   <div class="page-heading"><div><span class="eyebrow">FITCLUB · ТІРІ КЕСТЕ</span><h1>Өзіңізге ыңғайлы сабақты таңдаңыз</h1><p>Уақытты, жаттықтырушыны және бос орындарды бір жерден көріңіз.</p></div>{% if session.role == 'admin' %}<a class="primary" href="{{ url_for('web.new_training_session') }}">＋ Жаттығу қосу</a>{% endif %}</div>
-  {% if not session.user_id %}<div class="club-schedule-cover"><div><span class="club-kicker">ҚОЗҒАЛЫСҚА УАҚЫТ ТАБЫҢЫЗ</span><h2>Бір сабақтан бастаңыз.</h2><p>Жазылу үшін белсенді абонемент қажет. Сурет — демонстрациялық.</p></div></div>{% endif %}
+  {% if not session.user_id %}<p class="schedule-access-note">Жазылу үшін белсенді абонемент қажет.</p>{% endif %}
   <div id="classes" class="schedule-filter-bar"><div class="schedule-directions" aria-label="Бағыт бойынша сүзгі">{% for key, label in directions.items() %}<a class="schedule-filter {% if direction == key %}active{% endif %}" {% if direction == key %}aria-current="true"{% endif %} href="{{ url_for('web.schedule', direction=key, available='1' if only_available else None, _anchor='classes') }}">{{ label }}</a>{% endfor %}</div><a class="schedule-availability {% if only_available %}active{% endif %}" href="{{ url_for('web.schedule', direction=direction, available=None if only_available else '1', _anchor='classes') }}">{{ '✓ ' if only_available else '' }}Бос орындар ғана</a></div>
   <p class="schedule-count">{{ session_count }} <span>сабақ көрсетілді</span>{% if session.role == 'client' %} · <a href="{{ url_for('web.portal', _anchor='bookings') }}">Менің жазылуларым</a>{% endif %}</p>
   {% for day, items in days %}
   <section class="club-schedule-day" aria-label="{{ day.strftime('%d.%m.%Y') }}">
     <div class="club-schedule-date"><strong>{{ day.strftime('%d.%m') }}</strong><span>{{ day.strftime('%Y') }}</span></div>
     <div class="club-schedule-classes">
-      {% for item in items %}<article class="club-schedule-card panel">
+      {% for item in items %}<article id="training-{{ item.id }}" class="club-schedule-card panel">
         <div class="club-schedule-time"><strong>{{ item.starts_at.strftime('%H:%M') }}</strong><span>{{ item.duration_minutes }} минут</span></div>
         <div class="club-schedule-detail"><h3>{{ item.title }}</h3><span>Жаттықтырушы: {{ item.coach }}</span></div>
-        <div class="club-schedule-spots"><strong>{{ item.capacity - item.booked_count }}</strong><span>{{ item.capacity }} орыннан бос</span></div>
+        <div class="club-schedule-spots"><strong>{{ item.capacity - item.booked_count }} <small>/ {{ item.capacity }}</small></strong><span>Бос орын</span></div>
         <div class="club-schedule-action">
         {% if item.id in booked_ids %}<form action="{{ url_for('web.cancel_training', session_id=item.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary-btn" type="submit">Жазылудан бас тарту</button></form>
         {% elif session.role == 'client' and session.user_id %}{% if item.booked_count >= item.capacity %}<span class="muted">Орын жоқ</span>{% elif item.id in bookable_ids %}<form action="{{ url_for('web.book_training', session_id=item.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary" type="submit">Жазылу →</button></form>{% else %}<a href="{{ url_for('web.portal', _anchor='tariffs') }}">Жарамды абонемент қажет</a>{% endif %}
-        {% elif not session.user_id %}<a class="secondary-btn" href="{{ url_for('web.login') }}">Жазылу үшін кіру</a>{% endif %}
+        {% elif not session.user_id %}<a class="secondary-btn" href="{{ url_for('web.login', next=url_for('web.schedule', direction=direction, available='1' if only_available else None, _anchor='training-' ~ item.id)) }}">Жазылу үшін кіру</a>{% endif %}
         </div>
       </article>{% endfor %}
     </div>
