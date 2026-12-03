@@ -40,6 +40,9 @@ def create_app(test_config: dict | None = None) -> Flask:
         if app.testing:
             app.config.setdefault("WTF_CSRF_ENABLED", False)
             app.config.setdefault("RATELIMIT_ENABLED", False)
+    database_url = app.config["SQLALCHEMY_DATABASE_URI"]
+    if isinstance(database_url, str) and database_url.startswith(("postgresql://", "postgres://")):
+        app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+psycopg://" + database_url.split("://", 1)[1]
     if os.environ.get("FITCLUB_ENV") == "production":
         if len(app.config["SECRET_KEY"]) < 32 or app.config["SECRET_KEY"] == "development-only-change-me":
             raise RuntimeError("Өндірістік ортада кездейсоқ, кемінде 32 таңбалық SECRET_KEY қажет.")

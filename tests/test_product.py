@@ -219,7 +219,7 @@ def test_coach_ownership_attendance_and_report(app):
     with app.app_context():
         coach = User.query.filter_by(role="coach").one()
         training = TrainingSession(title="Йога", coach="Тест", coach_user_id=coach.id, starts_at=datetime.now() - timedelta(minutes=10), capacity=5, duration_minutes=60)
-        db.session.add_all([training, Membership(client_id=1, starts_on=date.today(), ends_on=date.today(), unlimited=True)])
+        db.session.add_all([training, Membership(client_id=1, starts_on=training.starts_at.date(), ends_on=date.today(), unlimited=True)])
         db.session.flush()
         booking = TrainingBooking(session_id=training.id, client_id=1)
         db.session.add(booking)

@@ -9,8 +9,8 @@ import subprocess
 import sys
 
 
-def _run_flask_cli(env: dict[str, str], command: str) -> None:
-    subprocess.run([sys.executable, "-m", "flask", "--app", "fitclub", command], env=env, check=True)
+def _run_flask_cli(env: dict[str, str], *command: str) -> None:
+    subprocess.run([sys.executable, "-m", "flask", "--app", "fitclub", *command], env=env, check=True)
 
 
 def main() -> None:
@@ -26,7 +26,12 @@ def main() -> None:
             env["FITCLUB_SECRET_KEY"] = secrets.token_hex(32)
         os.environ.update(env)
 
-        _run_flask_cli(env, "init-db")
+        if env["FITCLUB_DATABASE_URL"].startswith(("postgresql", "postgres://")):
+            _run_flask_cli(env, "db", "upgrade")
+            if env.get("FITCLUB_ADMIN_LOGIN") and env.get("FITCLUB_ADMIN_PASSWORD"):
+                _run_flask_cli(env, "init-admin")
+        else:
+            _run_flask_cli(env, "init-db")
         if env.get("FITCLUB_SEED_DEMO", "1") == "1":
             _run_flask_cli(env, "seed-demo")
         _run_flask_cli(env, "check-db")
