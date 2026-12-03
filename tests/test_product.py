@@ -160,6 +160,61 @@ def test_booking_requires_paid_membership(app):
         assert TrainingBooking.query.count() == 1
 
 
+def test_schedule_filters_before_limit_and_portal_uses_training_date(app):
+    now = datetime.now()
+    with app.app_context():
+        db.session.add_all(
+            TrainingSession(
+                title="Бокс", coach="Тест", starts_at=now + timedelta(hours=1, minutes=offset),
+                duration_minutes=60, capacity=1, booked_count=1,
+            )
+            for offset in range(51)
+        )
+        yoga = TrainingSession(title="ЙОГА", coach="Тест", starts_at=now + timedelta(days=1), duration_minutes=60, capacity=1)
+        db.session.add(yoga)
+        db.session.commit()
+        yoga_id, yoga_day = yoga.id, yoga.starts_at.date()
+    browser = app.test_client()
+    for query in ("direction=yoga", "available=1"):
+        assert "<h3>ЙОГА</h3>" in browser.get(f"/schedule?{query}").get_data(as_text=True)
+
+    with app.app_context():
+        TrainingSession.query.filter(TrainingSession.id != yoga_id).delete()
+        membership = Membership(client_id=1, starts_on=yoga_day, ends_on=yoga_day, unlimited=True)
+        db.session.add(membership)
+        db.session.flush()
+        db.session.add(Payment(membership_id=membership.id, amount=24000, status="pending", external_reference="TEST", request_id="future-plan"))
+        db.session.commit()
+    login(browser, "client")
+    book_url = f"/schedule/{yoga_id}/book"
+    assert book_url not in browser.get("/portal").get_data(as_text=True)
+    with app.app_context():
+        Payment.query.one().status = "paid"
+        db.session.commit()
+    assert book_url in browser.get("/portal").get_data(as_text=True)
+    browser.post(book_url)
+    with app.app_context():
+        assert TrainingBooking.query.one().active
+        assert TrainingSession.query.one().booked_count == 1
+
+
+def test_manual_payment_rejects_invalid_decimal_and_conflicting_retry(app):
+    with app.app_context():
+        db.session.add(Membership(client_id=1, starts_on=date.today(), ends_on=date.today(), unlimited=True))
+        db.session.commit()
+    browser = app.test_client()
+    login(browser, "admin")
+    url = "/memberships/1/payments/new"
+    payload = {"status": "paid", "external_reference": "cash", "request_id": "manual-payment"}
+    for amount in ("NaN", "Infinity", "0.001", "10000000000"):
+        assert browser.post(url, data={**payload, "amount": amount}).status_code == 400
+    assert browser.post(url, data={**payload, "amount": "100.50"}).status_code == 302
+    assert browser.post(url, data={**payload, "amount": "100.5"}).status_code == 302
+    assert browser.post(url, data={**payload, "amount": "100.51"}).status_code == 409
+    with app.app_context():
+        assert Payment.query.count() == 1
+
+
 def test_coach_ownership_attendance_and_report(app):
     with app.app_context():
         coach = User.query.filter_by(role="coach").one()

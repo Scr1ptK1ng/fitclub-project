@@ -6,8 +6,8 @@
 <section class="panel workspace-panel"><span class="eyebrow">ҚАТЫСУ</span><h2>Жазылған клиенттер</h2>
   <div class="workspace-list">
   {% for booking in bookings %}<div class="workspace-row"><div><b>{{ booking.client.full_name }}</b><span>{{ 'Қатысу тіркелді' if booking.id in attended else 'Қатысу күтілуде' }}</span></div>
-    <div class="workspace-row-actions">{% if booking.id not in attended %}<form method="post" action="{{ url_for('operations.attend') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="booking_id" value="{{ booking.id }}"><input type="hidden" name="request_id" value="attendance-{{ booking.id }}"><button class="primary" type="submit">Қатысуды белгілеу</button></form>{% endif %}
-    {% if session.role == 'admin' %}<form method="post" action="{{ url_for('web.cancel_training', session_id=training.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="client_id" value="{{ booking.client_id }}"><button class="secondary-btn" type="submit">Жазылудан бас тарту</button></form>{% endif %}</div>
+    <div class="workspace-row-actions">{% if started and booking.id not in attended %}<form method="post" action="{{ url_for('operations.attend') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="booking_id" value="{{ booking.id }}"><input type="hidden" name="request_id" value="attendance-{{ booking.id }}"><button class="primary" type="submit">Қатысуды белгілеу</button></form>{% endif %}
+    {% if not started and session.role == 'admin' %}<form method="post" action="{{ url_for('web.cancel_training', session_id=training.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="client_id" value="{{ booking.client_id }}"><input type="hidden" name="return_to" value="roster"><button class="secondary-btn" type="submit">Жазылудан бас тарту</button></form>{% endif %}</div>
   </div>{% else %}<p class="workspace-empty">Бұл сабаққа әзірге ешкім жазылмады.</p>{% endfor %}
   </div>
 </section>

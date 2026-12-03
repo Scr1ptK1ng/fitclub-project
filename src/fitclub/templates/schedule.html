@@ -18,7 +18,7 @@
         <div class="club-schedule-spots"><strong>{{ item.capacity - item.booked_count }}</strong><span>{{ item.capacity }} орыннан бос</span></div>
         <div class="club-schedule-action">
         {% if item.id in booked_ids %}<form action="{{ url_for('web.cancel_training', session_id=item.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary-btn" type="submit">Жазылудан бас тарту</button></form>
-        {% elif session.role == 'client' and session.user_id %}{% if item.booked_count < item.capacity %}<form action="{{ url_for('web.book_training', session_id=item.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary" type="submit">Жазылу →</button></form>{% else %}<span class="muted">Орын жоқ</span>{% endif %}
+        {% elif session.role == 'client' and session.user_id %}{% if item.booked_count >= item.capacity %}<span class="muted">Орын жоқ</span>{% elif item.id in bookable_ids %}<form action="{{ url_for('web.book_training', session_id=item.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="primary" type="submit">Жазылу →</button></form>{% else %}<a href="{{ url_for('web.portal', _anchor='tariffs') }}">Жарамды абонемент қажет</a>{% endif %}
         {% elif not session.user_id %}<a class="secondary-btn" href="{{ url_for('web.login') }}">Жазылу үшін кіру</a>{% endif %}
         </div>
       </article>{% endfor %}

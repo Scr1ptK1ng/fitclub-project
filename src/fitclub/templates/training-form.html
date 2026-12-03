@@ -6,10 +6,11 @@
 <section class="panel training-form"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="field"><label for="title">Атауы</label><input id="title" name="title" maxlength="120" value="{{ values.get('title', '') }}" required></div>
   <div class="field"><label for="coach">Жаттықтырушы</label><input id="coach" name="coach" maxlength="120" value="{{ values.get('coach', '') }}" required></div>
-  <div class="field"><label>Жаттықтырушы аккаунты<select name="coach_user_id" required>{% for coach in coach_accounts %}<option value="{{ coach.id }}">{{ coach.login }}</option>{% endfor %}</select></label></div>
+  <div class="field"><label>Жаттықтырушы аккаунты<select name="coach_user_id" required><option value="">Жаттықтырушыны таңдаңыз</option>{% for coach in coach_accounts %}<option value="{{ coach.id }}" {% if values.get('coach_user_id') == coach.id|string %}selected{% endif %}>{{ coach.login }}</option>{% endfor %}</select></label></div>
   <div class="field"><label for="starts_at">Күні мен уақыты</label><input id="starts_at" name="starts_at" type="datetime-local" value="{{ values.get('starts_at', '') }}" required></div>
   <div class="field"><label for="duration_minutes">Ұзақтығы (минут)</label><input id="duration_minutes" name="duration_minutes" type="number" min="1" value="{{ values.get('duration_minutes', '60') }}" required></div>
   <div class="field"><label for="capacity">Орын саны</label><input id="capacity" name="capacity" type="number" min="1" value="{{ values.get('capacity', '12') }}" required></div>
-  <button class="primary" type="submit">Кестеге қосу</button>
+  {% if not coach_accounts %}<p><a href="{{ url_for('operations.staff') }}">Алдымен жаттықтырушы аккаунтын қосыңыз →</a></p>{% endif %}
+  <button class="primary" type="submit" {% if not coach_accounts %}disabled{% endif %}>Кестеге қосу</button>
 </form></section>
 {% endblock %}

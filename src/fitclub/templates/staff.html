@@ -33,7 +33,7 @@
   <div class="workspace-list">
   {% for item in trainings %}
     <div class="workspace-row"><div><a href="{{ url_for('operations.roster', training_id=item.id) }}"><b>{{ item.title }} ↗</b></a><span>{{ item.starts_at.strftime('%d.%m.%Y · %H:%M') }} · {{ item.coach }} · {{ item.booked_count }}/{{ item.capacity }} орын</span></div>
-    {% if session.role == 'admin' %}<form method="post" action="{{ url_for('web.book_training', session_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="client_id" aria-label="Клиент" required>{% for client in clients %}<option value="{{ client.id }}">{{ client.full_name }}</option>{% endfor %}</select><button class="secondary-btn" type="submit">Сабаққа жазу</button></form>{% endif %}</div>
+    {% if session.role == 'admin' and item.starts_at > now and item.booked_count < item.capacity and clients %}<form method="post" action="{{ url_for('web.book_training', session_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="return_to" value="staff"><select name="client_id" aria-label="Клиент" required>{% for client in clients %}<option value="{{ client.id }}">{{ client.full_name }}</option>{% endfor %}</select><button class="secondary-btn" type="submit">Сабаққа жазу</button></form>{% endif %}</div>
   {% else %}<p class="workspace-empty">Сабақтар әлі жарияланбады.</p>{% endfor %}
   </div>
 </section>

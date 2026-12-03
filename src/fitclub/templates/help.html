@@ -15,7 +15,7 @@
   </div>
   <form method="post" class="assistant-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="language" value="{{ language }}">
     <label for="question">Сұрақ</label>
-    <input id="question" name="question" maxlength="500" required placeholder="Мысалы: абонемент мерзімін қайдан көремін?">
+    <input id="question" name="question" maxlength="500" value="{{ question }}" required placeholder="Мысалы: абонемент мерзімін қайдан көремін?">
     <button type="submit" class="premium-action">Жауап іздеу</button>
   </form>
   <p class="public-note">{{ 'Жеке деректерді жазбаңыз: телефон, email және ЖСН автоматты түрде сүзіледі, сұрақ дерекқорда сақталмайды.' if groq_enabled else 'Аты-жөніңізді, телефонды, ЖСН-ді немесе төлем дерегін жазбаңыз. Сұрақ сыртқы AI қызметіне жіберілмейді және сақталмайды.' }}</p>

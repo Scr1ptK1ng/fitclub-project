@@ -1,5 +1,5 @@
 """Қатысу, басшы есебі және демонстрациялық өздігінен сатып алу."""
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from uuid import uuid4
 
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
@@ -54,12 +54,20 @@ def freeze_membership(membership_id):
     membership = Membership.query.filter_by(id=membership_id, client_id=client.id).with_for_update().first_or_404()
     if membership.status != "active" or membership.freezes or not Payment.query.filter_by(membership_id=membership.id, status="paid").first():
         abort(409)
-    if TrainingBooking.query.join(TrainingSession).filter(TrainingBooking.client_id == client.id, TrainingBooking.active.is_(True), TrainingSession.starts_at >= datetime.now(), TrainingSession.starts_at < datetime.now() + timedelta(days=7)).first():
+    now = datetime.now()
+    today = now.date()
+    resumes_at = datetime.combine(today + timedelta(days=7), time.min)
+    if TrainingBooking.query.join(TrainingSession).filter(TrainingBooking.client_id == client.id, TrainingBooking.active.is_(True), TrainingSession.starts_at >= now, TrainingSession.starts_at < resumes_at).first():
         abort(409, description="Алдағы жеті күнге жазылған сабақты алдымен тоқтатыңыз.")
-    today = date.today()
     membership.ends_on += timedelta(days=7)
     db.session.add(MembershipFreeze(membership_id=membership.id, starts_on=today, ends_on=today + timedelta(days=6)))
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        if MembershipFreeze.query.filter_by(membership_id=membership_id).first():
+            abort(409)
+        raise
     flash("Абонемент жеті күнге мұздатылды; аяқталу мерзімі жеті күнге ұзартылды.", "success")
     return redirect(url_for("web.portal"))
 
@@ -70,7 +78,7 @@ def staff():
     query = TrainingSession.query
     if session["role"] == "coach":
         query = query.filter_by(coach_user_id=session["user_id"])
-    return render_template("staff.html", trainings=query.order_by(TrainingSession.starts_at.desc()).limit(100).all(), clients=Client.query.all() if session["role"] == "admin" else [], coaches=User.query.filter_by(role="coach", active=True).all(), trial_requests=TrialRequest.query.order_by(TrialRequest.id.desc()).limit(30).all() if session["role"] == "admin" else [])
+    return render_template("staff.html", trainings=query.order_by(TrainingSession.starts_at.desc()).limit(100).all(), clients=Client.query.all() if session["role"] == "admin" else [], now=datetime.now(), trial_requests=TrialRequest.query.order_by(TrialRequest.id.desc()).limit(30).all() if session["role"] == "admin" else [])
 
 
 @operations.post("/staff/users")
@@ -79,7 +87,7 @@ def create_staff():
     role = request.form.get("role")
     login = normalize_contact(request.form.get("login", ""))
     password = request.form.get("password", "")
-    if role not in {"coach", "manager"} or not login or len(password) < 12:
+    if role not in {"coach", "manager"} or not 1 <= len(login) <= 80 or len(password) < 12:
         abort(400)
     db.session.add(User(login=login, password_hash=generate_password_hash(password), role=role))
     try:
@@ -103,7 +111,7 @@ def roster(training_id):
     training = owned_training(training_id)
     bookings = TrainingBooking.query.filter_by(session_id=training.id, active=True).all()
     attended = {a.booking_id for a in Attendance.query.filter(Attendance.booking_id.in_([b.id for b in bookings])).all()}
-    return render_template("roster.html", training=training, bookings=bookings, attended=attended)
+    return render_template("roster.html", training=training, bookings=bookings, attended=attended, started=training.starts_at <= datetime.now())
 
 
 @operations.post("/attendance")
@@ -124,13 +132,14 @@ def attend():
         if session["role"] != "admin":
             abort(403)
         client_id = request.form.get("client_id", type=int)
+    destination = url_for("operations.roster", training_id=booking.session_id) if booking else url_for("operations.staff")
     previous = Attendance.query.filter_by(request_id=request_id).first()
     if previous:
         if previous.client_id != client_id or previous.booking_id != booking_id:
             abort(409)
-        return redirect(url_for("operations.staff"))
+        return redirect(destination)
     if booking and Attendance.query.filter_by(booking_id=booking.id).first():
-        return redirect(url_for("operations.roster", training_id=booking.session_id))
+        return redirect(destination)
     membership = Membership.query.filter(Membership.client_id == client_id, Membership.starts_on <= when, Membership.ends_on >= when).filter(db.or_(Membership.unlimited.is_(True), Membership.remaining_visits > 0)).filter(~Membership.freezes.any(db.and_(MembershipFreeze.starts_on <= when, MembershipFreeze.ends_on >= when))).order_by(Membership.ends_on).with_for_update().first()
     if not membership:
         abort(409, description="Жарамды абонемент немесе келу қалдығы жоқ.")
@@ -145,10 +154,11 @@ def attend():
     except IntegrityError:
         db.session.rollback()
         # Бір уақытта қайталанған сұрау лимитті екінші рет шегермейді.
-        if not Attendance.query.filter_by(request_id=request_id, client_id=client_id).first():
+        repeated = Attendance.query.filter_by(request_id=request_id, client_id=client_id, booking_id=booking_id).first()
+        if not repeated and not (booking_id and Attendance.query.filter_by(booking_id=booking_id).first()):
             abort(409)
     flash("Қатысу тіркелді.", "success")
-    return redirect(url_for("operations.staff"))
+    return redirect(destination)
 
 
 @operations.get("/reports")
@@ -157,7 +167,7 @@ def reports():
     try:
         start = date.fromisoformat(request.args.get("start", date.today().replace(day=1).isoformat()))
         end = date.fromisoformat(request.args.get("end", date.today().isoformat()))
-        if end < start or (end - start).days > 366:
+        if end < start or end == date.max or (end - start).days > 366:
             raise ValueError
     except ValueError:
         abort(400)
@@ -199,7 +209,9 @@ def checkout():
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
-            abort(409)
+            order = PurchaseOrder.query.filter_by(request_id=request_id).first()
+            if not order or (order.client_id, order.plan_id, order.gateway) != (client.id, plan_id, gateway):
+                abort(409)
     return redirect(url_for("operations.order", order_id=order.id))
 
 
@@ -217,6 +229,8 @@ def order(order_id):
             if not changed:
                 db.session.rollback()
                 return redirect(url_for("web.schedule"))
+            # Different orders for the same client must allocate periods in sequence.
+            db.session.execute(db.select(Client.id).where(Client.id == client.id).with_for_update())
             plan = PLANS[order.plan_id]
             latest = db.session.scalar(db.select(func.max(Membership.ends_on)).where(Membership.client_id == client.id))
             start = max(date.today(), latest + timedelta(days=1)) if latest else date.today()

@@ -4,7 +4,7 @@ import re
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import wraps
-from itertools import groupby
+from itertools import groupby, islice
 from pathlib import Path
 from uuid import uuid4
 
@@ -13,9 +13,9 @@ from sqlalchemy import func, or_, text
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .models import Attendance, Client, Membership, MembershipFreeze, Payment, PurchaseOrder, TrainingBooking, TrainingSession, User, db
+from .models import Attendance, Client, Membership, Payment, PurchaseOrder, TrainingBooking, TrainingSession, User, db
 from .pm_radar import load_pm_radar_context
-from .club_assistant import answer_question, ask_groq_assistant, is_groq_configured
+from .club_assistant import answer_question, ask_groq_assistant, is_groq_configured, sanitize_question
 from .security import limiter, normalize_contact, roles_required
 
 
@@ -48,6 +48,21 @@ DIRECTION_WORDS = {
 
 def preferred_training(item: TrainingSession, direction: str) -> bool:
     return any(word in item.title.casefold() for word in DIRECTION_WORDS.get(direction, ()))
+
+
+def bookable_memberships(client_id: int):
+    return Membership.query.filter(
+        Membership.client_id == client_id,
+        Membership.payments.any(Payment.status == "paid"),
+        db.or_(Membership.unlimited.is_(True), Membership.remaining_visits > 0),
+    ).options(db.selectinload(Membership.freezes))
+
+
+def covers_training(membership: Membership, training: TrainingSession) -> bool:
+    day = training.starts_at.date()
+    return membership.starts_on <= day <= membership.ends_on and not any(
+        freeze.starts_on <= day <= freeze.ends_on for freeze in membership.freezes
+    )
 
 
 @web.get("/health")
@@ -85,7 +100,7 @@ def index():
 @web.route("/help", methods=["GET", "POST"])
 @limiter.limit("15 per minute", methods=["POST"])
 def club_help():
-    question = request.form.get("question", "").strip() if request.method == "POST" else ""
+    question = request.form.get("question", "").strip()[:500] if request.method == "POST" else ""
     language = "ru" if request.form.get("language") == "ru" else "kk"
     groq_enabled = is_groq_configured()
     result = None
@@ -167,12 +182,12 @@ def club_help():
                     "Сейчас свободных занятий нет. Проверьте расписание позже."
                     if language == "ru" else "Қазір жарияланған бос сабақ жоқ. Кестені кейінірек тексеріңіз."
                 )}
-    return render_template("help.html", result=result, language=language, groq_enabled=groq_enabled)
+    return render_template("help.html", result=result, language=language, groq_enabled=groq_enabled, question=sanitize_question(question))
 
 
 @web.get("/schedule")
 def schedule():
-    sessions = TrainingSession.query.filter(TrainingSession.starts_at >= datetime.now()).order_by(TrainingSession.starts_at).limit(50).all()
+    upcoming = TrainingSession.query.filter(TrainingSession.starts_at > datetime.now()).order_by(TrainingSession.starts_at, TrainingSession.id)
     client = None
     booked_ids = set()
     if session.get("role") == "client" and session.get("user_id"):
@@ -185,12 +200,18 @@ def schedule():
     if direction not in CLIENT_DIRECTIONS:
         direction = "all"
     only_available = request.args.get("available") == "1"
-    if direction != "all":
-        sessions = [item for item in sessions if preferred_training(item, direction)]
     if only_available:
-        sessions = [item for item in sessions if item.booked_count < item.capacity or item.id in booked_ids]
+        upcoming = upcoming.filter(or_(TrainingSession.booked_count < TrainingSession.capacity, TrainingSession.id.in_(booked_ids)))
+    if direction == "all":
+        sessions = upcoming.limit(50).all()
+    else:
+        # SQLite's default case conversion does not handle Cyrillic titles.
+        matches = (item for item in upcoming.yield_per(50) if preferred_training(item, direction))
+        sessions = list(islice(matches, 50))
+    eligible = bookable_memberships(client.id).all() if client else []
+    bookable_ids = {item.id for item in sessions if any(covers_training(membership, item) for membership in eligible)}
     days = [(day, list(items)) for day, items in groupby(sessions, key=lambda item: item.starts_at.date())]
-    return render_template("schedule.html", days=days, booked_ids=booked_ids, client=client, direction=direction, directions=CLIENT_DIRECTIONS, only_available=only_available, session_count=len(sessions))
+    return render_template("schedule.html", days=days, booked_ids=booked_ids, bookable_ids=bookable_ids, direction=direction, directions=CLIENT_DIRECTIONS, only_available=only_available, session_count=len(sessions))
 
 
 @web.route("/schedule/new", methods=["GET", "POST"])
@@ -203,8 +224,11 @@ def new_training_session():
             starts_at = datetime.fromisoformat(request.form.get("starts_at", ""))
             duration = int(request.form.get("duration_minutes", ""))
             capacity = int(request.form.get("capacity", ""))
-            if not title or not coach or starts_at <= datetime.now() or duration <= 0 or capacity <= 0:
+            if not 1 <= len(title) <= 120 or not 1 <= len(coach) <= 120 or starts_at.tzinfo is not None:
                 raise ValueError("invalid session")
+            if starts_at <= datetime.now() or not 0 < duration <= 2_147_483_647 or not 0 < capacity <= 2_147_483_647:
+                raise ValueError("invalid session")
+            ends_at = starts_at + timedelta(minutes=duration)
             coach_id = request.form.get("coach_user_id", type=int)
             if coach_id:
                 coach_user = User.query.filter_by(id=coach_id, role="coach", active=True).with_for_update().first()
@@ -213,9 +237,9 @@ def new_training_session():
             elif not current_app.testing:
                 raise ValueError("coach")
             existing_sessions = TrainingSession.query.filter_by(coach_user_id=coach_id).all() if coach_id else TrainingSession.query.filter_by(coach=coach).all()
-            if any(item.starts_at < starts_at + timedelta(minutes=duration) and item.starts_at + timedelta(minutes=item.duration_minutes) > starts_at for item in existing_sessions):
+            if any(item.starts_at < ends_at and item.starts_at + timedelta(minutes=item.duration_minutes) > starts_at for item in existing_sessions):
                 raise ValueError("overlap")
-        except ValueError:
+        except (ValueError, OverflowError):
             flash("Атауы, жаттықтырушы, болашақ уақыт, ұзақтығы және орын санын тексеріңіз.", "error")
             return render_template("training-form.html", values=request.form), 400
         db.session.add(TrainingSession(title=title, coach=coach, coach_user_id=coach_id, starts_at=starts_at, duration_minutes=duration, capacity=capacity))
@@ -228,6 +252,8 @@ def new_training_session():
 @web.post("/schedule/<int:session_id>/book")
 def book_training(session_id: int):
     destination = "web.portal" if request.form.get("return_to") == "portal" and session.get("role") == "client" else "web.schedule"
+    if session.get("role") == "admin" and request.form.get("return_to") == "staff":
+        destination = "operations.staff"
     if not session.get("user_id"):
         return redirect(url_for("web.login"))
     if session.get("role") not in {"client", "admin"}:
@@ -238,24 +264,32 @@ def book_training(session_id: int):
     if training.starts_at <= datetime.now():
         flash("Бұл жаттығуға жазылу аяқталды.", "error")
         return redirect(url_for(destination))
-    eligible = Membership.query.join(Payment).filter(Membership.client_id == client.id, Membership.starts_on <= training.starts_at.date(), Membership.ends_on >= training.starts_at.date(), Payment.status == "paid").filter(db.or_(Membership.unlimited.is_(True), Membership.remaining_visits > 0)).filter(~Membership.freezes.any(db.and_(MembershipFreeze.starts_on <= training.starts_at.date(), MembershipFreeze.ends_on >= training.starts_at.date()))).first()
-    if not eligible:
-        flash("Жазылу үшін жаттығу күнінде жарамды, төленген абонемент қажет.", "error")
-        return redirect(url_for(destination))
     existing = TrainingBooking.query.filter_by(session_id=session_id, client_id=client.id).first()
     if existing and existing.active:
         flash("Сіз бұл жаттығуға бұрын жазылдыңыз.", "success")
         return redirect(url_for(destination))
-    changed = db.session.query(TrainingSession).filter(TrainingSession.id == session_id, TrainingSession.booked_count < TrainingSession.capacity).update({TrainingSession.booked_count: TrainingSession.booked_count + 1}, synchronize_session=False)
-    if not changed:
-        db.session.rollback()
-        flash("Бос орын қалмады.", "error")
+    if not any(covers_training(membership, training) for membership in bookable_memberships(client.id)):
+        flash("Жазылу үшін жаттығу күнінде жарамды, төленген абонемент қажет.", "error")
         return redirect(url_for(destination))
-    if existing:
-        existing.active = True
-    else:
-        db.session.add(TrainingBooking(session_id=session_id, client_id=client.id))
     try:
+        if existing:
+            claimed = TrainingBooking.query.filter_by(id=existing.id, active=False).update({TrainingBooking.active: True})
+            if not claimed:
+                db.session.rollback()
+                flash("Сіз бұл жаттығуға бұрын жазылдыңыз.", "success")
+                return redirect(url_for(destination))
+        else:
+            db.session.add(TrainingBooking(session_id=session_id, client_id=client.id))
+            db.session.flush()
+        changed = TrainingSession.query.filter(
+            TrainingSession.id == session_id,
+            TrainingSession.booked_count < TrainingSession.capacity,
+            TrainingSession.starts_at > datetime.now(),
+        ).update({TrainingSession.booked_count: TrainingSession.booked_count + 1}, synchronize_session=False)
+        if not changed:
+            db.session.rollback()
+            flash("Бос орын қалмады немесе жазылу аяқталды.", "error")
+            return redirect(url_for(destination))
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
@@ -281,6 +315,8 @@ def cancel_training(session_id: int):
             TrainingSession.query.filter_by(id=session_id).update({TrainingSession.booked_count: TrainingSession.booked_count - 1})
         db.session.commit()
         flash("Жазылу тоқтатылды.", "success")
+    if session["role"] == "admin" and request.form.get("return_to") == "roster":
+        return redirect(url_for("operations.roster", training_id=session_id))
     return redirect(url_for(destination))
 
 
@@ -330,22 +366,30 @@ def register():
             flash("Бұл байланыс бұрын тіркелген.", "error")
             return render_template("register.html", values=values, selected_plan=selected_plan), 409
         account = User(login=values["contact"], password_hash=generate_password_hash(password), role="client")
-        db.session.add_all([Client(full_name=values["full_name"], contact=values["contact"]), account])
-        db.session.commit()
+        client = Client(full_name=values["full_name"], contact=values["contact"])
+        db.session.add_all([client, account])
+        order = None
+        try:
+            if selected_plan and current_app.config["DEMO_PAYMENTS"]:
+                from .operations import PLANS
+
+                db.session.flush()
+                order = PurchaseOrder(client_id=client.id, plan_id=selected_plan, amount=PLANS[selected_plan]["amount"], gateway="kaspi-demo", request_id=uuid4().hex)
+                db.session.add(order)
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash("Бұл байланыс бұрын тіркелген.", "error")
+            return render_template("register.html", values=values, selected_plan=selected_plan), 409
         session.clear()
         session["user_id"] = account.id
         session["role"] = "client"
         session["display_theme"] = "forest"
         session["motion_enabled"] = True
         flash("Тіркелу сәтті аяқталды. Қош келдіңіз!", "success")
+        if order:
+            return redirect(url_for("operations.order", order_id=order.id))
         if selected_plan:
-            if current_app.config["DEMO_PAYMENTS"]:
-                from .operations import PLANS
-
-                order = PurchaseOrder(client_id=Client.query.filter_by(contact=values["contact"]).first().id, plan_id=selected_plan, amount=PLANS[selected_plan]["amount"], gateway="kaspi-demo", request_id=uuid4().hex)
-                db.session.add(order)
-                db.session.commit()
-                return redirect(url_for("operations.order", order_id=order.id))
             return redirect(url_for("web.portal", plan=selected_plan, _anchor="tariffs"))
         return redirect(url_for("web.portal"))
     return render_template("register.html", values=values, selected_plan=selected_plan)
@@ -405,7 +449,11 @@ def portal():
     if not session.get("user_id"):
         return redirect(url_for("web.login"))
     if session.get("role") != "client":
-        return redirect(url_for("web.dashboard"))
+        return redirect(url_for({
+            "admin": "web.dashboard",
+            "coach": "operations.staff",
+            "manager": "operations.reports",
+        }[session["role"]]))
     today = date.today()
     user = db.session.get(User, session["user_id"])
     client = Client.query.filter_by(contact=user.login).first_or_404()
@@ -417,6 +465,8 @@ def portal():
     if client.preferred_direction != "all":
         upcoming.sort(key=lambda item: (not preferred_training(item, client.preferred_direction), item.starts_at))
     upcoming = upcoming[:4]
+    eligible = bookable_memberships(client.id).all()
+    bookable_ids = {item.id for item in upcoming if any(covers_training(membership, item) for membership in eligible)}
     current = next((item for item in memberships if item.starts_on <= today <= item.ends_on), memberships[0] if memberships else None)
     days_remaining = max((current.ends_on - today).days, 0) if current and current.ends_on >= today else 0
     total_days = max((current.ends_on - current.starts_on).days, 1) if current else 30
@@ -430,6 +480,7 @@ def portal():
         upcoming=upcoming,
         booked=booked,
         booked_rows=booked_rows,
+        bookable_ids=bookable_ids,
         current=current,
         today=today,
         days_remaining=days_remaining,
@@ -538,7 +589,7 @@ def client_detail(client_id: int):
 def new_client():
     values = {"full_name": request.form.get("full_name", "").strip(), "contact": normalize_contact(request.form.get("contact", ""))}
     if request.method == "POST":
-        if not values["full_name"] or not values["contact"]:
+        if not 1 <= len(values["full_name"]) <= 160 or not 1 <= len(values["contact"]) <= 120:
             flash("Аты-жөні мен байланыс міндетті.", "error")
             return render_template("client-form.html", values=values), 400
         if Client.query.filter_by(contact=values["contact"]).first():
@@ -573,9 +624,9 @@ def new_membership(client_id: int):
             ends_on = date.fromisoformat(values["ends_on"])
             unlimited = values["kind"] == "unlimited"
             remaining = None if unlimited else int(values["remaining_visits"])
-            if ends_on < starts_on:
+            if values["kind"] not in {"limited", "unlimited"} or ends_on < starts_on:
                 raise ValueError("date-order")
-            if not unlimited and remaining <= 0:
+            if not unlimited and not 0 < remaining <= 2_147_483_647:
                 raise ValueError("visit-count")
         except (TypeError, ValueError):
             flash("Күндерді және лимитті абонемент үшін оң келу санын тексеріңіз.", "error")
@@ -597,6 +648,9 @@ def new_membership(client_id: int):
 @admin_required
 def extend_membership(membership_id: int):
     previous = db.get_or_404(Membership, membership_id)
+    if previous.ends_on == date.max:
+        flash("Бұл абонементті ұзарту мүмкін емес.", "error")
+        return redirect(url_for("web.client_detail", client_id=previous.client_id))
     min_start = previous.ends_on + timedelta(days=1)
     if request.method == "POST":
         values = {
@@ -604,32 +658,42 @@ def extend_membership(membership_id: int):
             "ends_on": request.form.get("ends_on", ""),
             "request_id": request.form.get("request_id", "").strip(),
         }
-        existing = Membership.query.filter_by(request_id=values["request_id"]).first() if values["request_id"] else None
-        if existing:
-            flash("Бұл сұрау бұрын өңделген; екінші кезең жасалмады.", "success")
-            return redirect(url_for("web.clients", q=previous.client.contact))
         try:
             starts_on = date.fromisoformat(values["starts_on"])
             ends_on = date.fromisoformat(values["ends_on"])
-            if not values["request_id"] or ends_on < starts_on or starts_on <= previous.ends_on:
+            if not 1 <= len(values["request_id"]) <= 80 or ends_on < starts_on or starts_on < min_start:
                 raise ValueError("invalid-extension")
         except (TypeError, ValueError):
             flash("Request ID және алдыңғы кезеңнен кейінгі дұрыс күндер қажет.", "error")
             return render_template("membership-extend.html", previous=previous, values=values, min_start=min_start), 400
-        db.session.add(Membership(
-            client=previous.client,
-            starts_on=starts_on,
-            ends_on=ends_on,
-            unlimited=previous.unlimited,
-            remaining_visits=previous.remaining_visits,
-            request_id=values["request_id"],
-        ))
-        db.session.commit()
-        flash("Абонемент ұзартылды; бұрынғы кезең тарихта сақталды.", "success")
+        existing = Membership.query.filter_by(request_id=values["request_id"]).first()
+        if not existing:
+            db.session.add(Membership(
+                client=previous.client,
+                starts_on=starts_on,
+                ends_on=ends_on,
+                unlimited=previous.unlimited,
+                remaining_visits=previous.remaining_visits,
+                request_id=values["request_id"],
+            ))
+            try:
+                db.session.commit()
+            except IntegrityError:
+                db.session.rollback()
+                existing = Membership.query.filter_by(request_id=values["request_id"]).first()
+                if not existing:
+                    raise
+        if existing:
+            if (existing.client_id, existing.starts_on, existing.ends_on) != (previous.client_id, starts_on, ends_on):
+                flash("Request ID басқа ұзарту сұрауына тиесілі.", "error")
+                return render_template("membership-extend.html", previous=previous, values=values, min_start=min_start), 409
+            flash("Бұл сұрау бұрын өңделген; екінші кезең жасалмады.", "success")
+        else:
+            flash("Абонемент ұзартылды; бұрынғы кезең тарихта сақталды.", "success")
         return redirect(url_for("web.clients", q=previous.client.contact))
     values = {
         "starts_on": min_start.isoformat(),
-        "ends_on": (min_start + timedelta(days=30)).isoformat(),
+        "ends_on": date.fromordinal(min(min_start.toordinal() + 30, date.max.toordinal())).isoformat(),
         "request_id": f"ext-{previous.id}-{uuid4().hex[:6]}",
     }
     return render_template("membership-extend.html", previous=previous, values=values, min_start=min_start)
@@ -646,28 +710,42 @@ def new_payment(membership_id: int):
             "external_reference": request.form.get("external_reference", "").strip(),
             "request_id": request.form.get("request_id", "").strip(),
         }
-        existing = Payment.query.filter_by(request_id=values["request_id"]).first() if values["request_id"] else None
-        if existing:
-            flash("Бұл төлем сұрауы бұрын өңделген; қайталама төлем жасалмады.", "success")
-            return redirect(url_for("web.clients", q=membership.client.contact))
         try:
             amount = Decimal(values["amount"])
-            if amount <= 0 or not values["external_reference"] or not values["request_id"]:
+            if (
+                not amount.is_finite()
+                or not Decimal("0.01") <= amount <= Decimal("9999999999.99")
+                or amount != round(amount, 2)
+                or not 1 <= len(values["external_reference"]) <= 120
+                or not 1 <= len(values["request_id"]) <= 80
+            ):
                 raise ValueError("invalid-payment")
             if values["status"] not in {"paid", "pending", "cancelled"}:
                 raise ValueError("invalid-status")
         except (InvalidOperation, ValueError):
             flash("Оң сома, сыртқы сілтеме, request ID және дұрыс күй қажет.", "error")
             return render_template("payment-form.html", membership=membership, values=values), 400
-        db.session.add(Payment(
-            membership=membership,
-            amount=amount,
-            status=values["status"],
-            external_reference=values["external_reference"],
-            request_id=values["request_id"],
-        ))
-        db.session.commit()
-        flash("Төлем күйі тіркелді.", "success")
+        payment_values = dict(
+            membership_id=membership.id, amount=amount, status=values["status"],
+            external_reference=values["external_reference"], request_id=values["request_id"],
+        )
+        existing = Payment.query.filter_by(request_id=values["request_id"]).first()
+        if not existing:
+            db.session.add(Payment(**payment_values))
+            try:
+                db.session.commit()
+            except IntegrityError:
+                db.session.rollback()
+                existing = Payment.query.filter_by(request_id=values["request_id"]).first()
+                if not existing:
+                    raise
+        if existing:
+            if any(getattr(existing, key) != value for key, value in payment_values.items()):
+                flash("Request ID басқа төлемге тиесілі.", "error")
+                return render_template("payment-form.html", membership=membership, values=values), 409
+            flash("Бұл төлем сұрауы бұрын өңделген; қайталама төлем жасалмады.", "success")
+        else:
+            flash("Төлем күйі тіркелді.", "success")
         return redirect(url_for("web.clients", q=membership.client.contact))
     values = {
         "amount": "",
