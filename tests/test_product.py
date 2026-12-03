@@ -50,7 +50,7 @@ def test_public_plan_path_and_trial_queue(app):
     assert "request_id" not in home
     assert visitor.post("/trial", data={"full_name": "Сынақ", "contact": "trial@example.kz", "direction": "yoga"}).status_code == 400
     assert visitor.post("/trial", data={"full_name": "Сынақ", "contact": "trial@example.kz", "direction": "yoga", "consent": "yes"}).status_code == 302
-    registered = visitor.post("/register?plan=basic", data={"full_name": "Жаңа Клиент", "contact": "new@example.kz", "password": "strong-pass", "confirmation": "strong-pass", "plan": "basic"})
+    registered = visitor.post("/register?plan=basic", data={"full_name": "Жаңа Клиент", "contact": "new@example.kz", "password": "strong-pass", "plan": "basic"})
     assert registered.status_code == 302
     assert "/orders/" in registered.location
     assert "Демо төлемді растау" in visitor.get(registered.location).get_data(as_text=True)
@@ -60,6 +60,48 @@ def test_public_plan_path_and_trial_queue(app):
         assert TrialRequest.query.count() == 1
         assert PurchaseOrder.query.count() == 1
         assert Payment.query.count() == 1
+
+
+def test_short_registration_validates_contact_and_opens_portal(app):
+    visitor = app.test_client()
+    form = visitor.get("/register").get_data(as_text=True)
+    assert 'name="confirmation"' not in form
+    invalid = visitor.post("/register", data={"full_name": "Аян Серік", "contact": "nonsense", "password": "strong-pass"})
+    assert invalid.status_code == 400
+    registered = visitor.post("/register", data={"full_name": "Аян Серік", "contact": "8 (700) 000-00-00", "password": "strong-pass"})
+    assert registered.status_code == 302 and registered.location.endswith("/portal")
+    portal = visitor.get(registered.location).get_data(as_text=True)
+    assert "Аян Серік" in portal and "Алдағы жазылуларым" in portal
+    with app.app_context():
+        assert Client.query.filter_by(contact="+77000000000").count() == 1
+
+
+def test_client_can_filter_book_and_cancel_from_portal(app):
+    with app.app_context():
+        training = TrainingSession(title="Йога", coach="Аружан", starts_at=datetime.now() + timedelta(days=2), duration_minutes=60, capacity=5)
+        other = TrainingSession(title="Күш жаттығуы", coach="Данияр", starts_at=datetime.now() + timedelta(days=3), duration_minutes=60, capacity=5)
+        full = TrainingSession(title="Бокс", coach="Мади", starts_at=datetime.now() + timedelta(days=4), duration_minutes=60, capacity=1, booked_count=1)
+        membership = Membership(client_id=1, starts_on=date.today(), ends_on=date.today() + timedelta(days=30), unlimited=True)
+        db.session.add_all([training, other, full, membership])
+        db.session.flush()
+        db.session.add(Payment(membership_id=membership.id, amount=24000, status="paid", external_reference="DEMO", request_id="portal-paid"))
+        db.session.commit()
+        training_id = training.id
+    browser = app.test_client()
+    login(browser, "client")
+    yoga_schedule = browser.get("/schedule?direction=yoga").get_data(as_text=True)
+    assert "Йога" in yoga_schedule and "Күш жаттығуы" not in yoga_schedule
+    available_schedule = browser.get("/schedule?available=1").get_data(as_text=True)
+    assert "<h3>Йога</h3>" in available_schedule and "<h3>Бокс</h3>" not in available_schedule
+    booked = browser.post(f"/schedule/{training_id}/book", data={"return_to": "portal"})
+    assert booked.status_code == 302 and booked.location.endswith("/portal")
+    portal = browser.get("/portal").get_data(as_text=True)
+    assert "Аружан" in portal and f'/schedule/{training_id}/cancel' in portal
+    cancelled = browser.post(f"/schedule/{training_id}/cancel", data={"return_to": "portal"})
+    assert cancelled.status_code == 302 and cancelled.location.endswith("/portal")
+    with app.app_context():
+        assert TrainingBooking.query.one().active is False
+        assert TrainingSession.query.filter_by(id=training_id).one().booked_count == 0
 
 
 def test_freeze_once_blocks_booking_and_extends_end_date(app):
@@ -169,13 +211,14 @@ def test_client_preferences_persist_and_order_suggestions(app):
     browser = app.test_client()
     login(browser, "client")
     assert browser.get("/portal/settings").status_code == 200
-    response = browser.post("/portal/settings", data={"theme": "ocean", "direction": "yoga", "motion": "off"})
+    response = browser.post("/portal/settings", data={"full_name": "Жаңа есім", "theme": "ocean", "direction": "yoga", "motion": "off"})
     assert response.status_code == 302
     with app.app_context():
         saved = Client.query.filter_by(contact="client").one()
-        assert (saved.display_theme, saved.preferred_direction, saved.motion_enabled) == ("ocean", "yoga", False)
+        assert (saved.full_name, saved.display_theme, saved.preferred_direction, saved.motion_enabled) == ("Жаңа есім", "ocean", "yoga", False)
     portal = browser.get("/portal").get_data(as_text=True)
     assert "theme-ocean motion-off" in portal
+    assert "Жаңа есім" in portal
     assert portal.index("<h3>Йога</h3>") < portal.index("<h3>Күш жаттығуы</h3>")
     browser.post("/logout")
     login(browser, "client")

@@ -295,3 +295,44 @@ body.app-page.admin-page .admin-panel { padding: 0; border-radius: 12px; box-sha
   @keyframes portal-card { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
 }
 body.client-page.motion-off *, body.client-page.motion-off *::before, body.client-page.motion-off *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+
+/* Қысқа тіркелу және клиенттің күнделікті әрекеттері. */
+.register-card .field { margin-bottom: 18px; }
+.register-card .hint { display: block; margin-top: 7px; }
+.register-plan { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; padding: 17px 19px; margin: 0 0 24px; border: 1px solid #c7dcc7; border-radius: 14px; background: #edf6e6; }
+.register-plan span { grid-column: 1 / -1; color: #52745b; font-size: 10px; font-weight: 800; letter-spacing: .15em; }
+.register-plan strong { color: #173323; font-size: 15px; }
+.register-plan b { color: #173323; font-size: 17px; }
+.register-plan small { grid-column: 1 / -1; color: #607567; font-size: 11px; }
+
+.portal-bookings { padding-top: 10px; }
+.portal-booking-list { display: grid; gap: 10px; }
+.portal-booking-row { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 18px; padding: 16px 20px; border: 1px solid #dce6dc; border-radius: 14px; background: #fff; }
+.portal-booking-date { display: grid; justify-items: center; padding: 8px 5px; border-radius: 10px; background: #e8f3e3; color: #1b4430; }
+.portal-booking-date strong { font-size: 25px; line-height: 1; }
+.portal-booking-date span { font-size: 10px; }
+.portal-booking-detail { display: grid; gap: 4px; }
+.portal-booking-detail strong { font-size: 16px; }
+.portal-booking-detail span { color: #67776a; font-size: 12px; }
+.portal-booking-row form { margin: 0; }
+.portal-booking-empty { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 23px 26px; border: 1px solid #dce6dc; border-radius: 15px; background: #fff; }
+.portal-booking-empty p { margin: 0; color: #566d5c; }
+body.client-page:is(.theme-sand, .theme-ocean) .portal-booking-date { background: var(--experience-lime); color: var(--experience-forest); }
+
+.schedule-filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 25px 0 8px; }
+.schedule-directions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.schedule-filter, .schedule-availability { display: inline-flex; align-items: center; min-height: 38px; padding: 7px 13px; border: 1px solid #d0ddd0; border-radius: 99px; background: #fff; color: #31513b; font-size: 12px; font-weight: 750; text-decoration: none; }
+.schedule-filter:hover, .schedule-availability:hover { border-color: #668d6d; }
+.schedule-filter.active, .schedule-availability.active { border-color: var(--experience-forest); background: var(--experience-forest); color: #fff; }
+.schedule-count { margin: 0 0 24px; color: #68796b; font-size: 12px; }
+.schedule-count a { color: #266347; font-weight: 800; }
+.settings-name-label { display: block; margin: 0 0 8px; color: #2d4936; font-size: 13px; font-weight: 800; }
+.settings-name-input { width: min(460px, 100%); min-height: 48px; padding: 10px 13px; border: 1px solid #b7cbb9; border-radius: 10px; background: #fff; color: #172e20; font: inherit; }
+.settings-name-input:focus-visible { outline: 3px solid #a4cb54; outline-offset: 2px; }
+.settings-contact { display: block; margin-top: 9px; color: #6d7e71; font-size: 12px; }
+@media (max-width: 680px) {
+  .portal-booking-row { grid-template-columns: 58px 1fr; gap: 10px; }
+  .portal-booking-row form { grid-column: 2; }
+  .portal-booking-empty { align-items: flex-start; flex-direction: column; }
+  .schedule-filter-bar { align-items: flex-start; flex-direction: column; }
+}

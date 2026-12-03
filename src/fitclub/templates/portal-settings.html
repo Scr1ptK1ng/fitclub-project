@@ -9,6 +9,13 @@
 <form class="client-settings" method="post" data-preferences-form>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <fieldset class="settings-fieldset">
+    <legend>Менің профилім</legend>
+    <p>Кабинетте көрсетілетін атыңызды өзгерте аласыз.</p>
+    <label class="settings-name-label" for="profile-name">Аты-жөніңіз</label>
+    <input id="profile-name" class="settings-name-input" type="text" name="full_name" value="{{ client.full_name }}" maxlength="160" autocomplete="name" required>
+    <span class="settings-contact"><span>Кіру дерегі:</span> {{ client.contact }}</span>
+  </fieldset>
+  <fieldset class="settings-fieldset">
     <legend>Түс тақырыбы</legend>
     <p>Таңдаған түсіңіз жеке кабинетте және жаттығулар бетінде сақталады.</p>
     <div class="theme-options">

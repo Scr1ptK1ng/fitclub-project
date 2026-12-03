@@ -33,6 +33,8 @@
       {% elif session.role == 'client' %}
       <a class="{% if request.endpoint == 'web.portal' %}active{% endif %}" {% if request.endpoint == 'web.portal' %}aria-current="page"{% endif %} href="{{ url_for('web.portal') }}"><span>◎</span> Менің кабинетім</a>
       <a class="{% if request.endpoint == 'web.portal_settings' %}active{% endif %}" {% if request.endpoint == 'web.portal_settings' %}aria-current="page"{% endif %} href="{{ url_for('web.portal_settings') }}"><span>◉</span> Баптаулар</a>
+      <a href="{{ url_for('web.portal', _anchor='bookings') }}"><span>▣</span> Жазылуларым</a>
+      <a href="{{ url_for('web.portal', _anchor='tariffs') }}"><span>◇</span> Абонемент</a>
       {% endif %}
       <a class="{% if request.endpoint in ['web.schedule','web.new_training_session'] %}active{% endif %}" href="{{ url_for('web.schedule') }}"><span>◷</span> Жаттығулар</a>
       {% if session.role in ['admin','coach'] %}<a class="{% if request.endpoint in ['operations.staff','operations.roster'] %}active{% endif %}" href="{{ url_for('operations.staff') }}"><span>▤</span> Қызметкерлер кеңістігі</a>{% endif %}

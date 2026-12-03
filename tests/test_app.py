@@ -136,12 +136,11 @@ class FitClubTestCase(unittest.TestCase):
         self.assertIn("Қозғалыс".encode(), home.data)
         self.assertIn(b'href="/register"', home.data)
         response = self.client.post("/register", data={
-            "full_name": "Жанар Қали", "contact": "zhanar@example.kz", "password": "strong-pass", "confirmation": "strong-pass"
+            "full_name": "Жанар Қали", "contact": "zhanar@example.kz", "password": "strong-pass"
         }, follow_redirects=True)
         self.assertIn("Тіркелу сәтті аяқталды".encode(), response.data)
-        portal = self.client.post("/login", data={"login": "zhanar@example.kz", "password": "strong-pass"}, follow_redirects=True)
-        self.assertIn("Жанар Қали".encode(), portal.data)
-        self.assertIn("Абонемент ашылмаған".encode(), portal.data)
+        self.assertIn("Жанар Қали".encode(), response.data)
+        self.assertIn("Абонемент ашылмаған".encode(), response.data)
         forbidden = self.client.get("/clients")
         self.assertEqual(forbidden.status_code, 403)
 

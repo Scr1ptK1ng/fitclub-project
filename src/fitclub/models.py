@@ -155,7 +155,7 @@ class PurchaseOrder(db.Model):
 def record_changes(session, context):
     for collection, action in ((session.new, "жасалды"), (session.dirty, "өзгерді"), (session.deleted, "жойылды")):
         for obj in list(collection):
-            if isinstance(obj, (Membership, MembershipFreeze, TrialRequest, Payment, TrainingSession, TrainingBooking, Attendance, PurchaseOrder)):
+            if isinstance(obj, (Client, Membership, MembershipFreeze, TrialRequest, Payment, TrainingSession, TrainingBooking, Attendance, PurchaseOrder)):
                 if action == "өзгерді" and not session.is_modified(obj, include_collections=False):
                     continue
                 session.add(AuditEvent(actor_id=web_session.get("user_id") if has_request_context() else None, entity=obj.__tablename__, entity_id=obj.id, action=action))

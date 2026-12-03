@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from functools import wraps
-from itertools import groupby
+import re
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
+from functools import wraps
+from itertools import groupby
 from pathlib import Path
 from uuid import uuid4
 
@@ -111,8 +112,16 @@ def schedule():
             client = Client.query.filter_by(contact=user.login).first()
         if client:
             booked_ids = {item.session_id for item in TrainingBooking.query.filter_by(client_id=client.id, active=True).all()}
+    direction = request.args.get("direction", "all")
+    if direction not in CLIENT_DIRECTIONS:
+        direction = "all"
+    only_available = request.args.get("available") == "1"
+    if direction != "all":
+        sessions = [item for item in sessions if preferred_training(item, direction)]
+    if only_available:
+        sessions = [item for item in sessions if item.booked_count < item.capacity or item.id in booked_ids]
     days = [(day, list(items)) for day, items in groupby(sessions, key=lambda item: item.starts_at.date())]
-    return render_template("schedule.html", days=days, booked_ids=booked_ids, client=client)
+    return render_template("schedule.html", days=days, booked_ids=booked_ids, client=client, direction=direction, directions=CLIENT_DIRECTIONS, only_available=only_available, session_count=len(sessions))
 
 
 @web.route("/schedule/new", methods=["GET", "POST"])
@@ -149,6 +158,7 @@ def new_training_session():
 
 @web.post("/schedule/<int:session_id>/book")
 def book_training(session_id: int):
+    destination = "web.portal" if request.form.get("return_to") == "portal" and session.get("role") == "client" else "web.schedule"
     if not session.get("user_id"):
         return redirect(url_for("web.login"))
     if session.get("role") not in {"client", "admin"}:
@@ -158,20 +168,20 @@ def book_training(session_id: int):
     training = db.get_or_404(TrainingSession, session_id)
     if training.starts_at <= datetime.now():
         flash("Бұл жаттығуға жазылу аяқталды.", "error")
-        return redirect(url_for("web.schedule"))
+        return redirect(url_for(destination))
     eligible = Membership.query.join(Payment).filter(Membership.client_id == client.id, Membership.starts_on <= training.starts_at.date(), Membership.ends_on >= training.starts_at.date(), Payment.status == "paid").filter(db.or_(Membership.unlimited.is_(True), Membership.remaining_visits > 0)).filter(~Membership.freezes.any(db.and_(MembershipFreeze.starts_on <= training.starts_at.date(), MembershipFreeze.ends_on >= training.starts_at.date()))).first()
     if not eligible:
         flash("Жазылу үшін жаттығу күнінде жарамды, төленген абонемент қажет.", "error")
-        return redirect(url_for("web.schedule"))
+        return redirect(url_for(destination))
     existing = TrainingBooking.query.filter_by(session_id=session_id, client_id=client.id).first()
     if existing and existing.active:
         flash("Сіз бұл жаттығуға бұрын жазылдыңыз.", "success")
-        return redirect(url_for("web.schedule"))
+        return redirect(url_for(destination))
     changed = db.session.query(TrainingSession).filter(TrainingSession.id == session_id, TrainingSession.booked_count < TrainingSession.capacity).update({TrainingSession.booked_count: TrainingSession.booked_count + 1}, synchronize_session=False)
     if not changed:
         db.session.rollback()
         flash("Бос орын қалмады.", "error")
-        return redirect(url_for("web.schedule"))
+        return redirect(url_for(destination))
     if existing:
         existing.active = True
     else:
@@ -181,13 +191,14 @@ def book_training(session_id: int):
     except IntegrityError:
         db.session.rollback()
         flash("Жазылу қазір орындалмады. Қайталап көріңіз.", "error")
-        return redirect(url_for("web.schedule"))
+        return redirect(url_for(destination))
     flash("Жаттығуға жазылдыңыз.", "success")
-    return redirect(url_for("web.schedule"))
+    return redirect(url_for(destination))
 
 
 @web.post("/schedule/<int:session_id>/cancel")
 def cancel_training(session_id: int):
+    destination = "web.portal" if request.form.get("return_to") == "portal" and session.get("role") == "client" else "web.schedule"
     if not session.get("user_id"):
         return redirect(url_for("web.login"))
     if session.get("role") not in {"client", "admin"}:
@@ -201,7 +212,7 @@ def cancel_training(session_id: int):
             TrainingSession.query.filter_by(id=session_id).update({TrainingSession.booked_count: TrainingSession.booked_count - 1})
         db.session.commit()
         flash("Жазылу тоқтатылды.", "success")
-    return redirect(url_for("web.schedule"))
+    return redirect(url_for(destination))
 
 
 @web.route("/login", methods=["GET", "POST"])
@@ -236,12 +247,15 @@ def register():
     }
     if request.method == "POST":
         password = request.form.get("password", "")
-        confirmation = request.form.get("confirmation", "")
-        if not values["full_name"] or not values["contact"]:
-            flash("Аты-жөні мен байланыс міндетті.", "error")
+        if selected_plan and selected_plan not in {"basic", "unlimited"}:
+            flash("Тарифті қайта таңдаңыз.", "error")
             return render_template("register.html", values=values, selected_plan=selected_plan), 400
-        if len(password) < 8 or password != confirmation:
-            flash("Құпиясөз кемінде 8 таңба болуы және қайталануы тиіс.", "error")
+        contact_is_valid = len(values["contact"]) <= 80 and bool(re.fullmatch(r"\+7\d{10}|[^@\s]+@[^@\s]+\.[^@\s]+", values["contact"]))
+        if not 2 <= len(values["full_name"]) <= 160 or not contact_is_valid:
+            flash("Аты-жөніңізді және дұрыс телефон нөмірін не email енгізіңіз.", "error")
+            return render_template("register.html", values=values, selected_plan=selected_plan), 400
+        if len(password) < 8:
+            flash("Құпиясөз кемінде 8 таңбадан тұруы тиіс.", "error")
             return render_template("register.html", values=values, selected_plan=selected_plan), 400
         if User.query.filter_by(login=values["contact"]).first() or Client.query.filter_by(contact=values["contact"]).first():
             flash("Бұл байланыс бұрын тіркелген.", "error")
@@ -249,13 +263,13 @@ def register():
         account = User(login=values["contact"], password_hash=generate_password_hash(password), role="client")
         db.session.add_all([Client(full_name=values["full_name"], contact=values["contact"]), account])
         db.session.commit()
-        flash("Тіркелу сәтті аяқталды." if selected_plan in {"basic", "unlimited"} else "Тіркелу сәтті аяқталды. Енді жүйеге кіріңіз.", "success")
-        if selected_plan in {"basic", "unlimited"}:
-            session.clear()
-            session["user_id"] = account.id
-            session["role"] = "client"
-            session["display_theme"] = "forest"
-            session["motion_enabled"] = True
+        session.clear()
+        session["user_id"] = account.id
+        session["role"] = "client"
+        session["display_theme"] = "forest"
+        session["motion_enabled"] = True
+        flash("Тіркелу сәтті аяқталды. Қош келдіңіз!", "success")
+        if selected_plan:
             if current_app.config["DEMO_PAYMENTS"]:
                 from .operations import PLANS
 
@@ -264,7 +278,7 @@ def register():
                 db.session.commit()
                 return redirect(url_for("operations.order", order_id=order.id))
             return redirect(url_for("web.portal", plan=selected_plan, _anchor="tariffs"))
-        return redirect(url_for("web.login"))
+        return redirect(url_for("web.portal"))
     return render_template("register.html", values=values, selected_plan=selected_plan)
 
 
@@ -328,11 +342,12 @@ def portal():
     client = Client.query.filter_by(contact=user.login).first_or_404()
     memberships = Membership.query.filter_by(client_id=client.id).order_by(Membership.ends_on.desc()).all()
     attendance = Attendance.query.filter_by(client_id=client.id).order_by(Attendance.created_at.desc()).limit(5).all()
+    booked_rows = TrainingBooking.query.join(TrainingSession).filter(TrainingBooking.client_id == client.id, TrainingBooking.active.is_(True), TrainingSession.starts_at >= datetime.now()).order_by(TrainingSession.starts_at).all()
+    booked = {item.session_id for item in booked_rows}
     upcoming = TrainingSession.query.filter(TrainingSession.starts_at >= datetime.now()).order_by(TrainingSession.starts_at).limit(12).all()
     if client.preferred_direction != "all":
         upcoming.sort(key=lambda item: (not preferred_training(item, client.preferred_direction), item.starts_at))
     upcoming = upcoming[:4]
-    booked = {item.session_id for item in TrainingBooking.query.filter_by(client_id=client.id, active=True).all()}
     current = next((item for item in memberships if item.starts_on <= today <= item.ends_on), memberships[0] if memberships else None)
     days_remaining = max((current.ends_on - today).days, 0) if current and current.ends_on >= today else 0
     total_days = max((current.ends_on - current.starts_on).days, 1) if current else 30
@@ -345,6 +360,8 @@ def portal():
         attendance_count=Attendance.query.filter_by(client_id=client.id).count(),
         upcoming=upcoming,
         booked=booked,
+        booked_rows=booked_rows,
+        current=current,
         today=today,
         days_remaining=days_remaining,
         total_days=total_days,
@@ -359,12 +376,14 @@ def portal_settings():
     user = db.session.get(User, session["user_id"])
     client = Client.query.filter_by(contact=user.login).first_or_404()
     if request.method == "POST":
+        full_name = request.form.get("full_name", client.full_name).strip()
         theme = request.form.get("theme", "")
         direction = request.form.get("direction", "")
         motion = request.form.get("motion", "")
-        if theme not in CLIENT_THEMES or direction not in CLIENT_DIRECTIONS or motion not in {"on", "off"}:
+        if not 2 <= len(full_name) <= 160 or theme not in CLIENT_THEMES or direction not in CLIENT_DIRECTIONS or motion not in {"on", "off"}:
             flash("Баптаулардағы мәндерді қайта таңдаңыз.", "error")
             return render_template("portal-settings.html", client=client, themes=CLIENT_THEMES, directions=CLIENT_DIRECTIONS), 400
+        client.full_name = full_name
         client.display_theme = theme
         client.preferred_direction = direction
         client.motion_enabled = motion == "on"
