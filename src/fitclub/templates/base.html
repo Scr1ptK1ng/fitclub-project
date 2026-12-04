@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}FitClub{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='club.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='unified.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='experience.css') }}">
@@ -77,7 +77,7 @@
       {% block content %}{% endblock %}
     </main>
   </div>
-  <script src="{{ url_for('static', filename='ui.js', v='6') }}" defer></script>
+  <script src="{{ url_for('static', filename='ui.js', v='7') }}" defer></script>
   <script src="{{ url_for('static', filename='navigation.js', v='2') }}" defer></script>
   <script src="{{ url_for('static', filename='experience.js', v='3') }}" defer></script>
 </body>

@@ -12,7 +12,7 @@
 </div>
 
 <div class="form-workspace">
-  <form method="post" action="{{ url_for('web.new_client') }}" class="form-card" aria-labelledby="client-form-title"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <form method="post" action="{{ url_for('web.new_client') }}" class="form-card client-form" aria-labelledby="client-form-title"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h2 id="client-form-title" class="visually-hidden">Клиент тіркеу формасы</h2>
 
     <div class="form-section">
@@ -57,6 +57,7 @@
 
     <div class="form-actions">
       <a class="secondary-btn" href="{{ url_for('web.clients') }}">Болдырмау</a>
+      <button type="reset" class="secondary-btn">Тазалау</button>
       <button type="submit" class="primary">Клиентті сақтау →</button>
     </div>
   </form>

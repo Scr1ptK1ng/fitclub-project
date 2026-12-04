@@ -1719,6 +1719,10 @@ form.card select {
   border-top: 1px solid #edf1f4;
 }
 
+.client-form .form-actions {
+  flex-wrap: wrap;
+}
+
 .context-aside {
   display: grid;
   gap: 14px;
